@@ -263,7 +263,7 @@ let _hovT=0;
 function hoverIssue(e){
   if(!ISS.length)return;const now=performance.now();if(now-_hovT<50)return;_hovT=now;
   const hit=issueAt(e.clientX,e.clientY);if(!hit.length){hideTip();return}
-  showTip(e.clientX,e.clientY,hit.slice(0,3).map(h=>`<b>${esc(h.i.msg)}</b>${esc(h.i.sug||'')}${h.i.t==='spell'||h.i.fix?.length?'<div class="sg">Clic droit pour corriger</div>':''}`).join('<hr style="border:0;border-top:1px solid #ffffff22;margin:6px 0">'));
+  showTip(e.clientX,e.clientY,hit.slice(0,3).map(h=>`${catTag(h.i)}<b>${esc(explique(h.i))}</b>${h.i.t==='spell'?'':esc(h.i.sug||'')}${h.i.t==='spell'||h.i.fix?.length?'<div class="sg">Clic droit pour corriger</div>':''}`).join('<hr style="border:0;border-top:1px solid #ffffff22;margin:6px 0">'));
 }
 function focusIssue(sceneId,p,s,e){
   const go2=()=>{const ed=$('#ed');if(!ed)return;const bl=edBlocks(ed)[p];if(!bl)return;const r=rangeIn(bl,s,e);if(!r)return;
@@ -280,7 +280,7 @@ function reviewRefresh(jump){
   if(!list.length){$('#revbar')?.remove();toast('Relecture terminée : plus aucun point dans cette scène.');REV=null;runHL();return}
   REV.i=clamp(REV.i,0,list.length-1);const it=list[REV.i];
   let bar=$('#revbar');if(!bar){bar=document.createElement('div');bar.id='revbar';bar.className='floatbar';col.appendChild(bar)}
-  bar.innerHTML=`<span class="sw" style="background:${TYPES[it.i.t].c}"></span><div class="msg"><b>${esc(it.i.msg)}</b><span>${esc(it.i.sug||'')}</span></div><span class="cnt">${REV.i+1} / ${list.length}</span><span id="rvF" class="row" style="gap:4px"></span><button class="btn sm ic" id="rvP" data-tip="Précédent">${ic('chev','i s')}</button><button class="btn sm" id="rvI" data-tip="Ne plus signaler ce point">Ignorer</button><button class="btn sm dark" id="rvN">Suivant</button><button class="btn sm ic ghost" id="rvX" data-tip="Terminer la relecture">${ic('x','i s')}</button>`;
+  bar.innerHTML=`<span class="sw" style="background:${TYPES[it.i.t].c}"></span><div class="msg"><b>${esc(explique(it.i))}</b><span>${catTag(it.i)} ${esc(it.i.t==='spell'?'« '+it.i.w+' »':it.i.sug||'')}</span></div><span class="cnt">${REV.i+1} / ${list.length}</span><span id="rvF" class="row" style="gap:4px"></span><button class="btn sm ic" id="rvP" data-tip="Précédent">${ic('chev','i s')}</button><button class="btn sm" id="rvI" data-tip="Ne plus signaler ce point">Ignorer</button><button class="btn sm dark" id="rvN">Suivant</button><button class="btn sm ic ghost" id="rvX" data-tip="Terminer la relecture">${ic('x','i s')}</button>`;
   $('#rvP svg',bar).style.transform='rotate(90deg)';
   (async()=>{const sug=it.i.t==='spell'?await GL.suggestAt(it):(it.i.fix||[]);const f=$('#rvF');if(!f||REV?.list?.[REV.i]!==it)return;f.innerHTML=sug.slice(0,3).map((v,k)=>`<button class="btn sm on" data-fx="${k}">${esc(v.trim()||'Corriger')}</button>`).join('');$$('[data-fx]',f).forEach(b=>b.onclick=()=>{applyFix(it,sug[+b.dataset.fx]);setTimeout(()=>reviewRefresh(true),900)})})();
   $('#rvP').onclick=()=>{REV.i--;reviewRefresh(true)};$('#rvN').onclick=()=>{REV.i++;if(REV.i>=list.length){toast('Dernier point atteint.');REV.i=list.length-1}reviewRefresh(true)};

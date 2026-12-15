@@ -340,6 +340,8 @@ body.focus .focusx{display:flex}
 .score{display:flex;gap:14px;align-items:center}
 .score .g{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;flex:none}
 .wl{display:flex;flex-wrap:wrap;gap:6px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cats .chip{height:32px;color:var(--ink2);font:inherit;font-size:13px}.cats .chip.on{background:var(--plum);color:#fff;border-color:var(--plum)}:root[data-theme=dark] .cats .chip.on{color:#1c181f}
+#tip .tag{background:#ffffff1f;color:#f4eef6;margin-bottom:5px}
 .wl .chip b{font-weight:700;color:var(--acc-ink)}
 .ilist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:440px;overflow-y:auto}
 .ilist .ii{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 13px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px;background:var(--panel)}

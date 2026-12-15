@@ -19,6 +19,7 @@ TESTS = [  # (fichier, arguments)
     ('perf.js', []),
     ('correction/banc.js', ['--bref']),
     ('correction.py', []),
+    ('categories.py', []),
     ('synonymes.py', []),
     ('s1.py', []),
     ('s3.py', []),

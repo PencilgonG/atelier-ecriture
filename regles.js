@@ -807,11 +807,4 @@ function suggere(mot,ctx){
   tri(proches(w)).forEach(put);
   return out.slice(0,8)}
 
-/* ---------- catégorie d'une remarque, quelle que soit son origine ---------- */
-function categorie(i){
-  if(i.cat)return i.cat;if(i.t==='spell')return'orthographe';if(i.t==='typo')return/[Mm]ajuscule/.test(i.msg)?'majuscules':/[Ll]igature/.test(i.msg)?'accents':'typographie';
-  const r=(i.rule||'')+' '+(i.msg||'');
-  if(/_maj_|majuscule|minuscule/i.test(r))return'majuscules';if(/tiret|tu_|trait d.union|inversion/i.test(r))return"trait d'union";if(/ppas|participe passé/i.test(r))return'participe passé';
-  if(/_conf_|homophon|confusion/i.test(r))return'homophones';if(/_gn_|accord de (?:genre|nombre)|_gnp/i.test(r))return'adjectif';if(/vmode|subjonctif|conditionnel/i.test(r))return'concordance des temps';if(/_infi_|infinitif/i.test(r))return'conjugaison';
-  if(/_conj_|Conjugaison/i.test(r))return'accord sujet-verbe';if(/_neg_|négation/i.test(r))return'négation';if(/pleo|_bs_|_loc_|tournure/i.test(r))return'impropriété';if(/typo|virg|esp|num/i.test(r))return'typographie';return'orthographe'}
-return{verifie,aRetirer,suggere,categorie,REGLES}}
+return{verifie,aRetirer,suggere,REGLES}}

@@ -16,9 +16,9 @@ module.exports=async function(){
   const ctx=vm.createContext({console,setTimeout,clearTimeout,Worker,location:{protocol:'https:'},document:{createElement:()=>({})},
     clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),wc:t=>(t.match(/[\p{L}\p{N}]+(?:[’'\-][\p{L}\p{N}]+)*/gu)||[]).length,
     P:{settings:{},characters:[],world:[],dict:[]}});ctx.window=ctx;
-  vm.runInContext(lit(path.join(SRC,'nlp.js'))+'\n;'+lit(path.join(SRC,'gl.js'))+'\n;this.NLP=NLP;this.GL=GL;',ctx);
+  vm.runInContext(lit(path.join(SRC,'nlp.js'))+'\n;'+lit(path.join(SRC,'gl.js'))+'\n;this.NLP=NLP;this.GL=GL;this.catOf=catOf;this.catFine=catFine;',ctx);
   const{NLP,GL}=ctx;
-  return{NLP,GL,
+  return{NLP,GL,catOf:ctx.catOf,catFine:ctx.catFine,P:ctx.P,
     /* renvoie, pour chaque texte, les remarques de correction telles que l'app les affiche (le style est écarté) */
     async remarques(textes){const res=await GL.check(textes);if(GL.state==='error')throw new Error('Grammalecte ne démarre pas');const out=[];
       for(let k=0;k<textes.length;k++){const R=NLP.analyze([{id:'x',paras:[textes[k]]}],{names:[]});

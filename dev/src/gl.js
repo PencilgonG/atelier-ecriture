@@ -1,3 +1,31 @@
+/* ================== CATÉGORIES DE REMARQUES (boutons de Relecture, infobulle, barre de relecture) ================== */
+const CATS={homophones:['Homophones','Deux mots se prononcent pareil mais ne s’écrivent pas pareil : a/à, ou/où, ces/ses…'],
+ accords:['Accords','Le verbe s’accorde avec son sujet ; l’adjectif et le déterminant, avec le nom.'],
+ participes:['Participes passés','Avec « être », accord avec le sujet. Avec « avoir », seulement avec le complément placé avant.'],
+ conjugaison:['Conjugaison et temps','La forme du verbe ne convient pas ici : infinitif, participe, mode ou temps du récit.'],
+ orthographe:['Orthographe','Le mot n’existe pas sous cette forme, ou il manque un accent.'],
+ negation:['Négation','Dans le récit, la négation est complète : ne… pas, ne… jamais.'],
+ impropriete:['Mot impropre','Le mot ou la tournure ne veut pas dire cela, ou ne se construit pas ainsi.'],
+ majuscules:['Majuscules','Majuscule manquante ou en trop.'],
+ trait:['Traits d’union','Le mot composé ou l’inversion prend un trait d’union, ou n’en prend pas.'],
+ typographie:['Typographie','Espaces, guillemets et ponctuation à la française.']};
+const CATFINE={'homophones':'homophones','accord sujet-verbe':'accords','adjectif':'accords','participe passé':'participes','conjugaison':'conjugaison','concordance des temps':'conjugaison','orthographe':'orthographe','accents':'orthographe','négation':'negation','impropriété':'impropriete','majuscules':'majuscules',"trait d'union":'trait','typographie':'typographie'};
+/* catégorie précise : donnée par les règles maison, déduite du nom de la règle ou du message pour les autres */
+function catFine(i){
+  if(i.cat)return i.cat;if(i.t==='spell')return'orthographe';if(i.t==='cli')return'impropriété';
+  if(i.t==='typo')return/majuscule/i.test(i.msg)&&!/minuscule/i.test(i.msg)||/Minuscule après/.test(i.msg)?'majuscules':/ligature/i.test(i.msg)?'accents':'typographie';
+  const r=i.rule||'',m=i.msg||'';
+  if(i.t==='err')return/Conjugaison|participe|infinitif/i.test(m)?'conjugaison':/Élision|Orthographe/.test(m)?'orthographe':/«/.test(m)?'homophones':'orthographe';
+  if(/_conj_|^Conjugaison erronée/.test(r+m))return'accord sujet-verbe';if(/ppas/.test(r))return'participe passé';if(/_conf_/.test(r))return'homophones';
+  if(/^tu_|_tu_|union/.test(r)||/traits? d.union/.test(m))return"trait d'union";if(/maj/.test(r)||/majuscule/i.test(m))return'majuscules';
+  if(/_gn_/.test(r))return'adjectif';if(/vmode/.test(r))return'concordance des temps';if(/infi_|imp_/.test(r))return'conjugaison';if(/neg_|négation/.test(r+m))return'négation';
+  if(/pleo|_bs_|_loc_|tournure|locution/i.test(r+m))return'impropriété';if(/typo|virg|esp|num|guill/i.test(r))return'typographie';return'orthographe'}
+const catOf=i=>CATFINE[catFine(i)]||'orthographe';
+const catVisible=i=>['gram','spell','err'].includes(i.t);
+const catTag=i=>catVisible(i)?`<span class="tag">${CATS[catOf(i)][0]}</span>`:'';
+/* courte explication : celle de la règle, complétée par celle de la catégorie quand elle ne dit presque rien */
+const explique=i=>i.t==='spell'?'Mot absent du dictionnaire : faute de frappe, nom propre ou mot rare.':catVisible(i)&&(i.msg||'').length<45?i.msg.replace(/([^.!?])$/,'$1.')+' '+CATS[catOf(i)][1]:i.msg;
+
 /* ================== CORRECTEUR GRAMMALECTE (orthographe + grammaire) ================== */
 const GL=(()=>{
   let w=null,state='off',seq=0;const cb=new Map(),cache=new Map();
@@ -22,7 +50,7 @@ const GL=(()=>{
     P.characters.forEach(c=>{add(c.name);add(c.aliases)});P.world.forEach(x=>add(x.name));(P.dict||[]).forEach(add);add(P.settings.ignore);return s}
   /* convertit les résultats en remarques au format de l'analyse */
   function toIssues(unitId,paras,res,lex){const out=[];res.forEach((r,p)=>{const t=paras[p]||'';
-    r.g.forEach(g=>out.push({u:unitId,p,s:g.s,e:g.e,t:'gram',msg:g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule,cat:g.cat}));
+    r.g.forEach(g=>{const i={u:unitId,p,s:g.s,e:g.e,t:'gram',msg:g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule,cat:g.cat};if(P.settings.oral&&catOf(i)==='negation')return;out.push(i)});
     r.sp.forEach(k=>{if(lex.has(k.w.toLowerCase()))return;out.push({u:unitId,p,s:k.s,e:k.e,t:'spell',msg:'Mot inconnu du dictionnaire : « '+k.w+' »',sug:'Clique le mot pour voir les suggestions, ou ajoute-le à ton dictionnaire',w:k.w})})});return out}
   /* fusionne avec une analyse existante (les règles maison doublonnées sont retirées) */
   function merge(R,issues){if(!issues.length)return R;const key=i=>i.u+'|'+i.p;const by=new Map();issues.forEach(i=>{const k=key(i);(by.get(k)||by.set(k,[]).get(k)).push(i)});
