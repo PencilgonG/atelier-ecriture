@@ -14,6 +14,7 @@ const GL=(()=>{
   }
   const suggest=word=>call('suggest',{w:word}).catch(()=>[]);
   const lemma=word=>call('lemma',{w:word}).catch(()=>[]);
+  const morph=words=>call('morph',{words}).catch(()=>[]);
   /* mots connus du livre : personnages, surnoms, univers, dictionnaire personnel, mots ignorés */
   function lexicon(){const s=new Set();const add=x=>String(x||'').split(/[\s,;'’\-]+/).forEach(v=>{v=v.trim().toLowerCase();if(v)s.add(v)});
     P.characters.forEach(c=>{add(c.name);add(c.aliases)});P.world.forEach(x=>add(x.name));(P.dict||[]).forEach(add);add(P.settings.ignore);return s}
@@ -26,7 +27,7 @@ const GL=(()=>{
     R.issues=R.issues.filter(i=>{if(i.t!=='err'&&!(i.t==='typo'&&/doublé/.test(i.msg)))return true;const l=by.get(key(i));return!l||!l.some(g=>g.s<i.e&&i.s<g.e)});
     R.issues.push(...issues);['gram','spell','err'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
     const k=1000/Math.max(1,R.words);R.score.parts.err=100-clamp(((R.cats.err||0)+(R.cats.gram||0)+(R.cats.spell||0)*.5)*k*30,0,100);const v=Object.values(R.score.parts);R.score.total=Math.round(v.reduce((a,b)=>a+b,0)/v.length);return R}
-  return{avail,on,start,check,suggest,lemma,lexicon,toIssues,merge,get state(){return state}};
+  return{avail,on,start,check,suggest,lemma,morph,lexicon,toIssues,merge,get state(){return state}};
 })();
 /* menu de correction au clic sur un mot surligné */
 async function issueMenu(x,y,hit){
@@ -48,18 +49,43 @@ const SYN=(()=>{let data=null,loading=null;
     if(GL.avail()){for(const l of await GL.lemma(word.toLowerCase()))if(data[l])return{lemma:l,groups:data[l]}}
     const alt=w.replace(/(es|s|x|e)$/,'');if(data[alt])return{lemma:alt,groups:data[alt]};return{lemma:w,groups:[]}}
   return{avail,lookup}})();
-const POS={Ver:'verbe',Nom:'nom',Adj:'adjectif',Adv:'adverbe',Pré:'préposition',Pro:'pronom',Con:'conjonction',Int:'interjection'};
+const POS={Ver:'verbe',Nom:'nom',Adj:'adjectif',Adv:'adverbe',Pré:'préposition',Pre:'préposition','?':'synonymes',Lib:'synonymes',Pro:'pronom',Con:'conjonction',Int:'interjection'};
 function wordRangeAt(x,y){let node,off;if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(!p)return null;node=p.offsetNode;off=p.offset}else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return null;node=r.startContainer;off=r.startOffset}else return null;
   if(!node||node.nodeType!==3)return null;const t=node.data;let a=off,b=off;const L=/[\p{L}\p{N}’'-]/u;while(a>0&&L.test(t[a-1]))a--;while(b<t.length&&L.test(t[b]))b++;while(a<b&&/['’-]/.test(t[a]))a++;while(b>a&&/['’-]/.test(t[b-1]))b--;
   const m=t.slice(a,b).match(/^(?:[a-zA-ZÀ-ÿ]{1,2}['’])?(.+)$/);if(!m||!m[1])return null;a+=t.slice(a,b).length-m[1].length;if(b-a<2)return null;const r=document.createRange();r.setStart(node,a);r.setEnd(node,b);return r}
 function caretWordRange(){const s=getSelection();if(!s.rangeCount)return null;if(!s.isCollapsed){const r=s.getRangeAt(0);return r.toString().trim().length>1&&!/\s/.test(r.toString().trim())?r:null}const r0=s.getRangeAt(0);const b=r0.getBoundingClientRect();return b.width||b.height?wordRangeAt(b.left+1,b.top+b.height/2):null}
+/* natures d'un mot d'après les étiquettes de Grammalecte (« >chaud/:N:A:m:s/* » → Nom, Adj) */
+function naturesOf(tags,asSyn){const out=new Set();(tags||[]).forEach(t=>{const m=t.slice(t.indexOf('/')+1);
+  if(/:A\b/.test(m))out.add('Adj');if(/:N\b/.test(m))out.add('Nom');if(/:[WG]\b/.test(m))out.add('Adv');
+  if(/:V/.test(m)&&(!asSyn||/:Y\b/.test(m)))out.add('Ver')});return out}
+/* Le dictionnaire mélange parfois plusieurs natures sous une seule étiquette (« chaud » : adverbe).
+   On range donc chaque synonyme selon sa vraie nature, puis on place en tête celle du mot cliqué.
+   Sans réponse de Grammalecte, les groupes restent tels quels. */
+async function sortByNature(word,res){
+  const groups=res.groups.map(g=>[g[0][0].toUpperCase()+g[0].slice(1),g[1]]);if(!GL.avail()||!groups.length)return groups;
+  const words=[...new Set([word.toLowerCase(),res.lemma,...groups.flatMap(g=>g[1])])];
+  const tags=await Promise.race([GL.morph(words),new Promise(r=>setTimeout(r,4000,[]))]);if(!tags||!tags.length)return groups;
+  const T=new Map(words.map((w,i)=>[w,tags[i]]));const own=naturesOf(T.get(res.lemma)),clicked=naturesOf(T.get(word.toLowerCase()));
+  const out=[];
+  for(const [label,syns] of groups){
+    /* chaque groupe d'origine reste à part : ce sont des sens différents (maison : bâtiment, famille) */
+    const by=new Map();out.push(by);const put=(k,v)=>{const l=by.get(k)||by.set(k,[]).get(k);if(!l.includes(v))l.push(v)};
+    if(!/^(Nom|Adj|Adv|Ver|\?|Lib)$/.test(label)||!own.size){syns.forEach(v=>put(label,v));continue}
+    const cand=syns.map(v=>[...naturesOf(T.get(v),true)].filter(n=>own.has(n)));
+    /* un synonyme ambigu ou inconnu suit son voisin : les sens se suivent dans le dictionnaire */
+    const first=cand.find(c=>c.length===1);let prev=own.has(label)?label:first?first[0]:label;
+    if(first&&!cand.some(c=>c.includes(prev)))prev=first[0];
+    syns.forEach((v,i)=>{const c=cand[i];if(c.length&&!c.includes(prev))prev=c[0];put(prev,v)})}
+  /* forme accordée ou conjuguée : ordre des natures du mot cliqué (« chaude » : adjectif puis nom ; « portes » : nom puis adjectif) */
+  const flex=res.lemma!==word.toLowerCase(),order=[...clicked];
+  const rank=k=>!clicked.size?0:!clicked.has(k)?10:flex?order.indexOf(k):0;
+  return out.flatMap(m=>[...m]).sort((a,b)=>rank(a[0])-rank(b[0]))}
 async function synonymsMenu(x,y,range){
   if(!SYN.avail())return toast('Le dictionnaire des synonymes est disponible dans la version installée de l’atelier.');
   if(!range)return toast('Place le curseur sur un mot.');const word=range.toString();let res;
   try{res=await SYN.lookup(word)}catch(e){return toast('Dictionnaire des synonymes indisponible : vérifie la connexion lors de la première utilisation.')}
   res.groups=res.groups.filter(g=>!/^(d[ée]t|pro|pr[ée]p|conj|art)/i.test(g[0]));
-  {const w=word.toLowerCase(),l=res.lemma,verb=/(er|ir|re|oir)$/.test(l)&&w!==l&&!/^(e|es|s)$/.test(w.slice(l.length)),flex=w!==l&&w.startsWith(l.slice(0,-1))&&!verb;
-   const rank=g=>{const p=(g[0]||'').toLowerCase();if(verb)return /^v/.test(p)?0:1;if(flex)return /^adj/.test(p)?0:/^(nom|n)/.test(p)?1:2;return 0};res.groups=[...res.groups].sort((a,b)=>rank(a)-rank(b))}
+  res.groups=await sortByNature(word,res);
   if(!res.groups.length||word.length<3)return toast('Aucun synonyme utile pour « '+word+' ».');
   const cap=v=>/^\p{Lu}/u.test(word)?v[0].toUpperCase()+v.slice(1):v;
   const items=[];res.groups.slice(0,4).forEach((g,gi)=>{if(gi)items.push('-');items.push({label:(POS[g[0]]||g[0])+(res.lemma!==word.toLowerCase()?' · « '+res.lemma+' »':''),icon:'book',fn:()=>{}});g[1].slice(0,8).forEach(v=>items.push({label:cap(v),icon:'',fn:()=>{const sel=getSelection();sel.removeAllRanges();sel.addRange(range);document.execCommand('insertText',false,cap(v));onEdInput()}}))});

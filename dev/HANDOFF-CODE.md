@@ -43,7 +43,10 @@ Les fonctions suivantes sont testées et fonctionnent :
 Les tests de régression bureau, iPhone simulé et gros livre (222 000 mots) passent sans erreur.
 
 ## À faire ensuite
-1. **Synonymes** : vérifier le classement par nature de mot (fonction `rank` dans `synonymsMenu`, `gl.js`, ajoutée juste avant la passation et pas encore testée). Exemple : clic droit sur « chaude » doit proposer d'abord les adjectifs.
+1. ~~**Synonymes** : vérifier le classement par nature de mot.~~ Fait le 15/12/2026, testé par `dev/tests/synonymes.py`.
+   - `data/synonymes.json` a été généré en fusionnant plusieurs natures sous une seule étiquette (« chaud » : adverbe) et coupé à 14 synonymes par groupe. Ses étiquettes ne sont donc pas fiables.
+   - `sortByNature` (`gl.js`) range chaque synonyme selon sa nature dans Grammalecte (`morph`, `gl-worker.js`), puis met en tête la nature du mot cliqué.
+   - Piste : régénérer le fichier depuis le thésaurus d'origine. Il faudra alors changer le nom du cache `atelier-grammalecte-v1` dans `sw.js`, sinon les appareils garderont l'ancien fichier.
 2. **Dropbox** : brancher la clé d'application (voir plus haut), puis tester avec un vrai compte.
 3. **Vrai iPhone** : test sur appareil réel. Seule une simulation Chrome a été faite. Points à vérifier :
    - installation sur l'écran d'accueil ;

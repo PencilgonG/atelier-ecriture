@@ -1,1 +1,4 @@
 dist/
+.venv/
+tests/sortie/
+__pycache__/

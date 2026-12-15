@@ -16,6 +16,7 @@ self.__gl={
  check(paras){return paras.map(t=>{const g=[],sp=[];if(t&&t.trim()){try{for(const e of gc_engine.parse(t,"FR",false,null,false))g.push({s:e.nStart,e:e.nEnd,msg:e.sMessage,sug:(e.aSuggestions||[]).slice(0,6),rule:e.sRuleId,type:e.sType||""})}catch(err){}try{for(const k of SP.parseParagraph(t))sp.push({s:k.nStart,e:k.nEnd,w:k.sValue})}catch(err){}}return{g,sp}})},
  suggest(w){const out=[],seen=new Set();try{for(const grp of SP.suggest(w,8)){for(const x of grp||[]){if(typeof x==='string'&&!seen.has(x)){seen.add(x);out.push(x)}}}}catch(e){}return out.slice(0,8)},
  known(w){try{return SP.isValid(w)}catch(e){return true}},
+ morph(words){return words.map(w=>{try{return (SP.getMorph(w)||[]).map(String)}catch(e){return[]}})},
  lemma(w){try{const out=new Set();for(const m of SP.getMorph(w)||[]){const x=String(m).match(/>([^/\s]+)/);if(x)out.add(x[1])}return[...out]}catch(e){return[]}}
 };`;
 let ready=null;
@@ -27,7 +28,7 @@ async function boot(){
 }
 self.onmessage=async({data:d})=>{
   try{if(!ready)ready=boot();await ready;
-    const r=d.m==='check'?self.__gl.check(d.paras):d.m==='suggest'?self.__gl.suggest(d.w):d.m==='lemma'?self.__gl.lemma(d.w):d.m==='ping'?true:null;
+    const r=d.m==='check'?self.__gl.check(d.paras):d.m==='suggest'?self.__gl.suggest(d.w):d.m==='morph'?self.__gl.morph(d.words):d.m==='lemma'?self.__gl.lemma(d.w):d.m==='ping'?true:null;
     self.postMessage({id:d.id,r});
   }catch(err){ready=null;self.postMessage({id:d.id,err:String(err&&err.message||err)})}
 };
