@@ -210,6 +210,7 @@ details.acc .cnt{font-weight:500;color:var(--ink3);font-size:12px}
 ::highlight(hl-typo){background:#ff000020;text-decoration:underline wavy #d00}
 ::highlight(hl-adj){background:#1a8a7a22}
 ::highlight(hl-start){background:#c98a1238;text-decoration:underline #a8740a}
+::highlight(hl-doute){text-decoration:underline dotted #8d8794 2px;text-decoration-skip-ink:none}
 ::highlight(hl-focus){background:#d6456a55}
 ::highlight(hl-read){background:#3b6fd43a}
 .floatbar{position:absolute;left:50%;transform:translateX(-50%);top:62px;z-index:20;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--sh2);padding:10px 12px;display:flex;align-items:center;gap:10px;width:min(680px,calc(100% - 32px));animation:pop .18s var(--ease)}

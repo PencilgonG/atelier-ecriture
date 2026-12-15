@@ -13,10 +13,11 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   const{fautes,correctes}=require('./construire.js')();const M=await require('./moteur.js')();
   const cats=new Map();const C=c=>cats.get(c)||cats.set(c,{essai:[0,0],controle:[0,0],juste:0,liste:0,n:0,pieges:0,fausses:0}).get(c);
   const texte={n:0,vues:0,juste:0,cats:{}};const ratees=[],sansCorr=[],fausses=[];let aCote=0;
-  const R=await M.remarques(fautes.map(x=>x.texte));
+  const R=await M.remarques(fautes.map(x=>x.texte)),RD=await M.remarques(fautes.map(x=>x.texte),true);
   for(let k=0;k<fautes.length;k++){const x=fautes[k];
     for(const f of x.fautes){const c=x.test?{essai:[0,0],controle:[0,0],juste:0,liste:0,n:0}:C(f.categorie),l=R[k].filter(i=>touche(i,f));c[f.lot][1]++;c.n++;
       const tc=x.test&&(texte.cats[f.categorie]=texte.cats[f.categorie]||[0,0]);if(tc){tc[1]++;texte.n++;if(l.length){tc[0]++;texte.vues++}}
+      if(x.test&&!l.length&&RD[k].some(i=>i.t==='doute'&&touche(i,f)))texte.doutes=(texte.doutes||0)+1;
       if(!l.length){if(!x.test)ratees.push([f,x]);continue}
       c[f.lot][0]++;
       const attendu=norme(x.texte.slice(0,f.debut)+f.juste+x.texte.slice(f.fin)),total=norme(x.corrige);let rang=99;
@@ -43,7 +44,7 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   console.log('  Catégorie            fautes  détection  lot essai  lot contrôle  1re correction  fausses alertes');
   for(const[n,c]of cats)ligne(n,c);ligne('TOTAL',T);
   console.log(`  Correction attendue présente dans la liste proposée : ${aff(T.liste,T.n)}. Alertes hors de la faute annotée : ${aCote}.`);
-  console.log(`  Texte de test (contrôle seul) : ${texte.vues}/${texte.n} fautes vues, soit ${pct(texte.vues,texte.n).toFixed(0)} % ; bonne correction en premier ${pct(texte.juste,texte.n).toFixed(0)} % ; alertes à côté : ${texte.fausses||0}.\n    `+Object.entries(texte.cats).map(([n,[a,b]])=>n+' '+a+'/'+b).join(', '));
+  console.log(`  Texte de test (contrôle seul) : ${texte.vues}/${texte.n} fautes vues, soit ${pct(texte.vues,texte.n).toFixed(0)} % ; bonne correction en premier ${pct(texte.juste,texte.n).toFixed(0)} % ; alertes à côté : ${texte.fausses||0} ; en plus dans « À vérifier » : ${texte.doutes||0}.\n    `+Object.entries(texte.cats).map(([n,[a,b]])=>n+' '+a+'/'+b).join(', '));
   console.log(`  Romans publiés : ${G.length} alertes de grammaire pour ${phrases} phrases, soit ${pct(G.length,phrases).toFixed(1)} % (dont règles maison : ${G.filter(([,i])=>/^m_/.test(i.rule||'')).length}).`);
   console.log(`  Accents oubliés (${acc.n} mots tirés des romans) : bon mot en 1re suggestion ${pct(acc.premiere,acc.n).toFixed(1)} %, dans les trois premières ${pct(acc.trois,acc.n).toFixed(1)} %.`);
   // fautes injectées dans les romans : le juge de la généralisation (injection.js en donne le détail)

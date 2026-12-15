@@ -4,10 +4,10 @@ const lit=f=>fs.readFileSync(f,'utf8');
 /* faux Web Worker : exécute gl-worker.js dans un contexte séparé, avec les fichiers du disque à la place du réseau */
 class Worker{constructor(f){const moi=this,blobs=new Map();
   const ctx=vm.createContext({console,setTimeout,clearTimeout,performance,Map,
-    URL:class extends URL{static createObjectURL(b){const u='blob:'+blobs.size;blobs.set(u,b.t);return u}},
+    TextDecoder,URL:class extends URL{static createObjectURL(b){const u='blob:'+blobs.size;blobs.set(u,b.t);return u}},
     Blob:class{constructor(p){this.t=p.join('')}},
     location:{href:'http://atelier/gl-worker.js'},
-    fetch:async u=>{const p=path.join(RACINE,new URL(u).pathname);return{ok:fs.existsSync(p),text:async()=>lit(p)}},
+    fetch:async u=>{const p=path.join(RACINE,new URL(u).pathname);return{ok:fs.existsSync(p),text:async()=>lit(p),arrayBuffer:async()=>{const b=fs.readFileSync(p);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}}},
     postMessage:d=>setImmediate(()=>moi.onmessage&&moi.onmessage({data:d}))});
   ctx.self=ctx;ctx.importScripts=(...l)=>l.forEach(u=>vm.runInContext(blobs.get(u)??lit(path.join(RACINE,u)),ctx,{filename:u}));
   this.ctx=ctx;vm.runInContext(lit(path.join(RACINE,f)),ctx,{filename:f})}
@@ -20,8 +20,9 @@ module.exports=async function(){
   const{NLP,GL}=ctx;
   return{NLP,GL,catOf:ctx.catOf,catFine:ctx.catFine,P:ctx.P,
     /* renvoie, pour chaque texte, les remarques de correction telles que l'app les affiche (le style est écarté) */
-    async remarques(textes){const res=await GL.check(textes);if(GL.state==='error')throw new Error('Grammalecte ne démarre pas');const out=[];
+    async remarques(textes,doutes){const res=await GL.check(textes);if(GL.state==='error')throw new Error('Grammalecte ne démarre pas');const out=[];
       for(let k=0;k<textes.length;k++){const R=NLP.analyze([{id:'x',paras:[textes[k]]}],{names:[]});
         GL.merge(R,GL.toIssues('x',[textes[k]],[res[k]],GL.lexicon()));
-        out.push(R.issues.filter(i=>/^(gram|spell|err|typo)$/.test(i.t)||(i.t==='cli'&&/tournure fautive/.test(i.msg))))}
+        out.push(R.issues.filter(i=>/^(gram|spell|err|typo)$/.test(i.t)||doutes&&i.t==='doute'||(i.t==='cli'&&/tournure fautive/.test(i.msg))))}
       return out}}};
+module.exports.Worker=Worker;

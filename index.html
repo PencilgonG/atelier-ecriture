@@ -241,6 +241,7 @@ details.acc .cnt{font-weight:500;color:var(--ink3);font-size:12px}
 ::highlight(hl-typo){background:#ff000020;text-decoration:underline wavy #d00}
 ::highlight(hl-adj){background:#1a8a7a22}
 ::highlight(hl-start){background:#c98a1238;text-decoration:underline #a8740a}
+::highlight(hl-doute){text-decoration:underline dotted #8d8794 2px;text-decoration-skip-ink:none}
 ::highlight(hl-focus){background:#d6456a55}
 ::highlight(hl-read){background:#3b6fd43a}
 .floatbar{position:absolute;left:50%;transform:translateX(-50%);top:62px;z-index:20;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--sh2);padding:10px 12px;display:flex;align-items:center;gap:10px;width:min(680px,calc(100% - 32px));animation:pop .18s var(--ease)}
@@ -1148,7 +1149,7 @@ function scoreOf(R){
 const READ=f=>f>=80?'Très facile':f>=70?'Facile':f>=60?'Assez facile':f>=50?'Standard':f>=40?'Assez difficile':f>=30?'Difficile':'Très difficile';
 return{analyze,fixTypoText,tokens,sentences,stem,STOP,READ,syl};
 })();
-const TYPES={spell:{l:'Orthographe',c:'#d00000',hl:'hl-spell'},gram:{l:'Grammaire et accords',c:'#b00020',hl:'hl-gram'},err:{l:'Fautes probables',c:'#9a1030',hl:'hl-err'},rep:{l:'Répétitions',c:'#e8385a',hl:'hl-rep'},long:{l:'Phrases & rythme',c:'#f2b632',hl:'hl-long'},adv:{l:'Adverbes',c:'#3567d6',hl:'hl-adv'},weak:{l:'Mots faibles',c:'#9b6bc0',hl:'hl-weak'},cli:{l:'Clichés & pléonasmes',c:'#c2185b',hl:'hl-cli'},filt:{l:'Filtres & émotions dites',c:'#11897a',hl:'hl-filt'},pass:{l:'Voix passive',c:'#d97726',hl:'hl-pass'},start:{l:'Débuts répétés',c:'#c48a00',hl:'hl-start'},adj:{l:'Adjectifs accumulés',c:'#2c9c8a',hl:'hl-adj'},typo:{l:'Typographie',c:'#d00000',hl:'hl-typo'}};
+const TYPES={spell:{l:'Orthographe',c:'#d00000',hl:'hl-spell'},gram:{l:'Grammaire et accords',c:'#b00020',hl:'hl-gram'},err:{l:'Fautes probables',c:'#9a1030',hl:'hl-err'},rep:{l:'Répétitions',c:'#e8385a',hl:'hl-rep'},long:{l:'Phrases & rythme',c:'#f2b632',hl:'hl-long'},adv:{l:'Adverbes',c:'#3567d6',hl:'hl-adv'},weak:{l:'Mots faibles',c:'#9b6bc0',hl:'hl-weak'},cli:{l:'Clichés & pléonasmes',c:'#c2185b',hl:'hl-cli'},filt:{l:'Filtres & émotions dites',c:'#11897a',hl:'hl-filt'},pass:{l:'Voix passive',c:'#d97726',hl:'hl-pass'},start:{l:'Débuts répétés',c:'#c48a00',hl:'hl-start'},adj:{l:'Adjectifs accumulés',c:'#2c9c8a',hl:'hl-adj'},typo:{l:'Typographie',c:'#d00000',hl:'hl-typo'},doute:{l:'À vérifier',c:'#8d8794',hl:'hl-doute'}};
 </script>
 <script>
 /* ================== GLOSSAIRE & INFOBULLES ================== */
@@ -1253,7 +1254,7 @@ function catFine(i){
   if(/pleo|_bs_|_loc_|tournure|locution/i.test(r+m))return'impropriété';if(/typo|virg|esp|num|guill/i.test(r))return'typographie';return'orthographe'}
 const catOf=i=>CATFINE[catFine(i)]||'orthographe';
 const catVisible=i=>['gram','spell','err'].includes(i.t);
-const catTag=i=>catVisible(i)?`<span class="tag">${CATS[catOf(i)][0]}</span>`:'';
+const catTag=i=>i.t==='doute'?'<span class="tag">À vérifier</span>':catVisible(i)?`<span class="tag">${CATS[catOf(i)][0]}</span>`:'';
 /* courte explication : celle de la règle, complétée par celle de la catégorie quand elle ne dit presque rien */
 const explique=i=>i.t==='spell'?'Mot absent du dictionnaire : faute de frappe, nom propre ou mot rare.':catVisible(i)&&(i.msg||'').length<45?i.msg.replace(/([^.!?])$/,'$1.')+' '+CATS[catOf(i)][1]:i.msg;
 
@@ -1281,12 +1282,12 @@ const GL=(()=>{
     P.characters.forEach(c=>{add(c.name);add(c.aliases)});P.world.forEach(x=>add(x.name));(P.dict||[]).forEach(add);add(P.settings.ignore);return s}
   /* convertit les résultats en remarques au format de l'analyse */
   function toIssues(unitId,paras,res,lex){const out=[];res.forEach((r,p)=>{const t=paras[p]||'';
-    r.g.forEach(g=>{const i={u:unitId,p,s:g.s,e:g.e,t:'gram',msg:g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule,cat:g.cat};if(P.settings.oral&&catOf(i)==='negation')return;out.push(i)});
+    r.g.forEach(g=>{const i={u:unitId,p,s:g.s,e:g.e,t:g.doute?'doute':'gram',msg:g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule,cat:g.cat};if(P.settings.oral&&catOf(i)==='negation')return;out.push(i)});
     r.sp.forEach(k=>{if(lex.has(k.w.toLowerCase()))return;out.push({u:unitId,p,s:k.s,e:k.e,t:'spell',msg:'Mot inconnu du dictionnaire : « '+k.w+' »',sug:'Clique le mot pour voir les suggestions, ou ajoute-le à ton dictionnaire',w:k.w})})});return out}
   /* fusionne avec une analyse existante (les règles maison doublonnées sont retirées) */
   function merge(R,issues){if(!issues.length)return R;const key=i=>i.u+'|'+i.p;const by=new Map();issues.forEach(i=>{const k=key(i);(by.get(k)||by.set(k,[]).get(k)).push(i)});
     R.issues=R.issues.filter(i=>{if(i.t!=='err'&&!(i.t==='cli'&&/tournure fautive/.test(i.msg))&&!(i.t==='typo'&&/doublé/.test(i.msg)))return true;const l=by.get(key(i));return!l||!l.some(g=>g.s<i.e&&i.s<g.e)});
-    R.issues.push(...issues);['gram','spell','err'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
+    R.issues.push(...issues);['gram','spell','err','doute'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
     const k=1000/Math.max(1,R.words);R.score.parts.err=100-clamp(((R.cats.err||0)+(R.cats.gram||0)+(R.cats.spell||0)*.5)*k*30,0,100);const v=Object.values(R.score.parts);R.score.total=Math.round(v.reduce((a,b)=>a+b,0)/v.length);return R}
   return{avail,on,start,check,suggest,suggestAt,lemma,morph,lexicon,toIssues,merge,get state(){return state}};
 })();
@@ -1912,7 +1913,7 @@ function renderEditor(keepScroll){
   ed.addEventListener('keyup',caretFx);ed.addEventListener('mouseup',caretFx);
   ed.addEventListener('mousemove',hoverIssue);ed.addEventListener('mouseleave',hideTip);
   ed.addEventListener('keydown',e=>{if(e.key==='Tab')e.preventDefault()});
-  const corr=(e,force)=>{const hit=issueAt(e.clientX,e.clientY);if(!hit.length)return false;const h=hit.find(x=>x.i.t==='spell'||x.i.t==='gram'||x.i.fix?.length)||hit[0];if(!force&&!(h.i.t==='spell'||h.i.t==='gram'))return false;e.preventDefault();hideTip();issueMenu(e.clientX,e.clientY,h);return true};
+  const corr=(e,force)=>{const hit=issueAt(e.clientX,e.clientY);if(!hit.length)return false;const h=hit.find(x=>x.i.t==='spell'||x.i.t==='gram'||x.i.fix?.length)||hit[0];if(!force&&!['spell','gram','doute'].includes(h.i.t))return false;e.preventDefault();hideTip();issueMenu(e.clientX,e.clientY,h);return true};
   ed.addEventListener('contextmenu',e=>{if(corr(e,true))return;const r=wordRangeAt(e.clientX,e.clientY);if(r&&SYN.avail()){e.preventDefault();synonymsMenu(e.clientX,e.clientY,r)}});
   ed.addEventListener('click',e=>{if(matchMedia('(pointer:coarse)').matches)corr(e,true)});
   ed.addEventListener('click',e=>{const cm=e.target.closest('span.cm');if(cm){ITAB='comments';renderInsp();setTimeout(()=>$(`[data-cid="${cm.dataset.c}"] textarea`)?.focus(),30)}const f=e.target.closest('figure.fig');if(f)figMenu(f,e.clientX,e.clientY);const fn=e.target.closest('sup.fn');if(fn)editFootnote(fn)});
@@ -2013,7 +2014,7 @@ function paintHL(R,sig){
   ISS=[];
   if(hlSupported()){Object.values(TYPES).forEach(t=>CSS.highlights.delete(t.hl));
     const mode=REV?REV.mode:P.settings.hl;const always=P.settings.glAlways!==false;const groups={};
-    LASTR.issues.forEach(i=>{const show=mode==='all'?!i.minor:mode===i.t||(always&&(i.t==='spell'||i.t==='gram'));if(!show)return;const bl=blocks[i.p];if(!bl)return;const r=rangeIn(bl,i.s,i.e);if(!r)return;(groups[i.t]=groups[i.t]||[]).push(r);ISS.push({r,i,key:issKey(i,paras[i.p])})});
+    LASTR.issues.forEach(i=>{const show=mode==='all'?!i.minor:mode===i.t||(always&&['spell','gram','doute'].includes(i.t));if(!show)return;const bl=blocks[i.p];if(!bl)return;const r=rangeIn(bl,i.s,i.e);if(!r)return;(groups[i.t]=groups[i.t]||[]).push(r);ISS.push({r,i,key:issKey(i,paras[i.p])})});
     for(const t in groups)CSS.highlights.set(TYPES[t].hl,new Highlight(...groups[t]))}
   if(REV)reviewRefresh();
   if(ITAB==='review'||ITAB==='scene')renderInsp();
@@ -2481,7 +2482,7 @@ function viewAnalyse(el){
 }
 function glProgress(){const el=$('#glp');if(!el)return;if(!GL.on()){el.innerHTML='';return}el.innerHTML=AN.glErr?`Le correcteur grammatical n’a pas pu démarrer (${esc(AN.glErr)}). Vérifie la connexion au premier lancement.`:AN.gl?`${ic('check','i s')} Orthographe et grammaire vérifiées par Grammalecte.`:`<span class="row" style="gap:10px">Vérification de l’orthographe et de la grammaire… ${Math.round((AN.glp||0)*100)} %<span class="bar" style="width:160px;height:6px"><i style="width:${Math.round((AN.glp||0)*100)}%"></i></span></span>`}
 function snippet(i,ctx=45){const x=findScene(i.u);if(!x)return'';const t=sceneParas(x.s)[i.p]||'';return`<q>${i.s>ctx?'…':''}${esc(t.slice(Math.max(0,i.s-ctx),i.s))}<mark>${esc(t.slice(i.s,i.e))}</mark>${esc(t.slice(i.e,i.e+ctx))}${i.e+ctx<t.length?'…':''}</q>`}
-function issueList(list,max=150){if(!list.length)return'<p class="muted small" style="margin:0">Rien à signaler ici.</p>';return`<div class="ilist">${list.slice(0,max).map((i,k)=>`<div class="ii" data-k="${k}"><div>${snippet(i)}<div class="small muted" style="margin-top:3px">${catTag(i)} ${esc(explique(i))}${i.sug&&i.t!=='spell'?' '+esc(i.sug):''}</div></div><span class="w">${esc(findScene(i.u)?.s.title||'')}${i.t==='coh'?`<br><button class="btn sm ghost" data-ok="${k}" data-tip="C’est voulu : ne plus signaler ce passage">C’est voulu</button>`:''}</span></div>`).join('')}</div>${list.length>max?`<p class="small muted">+ ${list.length-max} autres</p>`:''}`}
+function issueList(list,max=150){if(!list.length)return'<p class="muted small" style="margin:0">Rien à signaler ici.</p>';return`<div class="ilist">${list.slice(0,max).map((i,k)=>`<div class="ii" data-k="${k}"><div>${snippet(i)}<div class="small muted" style="margin-top:3px">${catTag(i)} ${esc(explique(i))}${i.sug&&i.t!=='spell'?' '+esc(i.sug):''}</div></div><span class="w">${esc(findScene(i.u)?.s.title||'')}${i.t==='coh'||i.t==='doute'?`<br><button class="btn sm ghost" data-ok="${k}" data-tip="C’est voulu : ne plus signaler ce passage">C’est voulu</button>`:''}</span></div>`).join('')}</div>${list.length>max?`<p class="small muted">+ ${list.length-max} autres</p>`:''}`}
 /* cohérence : toujours calculée sur le livre entier, gardée tant que le texte ne change pas */
 async function cohRun(){const key=AN.key;if(AN.cohK===key)return;AN.cohK=key;
   const fiches=[...P.characters.flatMap(c=>[c.name,...String(c.aliases||'').split(',')]),...P.world.map(x=>x.name)].filter(Boolean).map(String);
@@ -2502,13 +2503,14 @@ function anBody(){
     <div class="kpis sect"><div class="kpi"><b data-count="${R.sent.length}">${fmt(R.sent.length)}</b><span>phrases</span></div><div class="kpi"><b>${R.avgSent.toFixed(1).replace('.',',')}</b><span>mots par phrase (${G('ecarttype','écart-type')} ${R.sdSent.toFixed(1).replace('.',',')})</span></div><div class="kpi"><b>${R.flesch}</b><span>${G('kandel','lisibilité')} · ${NLP.READ(R.flesch).toLowerCase()}</span></div><div class="kpi"><b>${Math.round(R.mattr*100)} %</b><span>${G('mattr','richesse lexicale')}</span></div><div class="kpi"><b>${Math.round(R.dlgRatio*100)} %</b><span>de dialogue</span></div><div class="kpi"><b>${R.adjDensity.toFixed(1).replace('.',',')}</b><span>adjectifs pour 100 mots</span></div></div>
     <div class="card"><h3>Points relevés par catégorie</h3>${hbars(Object.entries(TYPES).map(([t,v])=>({l:v.l,v:R.cats[t]||0,c:v.c})))}<p class="small muted">Pour ${fmt(R.words)} mots. Les points mineurs (apostrophes droites, adverbes de liaison) ne sont comptés que dans leur onglet.</p></div>`;
   }else if(T==='err'){
-    const sp=by('spell'),gr=by('gram'),er=by('err');const words={};sp.forEach(i=>{const w=i.w||'';words[w]=(words[w]||0)+1});
+    const sp=by('spell'),gr=by('gram'),er=by('err'),dt=by('doute').filter(i=>{const x=findScene(i.u);return x&&!x.s.ign.includes(issKey(i,sceneParas(x.s)[i.p]||''))});const words={};sp.forEach(i=>{const w=i.w||'';words[w]=(words[w]||0)+1});
     const ordre=new Map(anUnits().map((x,k)=>[x.s.id,k])),tout=[...sp,...gr,...er].sort((a,b)=>ordre.get(a.u)-ordre.get(b.u)||a.p-b.p||a.s-b.s),nb={};tout.forEach(i=>{const c=catOf(i);nb[c]=(nb[c]||0)+1});if(AN.cat&&!nb[AN.cat])AN.cat='';
     const catBar=tout.length?`<div class="cats" id="cats" role="group" aria-label="Catégories">${[['','Tout',tout.length],...Object.keys(CATS).filter(c=>nb[c]).map(c=>[c,CATS[c][0],nb[c]])].map(([c,l,n])=>`<button class="chip x ${(AN.cat||'')===c?'on':''}" data-cat="${c}" aria-pressed="${(AN.cat||'')===c}">${l} <b>${fmt(n)}</b></button>`).join('')}</div>`:'';
     h=(GL.avail()?(GL.on()?(AN.gl?'':`<div class="note blue" style="margin-bottom:16px">Le correcteur Grammalecte vérifie le texte… Les résultats s’ajoutent ici automatiquement.</div>`):`<div class="note" style="margin-bottom:16px">Le correcteur Grammalecte est désactivé (Réglages → Relecture).</div>`):`<div class="note" style="margin-bottom:16px">Ici, seules les fautes fréquentes sont détectées. Dans la version installée de l’atelier (le site), le correcteur complet Grammalecte vérifie toute l’orthographe et la grammaire, hors ligne.</div>`)+
     `<div class="kpis"><div class="kpi"><b>${sp.length}</b><span>mots inconnus du dictionnaire</span></div><div class="kpi"><b>${gr.length}</b><span>fautes de grammaire et d’accord</span></div><div class="kpi"><b>${er.length}</b><span>${G('faute','autres fautes probables')}</span></div></div>
     ${Object.keys(words).length?`<div class="card"><h3>Mots inconnus du dictionnaire</h3><p class="small muted" style="margin-top:-6px">Souvent des fautes de frappe, parfois des noms propres ou des mots rares : ajoute ces derniers à ton dictionnaire pour qu’ils ne soient plus signalés.</p><div class="wl">${Object.entries(words).sort((a,b2)=>b2[1]-a[1]).slice(0,80).map(([w,n])=>`<span class="chip">${esc(w)}${n>1?` <b>×${n}</b>`:''}<button class="btn sm ghost" data-dict="${esc(w)}" style="height:20px;padding:0 6px" data-tip="Ajouter au dictionnaire du livre">+</button></span>`).join('')}</div></div>`:''}
-    <div class="card sect"><h3>Toutes les remarques</h3>${catBar}<p class="small muted" style="margin:0 0 12px">${AN.cat?CATS[AN.cat][1]:'Choisis une catégorie pour ne traiter qu’un type de faute à la fois.'}</p>${L(AN.cat?tout.filter(i=>catOf(i)===AN.cat):tout)}</div>`;
+    <div class="card sect"><h3>Toutes les remarques</h3>${catBar}<p class="small muted" style="margin:0 0 12px">${AN.cat?CATS[AN.cat][1]:'Choisis une catégorie pour ne traiter qu’un type de faute à la fois.'}</p>${L(AN.cat?tout.filter(i=>catOf(i)===AN.cat):tout)}</div>
+    ${dt.length?`<div class="card sect" id="doutes"><h3>À vérifier <span class="tag">${fmt(dt.length)}</span></h3><p class="small muted" style="margin-top:-4px">Des doutes, pas des fautes certaines : le correcteur hésite et se trompe parfois ici. Ils ne comptent pas dans les totaux. Relis le passage et garde ton texte s’il te paraît juste.</p>${L(dt)}</div>`:''}`;
   }else if(T==='coh'){
     const C=AN.coh;if(!C||C.key!==AN.key){cohRun();bx.innerHTML='<div class="card empty">Comparaison de tout le livre en cours…</div>';return}
     const dans=new Set(anUnits().map(x=>x.s.id)),vu=l=>(l||[]).filter(i=>{if(!dans.has(i.u))return false;const x=findScene(i.u);return x&&!x.s.ign.includes(issKey(i,sceneParas(x.s)[i.p]||''))});
@@ -2705,11 +2707,11 @@ const RELIRE=(()=>{
   async function remarques(f,t){
     const my=++seq,u=f.x.s.id,R=NLP.analyze([{id:u,paras:[t]}],{names:namesOpt(),ignore:P.settings.ignore,window:P.settings.repWindow});
     if(GL.on())try{const r=await GL.check([t]);GL.merge(R,GL.toIssues(u,[t],r,GL.lexicon()))}catch(e){}
-    const ign=new Set(f.x.s.ign),l=R.issues.filter(i=>(['gram','spell','err','typo'].includes(i.t)&&!i.minor)&&i.s>=f.s&&i.s<f.e&&!ign.has(issKey(i,t))).sort((a,b)=>a.s-b.s);
+    const ign=new Set(f.x.s.ign),l=R.issues.filter(i=>(['gram','spell','err','typo','doute'].includes(i.t)&&!i.minor)&&i.s>=f.s&&i.s<f.e&&!ign.has(issKey(i,t))).sort((a,b)=>a.s-b.s);
     for(const i of l)if(i.t==='spell')i.fix=await GL.suggest(i.w,t,i.s);
     if(!box||my!==seq||edition)return;
     const T=$('#rlT',box);let h='',p=f.s;l.forEach(i=>{if(i.s<p)return;h+=esc(t.slice(p,i.s))+'<mark>'+esc(t.slice(i.s,Math.min(i.e,f.e)))+'</mark>';p=Math.min(i.e,f.e)});T.innerHTML=h+esc(t.slice(p,f.e));
-    $('#rlI',box).innerHTML=l.map((i,k)=>`<div class="rr">${catVisible(i)?catTag(i):'<span class="tag">Typographie</span>'}<span class="grow">${esc(explique(i))}</span>${(i.fix||[]).slice(0,3).map((v,n)=>`<button class="btn sm on" data-fx="${k}" data-n="${n}">${esc(v.trim()||'Corriger')}</button>`).join('')}</div>`).join('');
+    $('#rlI',box).innerHTML=l.map((i,k)=>`<div class="rr">${catTag(i)||'<span class="tag">Typographie</span>'}<span class="grow">${esc(explique(i))}</span>${(i.fix||[]).slice(0,3).map((v,n)=>`<button class="btn sm on" data-fx="${k}" data-n="${n}">${esc(v.trim()||'Corriger')}</button>`).join('')}</div>`).join('');
     box._l=l;const n=L[at+1];if(n&&GL.on())GL.check([sceneParas(n.x.s)[n.p]||'']).catch(()=>{})}
   function change(f,a,b,v){const s=f.x.s,avant=s.html;if(!remplace(s,f.p,a,b,v)){dessine();return}const apres=s.html;
     L=tout();at=Math.min(Math.max(0,pos(f)<0?at:pos(f)),L.length-1);dessine();
@@ -3027,7 +3029,7 @@ async function viewSettings(el){
    <div class="fgrid" style="grid-template-columns:1fr 1fr"><label class="f">Objectif quotidien (mots)<input class="in" type="number" step="50" data-s="goalDaily" value="${s.goalDaily}"></label><label class="f">Objectif du livre (mots)<input class="in" type="number" step="1000" data-s="goalTotal" value="${s.goalTotal}"></label></div>
    <label class="f">${G('repetition','Fenêtre de répétition')} (mots)<input class="in" type="number" min="10" max="300" data-s="repWindow" value="${s.repWindow}"></label>
    <label class="f">Mots ignorés par la relecture<input class="in" data-s="ignore" value="${esc(s.ignore)}" placeholder="noms de lieux, vocabulaire du thème…"></label></div></div></div>
-  <div class="grid2 sect"><div class="card"><h3>Relecture</h3><div class="col" style="gap:12px">${GL.avail()?`<label class="chk"><input type="checkbox" id="glOn" ${s.gl!==false?'checked':''}><span>Correcteur d’orthographe et de grammaire Grammalecte<br><span class="small muted">Libre et gratuit, fonctionne hors ligne : ton texte ne quitte jamais l’appareil. Environ 3 Mo téléchargés une seule fois.</span></span></label><label class="chk"><input type="checkbox" data-s="glAlways" ${s.glAlways!==false?'checked':''}>Souligner en permanence les fautes d’orthographe et de grammaire</label><label class="chk"><input type="checkbox" data-s="oral" ${s.oral?'checked':''}><span>Narrateur au ton oral<br><span class="small muted">Ne signale plus les négations sans « ne » dans le récit (« je sais pas »). Dans les dialogues, elles ne sont jamais signalées.</span></span></label>`:'<p class="small muted" style="margin:0">Le correcteur complet Grammalecte est disponible dans la version installée de l’atelier (le site). Ici, seules les fautes fréquentes sont détectées.</p>'}
+  <div class="grid2 sect"><div class="card"><h3>Relecture</h3><div class="col" style="gap:12px">${GL.avail()?`<label class="chk"><input type="checkbox" id="glOn" ${s.gl!==false?'checked':''}><span>Correcteur d’orthographe et de grammaire Grammalecte<br><span class="small muted">Libre et gratuit, fonctionne hors ligne : ton texte ne quitte jamais l’appareil. Environ 8 Mo téléchargés une seule fois. Les confusions de mots (ou/où, -é/-er…) sont repérées grâce à un modèle appris sur <a href="https://fr.wikisource.org" target="_blank" rel="noopener">Wikisource</a> et <a href="https://fr.wikipedia.org" target="_blank" rel="noopener">Wikipédia</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</span></span></label><label class="chk"><input type="checkbox" data-s="glAlways" ${s.glAlways!==false?'checked':''}>Souligner en permanence les fautes d’orthographe et de grammaire</label><label class="chk"><input type="checkbox" data-s="oral" ${s.oral?'checked':''}><span>Narrateur au ton oral<br><span class="small muted">Ne signale plus les négations sans « ne » dans le récit (« je sais pas »). Dans les dialogues, elles ne sont jamais signalées.</span></span></label>`:'<p class="small muted" style="margin:0">Le correcteur complet Grammalecte est disponible dans la version installée de l’atelier (le site). Ici, seules les fautes fréquentes sont détectées.</p>'}
    <div><b class="small" style="color:var(--ink2)">Mon dictionnaire</b><p class="small muted" style="margin:3px 0 8px">Les mots ajoutés ne sont plus signalés. Les noms des personnages et des lieux y sont inclus automatiquement.</p><div class="wl" id="dictl">${(P.dict||[]).map((w,i)=>`<span class="chip">${esc(w)}<button class="btn sm ghost" data-dx="${i}" style="height:20px;padding:0 5px" aria-label="Retirer">${ic('x','i s')}</button></span>`).join('')||'<span class="small muted">Vide pour l’instant.</span>'}</div></div></div></div>
   <div class="card"><h3>Copies de sécurité automatiques</h3><p class="small muted" style="margin-top:-4px">Chaque jour, l’atelier garde en interne une copie du livre (trois jours glissants), en plus des sauvegardes que tu fais. En cas de souci, tu peux y revenir.</p><div class="col" id="safel" style="gap:6px"><span class="small muted">Chargement…</span></div>
    ${installCard()}</div></div>

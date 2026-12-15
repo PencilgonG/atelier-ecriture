@@ -133,7 +133,7 @@ function renderEditor(keepScroll){
   ed.addEventListener('keyup',caretFx);ed.addEventListener('mouseup',caretFx);
   ed.addEventListener('mousemove',hoverIssue);ed.addEventListener('mouseleave',hideTip);
   ed.addEventListener('keydown',e=>{if(e.key==='Tab')e.preventDefault()});
-  const corr=(e,force)=>{const hit=issueAt(e.clientX,e.clientY);if(!hit.length)return false;const h=hit.find(x=>x.i.t==='spell'||x.i.t==='gram'||x.i.fix?.length)||hit[0];if(!force&&!(h.i.t==='spell'||h.i.t==='gram'))return false;e.preventDefault();hideTip();issueMenu(e.clientX,e.clientY,h);return true};
+  const corr=(e,force)=>{const hit=issueAt(e.clientX,e.clientY);if(!hit.length)return false;const h=hit.find(x=>x.i.t==='spell'||x.i.t==='gram'||x.i.fix?.length)||hit[0];if(!force&&!['spell','gram','doute'].includes(h.i.t))return false;e.preventDefault();hideTip();issueMenu(e.clientX,e.clientY,h);return true};
   ed.addEventListener('contextmenu',e=>{if(corr(e,true))return;const r=wordRangeAt(e.clientX,e.clientY);if(r&&SYN.avail()){e.preventDefault();synonymsMenu(e.clientX,e.clientY,r)}});
   ed.addEventListener('click',e=>{if(matchMedia('(pointer:coarse)').matches)corr(e,true)});
   ed.addEventListener('click',e=>{const cm=e.target.closest('span.cm');if(cm){ITAB='comments';renderInsp();setTimeout(()=>$(`[data-cid="${cm.dataset.c}"] textarea`)?.focus(),30)}const f=e.target.closest('figure.fig');if(f)figMenu(f,e.clientX,e.clientY);const fn=e.target.closest('sup.fn');if(fn)editFootnote(fn)});
@@ -234,7 +234,7 @@ function paintHL(R,sig){
   ISS=[];
   if(hlSupported()){Object.values(TYPES).forEach(t=>CSS.highlights.delete(t.hl));
     const mode=REV?REV.mode:P.settings.hl;const always=P.settings.glAlways!==false;const groups={};
-    LASTR.issues.forEach(i=>{const show=mode==='all'?!i.minor:mode===i.t||(always&&(i.t==='spell'||i.t==='gram'));if(!show)return;const bl=blocks[i.p];if(!bl)return;const r=rangeIn(bl,i.s,i.e);if(!r)return;(groups[i.t]=groups[i.t]||[]).push(r);ISS.push({r,i,key:issKey(i,paras[i.p])})});
+    LASTR.issues.forEach(i=>{const show=mode==='all'?!i.minor:mode===i.t||(always&&['spell','gram','doute'].includes(i.t));if(!show)return;const bl=blocks[i.p];if(!bl)return;const r=rangeIn(bl,i.s,i.e);if(!r)return;(groups[i.t]=groups[i.t]||[]).push(r);ISS.push({r,i,key:issKey(i,paras[i.p])})});
     for(const t in groups)CSS.highlights.set(TYPES[t].hl,new Highlight(...groups[t]))}
   if(REV)reviewRefresh();
   if(ITAB==='review'||ITAB==='scene')renderInsp();

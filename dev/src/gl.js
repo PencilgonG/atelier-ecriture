@@ -22,7 +22,7 @@ function catFine(i){
   if(/pleo|_bs_|_loc_|tournure|locution/i.test(r+m))return'impropriété';if(/typo|virg|esp|num|guill/i.test(r))return'typographie';return'orthographe'}
 const catOf=i=>CATFINE[catFine(i)]||'orthographe';
 const catVisible=i=>['gram','spell','err'].includes(i.t);
-const catTag=i=>catVisible(i)?`<span class="tag">${CATS[catOf(i)][0]}</span>`:'';
+const catTag=i=>i.t==='doute'?'<span class="tag">À vérifier</span>':catVisible(i)?`<span class="tag">${CATS[catOf(i)][0]}</span>`:'';
 /* courte explication : celle de la règle, complétée par celle de la catégorie quand elle ne dit presque rien */
 const explique=i=>i.t==='spell'?'Mot absent du dictionnaire : faute de frappe, nom propre ou mot rare.':catVisible(i)&&(i.msg||'').length<45?i.msg.replace(/([^.!?])$/,'$1.')+' '+CATS[catOf(i)][1]:i.msg;
 
@@ -50,12 +50,12 @@ const GL=(()=>{
     P.characters.forEach(c=>{add(c.name);add(c.aliases)});P.world.forEach(x=>add(x.name));(P.dict||[]).forEach(add);add(P.settings.ignore);return s}
   /* convertit les résultats en remarques au format de l'analyse */
   function toIssues(unitId,paras,res,lex){const out=[];res.forEach((r,p)=>{const t=paras[p]||'';
-    r.g.forEach(g=>{const i={u:unitId,p,s:g.s,e:g.e,t:'gram',msg:g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule,cat:g.cat};if(P.settings.oral&&catOf(i)==='negation')return;out.push(i)});
+    r.g.forEach(g=>{const i={u:unitId,p,s:g.s,e:g.e,t:g.doute?'doute':'gram',msg:g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule,cat:g.cat};if(P.settings.oral&&catOf(i)==='negation')return;out.push(i)});
     r.sp.forEach(k=>{if(lex.has(k.w.toLowerCase()))return;out.push({u:unitId,p,s:k.s,e:k.e,t:'spell',msg:'Mot inconnu du dictionnaire : « '+k.w+' »',sug:'Clique le mot pour voir les suggestions, ou ajoute-le à ton dictionnaire',w:k.w})})});return out}
   /* fusionne avec une analyse existante (les règles maison doublonnées sont retirées) */
   function merge(R,issues){if(!issues.length)return R;const key=i=>i.u+'|'+i.p;const by=new Map();issues.forEach(i=>{const k=key(i);(by.get(k)||by.set(k,[]).get(k)).push(i)});
     R.issues=R.issues.filter(i=>{if(i.t!=='err'&&!(i.t==='cli'&&/tournure fautive/.test(i.msg))&&!(i.t==='typo'&&/doublé/.test(i.msg)))return true;const l=by.get(key(i));return!l||!l.some(g=>g.s<i.e&&i.s<g.e)});
-    R.issues.push(...issues);['gram','spell','err'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
+    R.issues.push(...issues);['gram','spell','err','doute'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
     const k=1000/Math.max(1,R.words);R.score.parts.err=100-clamp(((R.cats.err||0)+(R.cats.gram||0)+(R.cats.spell||0)*.5)*k*30,0,100);const v=Object.values(R.score.parts);R.score.total=Math.round(v.reduce((a,b)=>a+b,0)/v.length);return R}
   return{avail,on,start,check,suggest,suggestAt,lemma,morph,lexicon,toIssues,merge,get state(){return state}};
 })();

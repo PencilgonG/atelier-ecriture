@@ -16,7 +16,7 @@
  "homophones": {
   "fautes": 83,
   "detectees": 82,
-  "premiere": 81,
+  "premiere": 82,
   "pieges": 60,
   "fausses": 0
  },
@@ -92,17 +92,17 @@
  },
  "(texte de test)": {
   "fautes": 83,
-  "detectees": 76,
-  "premiere": 70,
+  "detectees": 75,
+  "premiere": 69,
   "pieges": 1,
-  "fausses": 2
+  "fausses": 3
  },
  "(romans)": {
   "fautes": 0,
   "detectees": 0,
   "premiere": 0,
   "pieges": 4483,
-  "fausses": 44
+  "fausses": 42
  },
  "(accents oubliés)": {
   "fautes": 2423,
@@ -113,15 +113,15 @@
  },
  "(injection, essai)": {
   "fautes": 2733,
-  "detectees": 1942,
-  "premiere": 1882,
+  "detectees": 2172,
+  "premiere": 2247,
   "pieges": 0,
   "fausses": 0
  },
  "(injection, contrôle)": {
   "fautes": 2716,
-  "detectees": 1937,
-  "premiere": 1882,
+  "detectees": 2161,
+  "premiere": 2234,
   "pieges": 0,
   "fausses": 0
  }

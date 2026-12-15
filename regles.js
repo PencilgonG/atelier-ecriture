@@ -726,6 +726,10 @@ function verifie(t){
   for(const r of REGLES){const c=(k,...fx)=>{const f=fx.filter(Boolean).map(x=>k.w&&k.w!=='x'?comme(k.w,x):x);out.push({s:k.s,e:k.e,msg:r.exp,sug:f,rule:'m_'+r.id,cat:r.cat})};
     r.f(T,c,t,dial)}
   for(const[re,f,e,cat]of FIGE){re.lastIndex=0;let m;while((m=re.exec(t)))out.push({s:m.index,e:m.index+m[0].length,msg:e,sug:[comme(m[0],m[0].replace(new RegExp(re.source,'iu'),f))],rule:'m_fige',cat})}
+  /* les deux écritures peuvent être correctes : simple doute, rangé dans « À vérifier ». « Une salle ou l'on dansait », « la maison où il entrera » */
+  for(const x of out){const av=t.slice(0,x.s);
+    if(x.rule==='m_ou_lieu_general'&&/(?<!\p{L})\p{L}{3,}/u.test(av)&&!/(?<!\p{L})(?:moments?|instants?|endroits?|heures?|jours?|époques?|temps|cas|points?|lieux?|nuits?|soirs?|matins?|années?|minutes?|partout|mesure|état|âge|(?:sais|sait|savait|savais|savoir|sachant)(?:\s(?:pas|plus))?)\s+$/iu.test(av)&&!/(?<!\p{L})d[’']$/iu.test(av))x.doute=true;
+    if(x.rule==='m_futur_recit'&&!/(?<!\p{L})(?:(?:jour|moment|heure|temps|venait|viendrait)\s+où|lorsqu(?:e\s|[’'])|quand)[^,;:.!?]*$/iu.test(av)&&(!/(?<!\p{L})(?:qu(?:e\s|[’'])|s[’']ils?\s|si\s)[^,;:.!?]*$/iu.test(av)||(()=>{if(/(?<!\p{L})(?:les?|la|une?|des|ces?|cette|ses?|son|sa|mes|leurs?)\s+\p{L}+\s+qu(?:e\s|[’'])[^,;:.!?]*$/iu.test(av))return true;const p=(av.match(/(\p{L}+)\s+(?:qu(?:e\s|[’'])|s[’']ils?\s|si\s)(?:(?!(?<!\p{L})qu(?:e\s|[’']))[^,;:.!?])*$/iu)||[])[1];return!p||mor(p.toLowerCase()).some(y=>/:N\b/.test(y))&&!mor(p.toLowerCase()).some(y=>FINI.test(y)||/:Q\b/.test(y))})()))x.doute=true}
   /* une seule alerte maison par endroit, jamais d'alerte qui propose le texte déjà écrit */
   return out.filter(x=>!x.sug.includes(t.slice(x.s,x.e))).filter((x,i,out)=>!out.some((y,j)=>j<i&&y.s<x.e&&x.s<y.e))}
 
@@ -756,6 +760,8 @@ function aRetirer(t,g){
   if(/_gn_toute/.test(r)&&/^\s+en\s/.test(apres))return true;
   if(/maj_mois/.test(r)&&/\bQuatorze\s+$/.test(avant))return true;
   if(/maj_gentilés/.test(r)&&(/\p{Lu}\p{L}+\s+$/u.test(avant)||/^indienne$/.test(mot)))return true;            // « Crédit Rouennais », « une indienne » (tissu)
+  if(/ppas_avoir_été/.test(r)&&/^\s+(?:(?:me|te|se|le|la|les|lui|leur|y|en)\s+|[mtsl][’'])?(\p{L}+(?:er|ir|re|oir))(?!\p{L})/u.test(apres)&&mor(RegExp.$1.toLowerCase()).some(x=>/:Y\b/.test(x)))return true; // « elle a été chercher » : est allée
+  if(/conf_ce/.test(r)&&/^se$/i.test(mot)&&/(?<!\p{L})(?:de|à|pour|sans)\s+$/iu.test(avant)&&/^\s+(?:rien|bien|mal|mieux|tout|trop|jamais|plus|pas)\s+(\p{L}+)/u.test(apres)&&mor(RegExp.$1.toLowerCase()).some(x=>/:Y\b/.test(x)))return true; // « sans se rien rappeler », « de se bien conduire »
   return false}
 
 /* ================== SUGGESTIONS D'ORTHOGRAPHE ================== */

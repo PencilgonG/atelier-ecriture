@@ -19,5 +19,7 @@ async def principal(p, b):
     verifie('synonymes disponibles', await pg.evaluate("fetch('data/synonymes.json').then(r=>r.ok,()=>false)"))
     tags = await pg.evaluate("GL.morph(['chat'])")
     verifie('Grammalecte disponible', bool(tags and tags[0]), tags)
+    r = await pg.evaluate("GL.check(['Il valait mieux reporter la sortie ou affronté la tempête.'])")
+    verifie('modèle de contexte disponible', any(g['rule'].startswith('c_') and g['sug'] == ['affronter'] for g in r[0]['g']), r[0]['g'])
 
 lance(principal)

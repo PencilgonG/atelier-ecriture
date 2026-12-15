@@ -51,11 +51,11 @@ const RELIRE=(()=>{
   async function remarques(f,t){
     const my=++seq,u=f.x.s.id,R=NLP.analyze([{id:u,paras:[t]}],{names:namesOpt(),ignore:P.settings.ignore,window:P.settings.repWindow});
     if(GL.on())try{const r=await GL.check([t]);GL.merge(R,GL.toIssues(u,[t],r,GL.lexicon()))}catch(e){}
-    const ign=new Set(f.x.s.ign),l=R.issues.filter(i=>(['gram','spell','err','typo'].includes(i.t)&&!i.minor)&&i.s>=f.s&&i.s<f.e&&!ign.has(issKey(i,t))).sort((a,b)=>a.s-b.s);
+    const ign=new Set(f.x.s.ign),l=R.issues.filter(i=>(['gram','spell','err','typo','doute'].includes(i.t)&&!i.minor)&&i.s>=f.s&&i.s<f.e&&!ign.has(issKey(i,t))).sort((a,b)=>a.s-b.s);
     for(const i of l)if(i.t==='spell')i.fix=await GL.suggest(i.w,t,i.s);
     if(!box||my!==seq||edition)return;
     const T=$('#rlT',box);let h='',p=f.s;l.forEach(i=>{if(i.s<p)return;h+=esc(t.slice(p,i.s))+'<mark>'+esc(t.slice(i.s,Math.min(i.e,f.e)))+'</mark>';p=Math.min(i.e,f.e)});T.innerHTML=h+esc(t.slice(p,f.e));
-    $('#rlI',box).innerHTML=l.map((i,k)=>`<div class="rr">${catVisible(i)?catTag(i):'<span class="tag">Typographie</span>'}<span class="grow">${esc(explique(i))}</span>${(i.fix||[]).slice(0,3).map((v,n)=>`<button class="btn sm on" data-fx="${k}" data-n="${n}">${esc(v.trim()||'Corriger')}</button>`).join('')}</div>`).join('');
+    $('#rlI',box).innerHTML=l.map((i,k)=>`<div class="rr">${catTag(i)||'<span class="tag">Typographie</span>'}<span class="grow">${esc(explique(i))}</span>${(i.fix||[]).slice(0,3).map((v,n)=>`<button class="btn sm on" data-fx="${k}" data-n="${n}">${esc(v.trim()||'Corriger')}</button>`).join('')}</div>`).join('');
     box._l=l;const n=L[at+1];if(n&&GL.on())GL.check([sceneParas(n.x.s)[n.p]||'']).catch(()=>{})}
   function change(f,a,b,v){const s=f.x.s,avant=s.html;if(!remplace(s,f.p,a,b,v)){dessine();return}const apres=s.html;
     L=tout();at=Math.min(Math.max(0,pos(f)<0?at:pos(f)),L.length-1);dessine();

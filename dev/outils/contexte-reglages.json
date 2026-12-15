@@ -1,0 +1,15 @@
+{
+ "defaut": [3.4, 2.3], "est → et": [4.4, 2.6],
+ "ces → ses": [null, 5], "ses → ces": [null, 5],
+ "cond → fut": [null, 3.5], "fut → cond": [null, 3.5],
+ "dès → des": [4, 2.8], "la → là": [3, 2.2],
+ "inf → pp": [5, 3.2], "pp → inf": [3.2, 2.4], "pp → imp": [4.5, 3], "imp → pp": [4, 2.8], "inf → imp": [3.2, 2.5], "imp → inf": [3.2, 2.3],
+ "verbe s → p": [3.4, 2.4], "p → verbe s": [6.3, 4.4],
+ "genre m → f": [6.2, 3.6], "f → genre m": [5.4, 3.8],
+ "nombre s → p": [5, 3.8], "p → nombre s": [7.5, 4.2],
+ "verbe s → p *": [2.5, 1.9], "p → verbe s *": [4.2, 2.8],
+ "genre m → f *": [2.8, 2.2], "f → genre m *": [4, 2.8],
+ "nombre s → p *": [2.7, 2], "p → nombre s *": [4.3, 2.8],
+ "genre m → f +": [2.3, 1.7], "f → genre m +": [2.8, 2.1],
+ "nombre s → p +": [2.3, 1.7], "p → nombre s +": [2.8, 2.2]
+}
