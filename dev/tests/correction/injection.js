@@ -5,7 +5,7 @@
 const MAX=+process.env.MAX||150;                                     // fautes par famille et par lot
 const FINI=/:(?:Ip|Iq|Is|If|K|Sp|Sq)\b/;
 module.exports=async function(M,sansMesure){
-  const L=require('./romans.json');const items=[];                   // un item = une phrase
+  const L=require(process.env.ROMANS||'./romans.json');const items=[];                   // un item = une phrase
   L.forEach((ch,n)=>ch.paragraphes.forEach(t=>{const dlg=/^\s*[—–-]/.test(t);M.NLP.sentences(t).forEach(x=>{const s=t.slice(x.s,x.e).trim();if(s.length>25&&s.length<320)items.push({s,dlg,lot:n%2?'controle':'essai'})})}));
   const voc=new Set();items.forEach(x=>{x.T=[...x.s.matchAll(/\p{L}+(?:-\p{L}+)*/gu)].map(m=>({w:m[0],i:m.index}));x.T.forEach(k=>voc.add(k.w.toLowerCase()))});
   const V=[...voc],cand=new Set(V);V.forEach(w=>{if(/ée?s?$/.test(w))cand.add(w.replace(/ée?s?$/,'er'));variantes(w).forEach(v=>cand.add(v))});

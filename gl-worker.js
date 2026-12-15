@@ -23,7 +23,10 @@ function maison(t,g){let l=[];try{l=RG.verifie(t)}catch(e){console.error('règle
   /* fausse alerte démentie par le contexte ; simple doute des règles gardé seulement si le contexte est du même avis */
   for(let k=o.length-1;k>=0;k--)if(non.includes(o[k])||o[k].doute&&CX.actif()&&o[k].rule==='m_ou_lieu_general')o.splice(k,1);
   /* à côté d'une autre alerte, le contexte ne parle que s'il est très sûr (« songé à télégraphié » : Grammalecte n'accuse que « à ») */
-  return[...o,...c.filter(x=>!o.some(y=>y.s<x.e&&x.s<y.e||(x.doute||x.m<3||/^m_/.test(y.rule||''))&&y.s<=x.e+1&&x.s<=y.e+1))]}
+  const R=[...o,...c.filter(x=>!o.some(y=>y.s<x.e&&x.s<y.e||(x.doute||x.m<3||/^m_/.test(y.rule||''))&&y.s<=x.e+1&&x.s<=y.e+1))];
+  /* les deux écritures se tiennent : jamais une faute annoncée, un simple doute */
+  for(const x of R)try{if(!x.doute&&RG.hesite(t,x))x.doute=true}catch(e){console.error('cas ambigus',e)}
+  return R}
 self.__gl={
  check(paras){return paras.map(t=>{const g=[],sp=[];if(t&&t.trim()){try{for(const e of gc_engine.parse(t,"FR",false,null,false))g.push({s:e.nStart,e:e.nEnd,msg:e.sMessage,sug:(e.aSuggestions||[]).slice(0,6),rule:e.sRuleId,type:e.sType||""})}catch(err){}try{for(const k of SP.parseParagraph(t))sp.push({s:k.nStart,e:k.nEnd,w:k.sValue})}catch(err){}}return{g:t&&t.trim()?maison(t,g):g,sp}})},
  suggest(w,avant){try{return RG.suggere(w,avant||'')}catch(e){console.error('suggestions',e);return[]}},

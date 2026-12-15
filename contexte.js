@@ -122,7 +122,7 @@ function charge(b){const o=new Uint8Array(b);let p=0;const n=o[p++]|o[p++]<<8;SE
   while(p<o.length){let g=0,s=0,c;do{c=o[p++];g|=(c&127)<<s;s+=7}while(c&128);k+=g+1;W[k]=o[p++]<<24>>24}}
 if(poids)try{charge(poids)}catch(e){W=null;console.error('modèle de contexte',e)}
 
-const LIEU=/(?<!\p{L})(?:moments?|instants?|endroits?|heures?|jours?|époques?|temps|cas|points?|lieux?|nuits?|soirs?|matins?|années?|minutes?|partout|mesure|état|âge|(?:sais|sait|savait|savais|savoir|sachant)(?:\s(?:pas|plus))?)\s+$|(?<!\p{L})d[’']$/iu;
+const LIEU=/(?<!\p{L})(?:moments?|instants?|endroits?|heures?|jours?|époques?|temps|cas|points?|lieux?|nuits?|soirs?|matins?|années?|minutes?|partout|mesure|état|âge|là|(?:sais|sait|savait|savais|savoir|sachant)(?:\s(?:pas|plus))?)(?:\s+(?:même|précis|exact))?\s+$|(?<!\p{L})d[’']$/iu;
 /* la phrase ne tient debout que si « où » ouvre une relative : pas de verbe avant, ou deux verbes après (« la maison où elle entrait était vide ») */
 function relative(T,i){const fin=/^[.;:!?…—–«»()]$/,v=x=>x.k.fini&&!x.k.nom&&!x.k.gram||/^(?:est|a|ont|sont|fut|eut|était|avait)$/.test(x.lw);let av=0,ap=0;
   for(let j=i-1;j>=0&&!fin.test(T[j].lw);j--)if(v(T[j]))av++;for(let j=i+1;j<T.length&&!fin.test(T[j].lw)&&T[j].lw!==',';j++)if(v(T[j])&&!/^(?:avait|a|est|était|ont|sont)$/.test(T[j-1].lw))ap++;

@@ -111,18 +111,18 @@
   "pieges": 0,
   "fausses": 0
  },
- "(injection, essai)": {
-  "fautes": 2733,
-  "detectees": 2172,
-  "premiere": 2247,
-  "pieges": 0,
-  "fausses": 0
+ "(fautes certaines, essai)": {
+  "fautes": 2433,
+  "detectees": 2183,
+  "premiere": 2190,
+  "pieges": 300,
+  "fausses": 4
  },
- "(injection, contrôle)": {
-  "fautes": 2716,
-  "detectees": 2161,
-  "premiere": 2234,
-  "pieges": 0,
-  "fausses": 0
+ "(fautes certaines, contrôle)": {
+  "fautes": 2422,
+  "detectees": 2163,
+  "premiere": 2174,
+  "pieges": 294,
+  "fausses": 8
  }
 }

@@ -17,6 +17,7 @@ PY = VENV / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
 TESTS = [  # (fichier, arguments)
     ('run.js', []),
     ('perf.js', []),
+    ('longlivre.js', []),
     ('correction/banc.js', ['--bref']),
     ('coherence.js', []),
     ('correction.py', []),

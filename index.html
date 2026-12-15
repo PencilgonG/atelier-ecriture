@@ -1269,8 +1269,9 @@ const GL=(()=>{
   async function check(paras,progress){
     const todo=[...new Set(paras.filter(t=>t&&t.trim()&&!cache.has(t)))];
     for(let i=0;i<todo.length;i+=40){const part=todo.slice(i,i+40);const r=await call('check',{paras:part});part.forEach((t,j)=>cache.set(t,r[j]));progress&&progress(Math.min(1,(i+40)/todo.length))}
+    const res=paras.map(t=>cache.get(t)||{g:[],sp:[]}); // avant d'alléger le cache : sinon un très long livre perdrait les remarques de son début
     if(cache.size>8000){let n=cache.size-6000;for(const k of cache.keys()){cache.delete(k);if(!--n)break}}
-    return paras.map(t=>cache.get(t)||{g:[],sp:[]});
+    return res;
   }
   const suggest=(word,texte,pos)=>call('suggest',{w:word,avant:texte?texte.slice(Math.max(0,pos-60),pos):''}).catch(()=>[]);
   /* suggestions pour une remarque surlignée : le début de la phrase aide à choisir la nature du mot */
