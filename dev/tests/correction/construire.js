@@ -16,13 +16,13 @@ function fautes(f){const out=[],n={};
       if(!m.startsWith('{')){
         // l'espace devant une ponctuation peut être coupée par l'accolade : on typographie morceau par morceau
         const p=pose(m);texte+=p;corrige+=p;return}
-      const j=m.indexOf('|'),conv=cat==='typographie'?brut:pose,faux=conv(m.slice(1,j)),juste=conv(m.slice(j+1,-1));
-      if(faux!==juste)F.push({id:cat+'-'+k+(F.length?'bis':''),debut:texte.length,fin:texte.length+faux.length,faux,juste,categorie:cat,lot});
+      const[f1,f2,f3]=m.slice(1,-1).split('|'),conv=cat==='typographie'?brut:pose,faux=conv(f1),juste=conv(f2);
+      if(faux!==juste)F.push({id:cat+'-'+k+(F.length?'bis':''),debut:texte.length,fin:texte.length+faux.length,faux,juste,categorie:f3||cat,lot:f3?'controle':lot});
       texte+=faux;corrige+=juste});
     if(F.length)out.push({id:cat+'-'+k,texte,corrige,fautes:F})}
   return out}
 function correctes(f){const n={};return[...lignes(f)].map(([cat,l])=>({id:cat+'-'+(n[cat]=(n[cat]||0)+1),texte:pose(l),categorie:cat}))}
 const ecrit=(f,o)=>{const s='[\n'+o.map(x=>JSON.stringify(x)).join(',\n')+'\n]\n';if(!fs.existsSync(ici(f))||fs.readFileSync(ici(f),'utf8')!==s)fs.writeFileSync(ici(f),s)};
 module.exports=()=>{const f=fautes('fautes.txt'),c=correctes('correctes.txt');
-  if(fs.existsSync(ici('texte-test.txt')))f.push(...fautes('texte-test.txt').map(x=>({...x,id:'texte-'+x.id})));
+  if(fs.existsSync(ici('texte-test.txt')))f.push(...fautes('texte-test.txt').map(x=>({...x,id:'texte'+x.id,test:true})));
   ecrit('fautes.json',f);ecrit('correctes.json',c);return{fautes:f,correctes:c}};

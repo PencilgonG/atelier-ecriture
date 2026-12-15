@@ -12,11 +12,12 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
 (async()=>{
   const{fautes,correctes}=require('./construire.js')();const M=await require('./moteur.js')();
   const cats=new Map();const C=c=>cats.get(c)||cats.set(c,{essai:[0,0],controle:[0,0],juste:0,liste:0,n:0,pieges:0,fausses:0}).get(c);
-  const ratees=[],sansCorr=[],fausses=[];let aCote=0;
+  const texte={n:0,vues:0,juste:0,cats:{}};const ratees=[],sansCorr=[],fausses=[];let aCote=0;
   const R=await M.remarques(fautes.map(x=>x.texte));
   for(let k=0;k<fautes.length;k++){const x=fautes[k];
-    for(const f of x.fautes){const c=C(f.categorie),l=R[k].filter(i=>touche(i,f));c[f.lot][1]++;c.n++;
-      if(!l.length){ratees.push([f,x]);continue}
+    for(const f of x.fautes){const c=x.test?{essai:[0,0],controle:[0,0],juste:0,liste:0,n:0}:C(f.categorie),l=R[k].filter(i=>touche(i,f));c[f.lot][1]++;c.n++;
+      const tc=x.test&&(texte.cats[f.categorie]=texte.cats[f.categorie]||[0,0]);if(tc){tc[1]++;texte.n++;if(l.length){tc[0]++;texte.vues++}}
+      if(!l.length){if(!x.test)ratees.push([f,x]);continue}
       c[f.lot][0]++;
       const attendu=norme(x.texte.slice(0,f.debut)+f.juste+x.texte.slice(f.fin)),total=norme(x.corrige);let rang=99;
       // une paire de guillemets donne deux remarques : on applique ensemble toutes les corrections typographiques de la faute
@@ -24,8 +25,8 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
       for(const i of l){let fx=i.fix||[];
         if(i.t==='spell')fx=await M.GL.suggest(i.w,x.texte,i.s);
         fx.forEach((v,r)=>{const t=norme(x.texte.slice(0,i.s)+v+x.texte.slice(i.e));if(t===attendu||t===total)rang=Math.min(rang,r)})}
-      if(rang===0)c.juste++;if(rang<99)c.liste++;else sansCorr.push([f,x,l[0]])}
-    aCote+=R[k].filter(i=>!i.minor&&!x.fautes.some(f=>touche(i,f))).length}
+      if(rang===0)c.juste++;if(x.test){if(rang===0)texte.juste++;continue}if(rang<99)c.liste++;else sansCorr.push([f,x,l[0]])}
+    aCote+=R[k].filter(i=>!i.minor&&!x.fautes.some(f=>touche(i,f))).length*(x.test?0:1);if(x.test)texte.fausses=(texte.fausses||0)+R[k].filter(i=>!i.minor&&!x.fautes.some(f=>touche(i,f))).length}
   const Q=await M.remarques(correctes.map(x=>x.texte));
   correctes.forEach((x,k)=>{const c=C(x.categorie);c.pieges++;const l=Q[k].filter(i=>!i.minor);if(l.length){c.fausses++;fausses.push([x,l])}});
   const T={essai:[0,0],controle:[0,0],juste:0,liste:0,n:0,pieges:0,fausses:0};
@@ -42,8 +43,13 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   console.log('  Catégorie            fautes  détection  lot essai  lot contrôle  1re correction  fausses alertes');
   for(const[n,c]of cats)ligne(n,c);ligne('TOTAL',T);
   console.log(`  Correction attendue présente dans la liste proposée : ${aff(T.liste,T.n)}. Alertes hors de la faute annotée : ${aCote}.`);
+  console.log(`  Texte de test (contrôle seul) : ${texte.vues}/${texte.n} fautes vues, soit ${pct(texte.vues,texte.n).toFixed(0)} % ; bonne correction en premier ${pct(texte.juste,texte.n).toFixed(0)} % ; alertes à côté : ${texte.fausses||0}.\n    `+Object.entries(texte.cats).map(([n,[a,b]])=>n+' '+a+'/'+b).join(', '));
   console.log(`  Romans publiés : ${G.length} alertes de grammaire pour ${phrases} phrases, soit ${pct(G.length,phrases).toFixed(1)} % (dont règles maison : ${G.filter(([,i])=>/^m_/.test(i.rule||'')).length}).`);
   console.log(`  Accents oubliés (${acc.n} mots tirés des romans) : bon mot en 1re suggestion ${pct(acc.premiere,acc.n).toFixed(1)} %, dans les trois premières ${pct(acc.trois,acc.n).toFixed(1)} %.`);
+  // fautes injectées dans les romans : le juge de la généralisation (injection.js en donne le détail)
+  const inj=(await require('./injection.js')(M)).cas,compte=l=>({fautes:l.length,detectees:l.filter(c=>c.vu).length,premiere:l.filter(c=>c.juste).length,pieges:0,fausses:0});
+  const I={essai:compte(inj.filter(c=>c.lot==='essai')),controle:compte(inj.filter(c=>c.lot==='controle'))};
+  console.log(`  Fautes injectées dans les romans : essai ${pct(I.essai.detectees,I.essai.fautes).toFixed(1)} %, contrôle ${pct(I.controle.detectees,I.controle.fautes).toFixed(1)} % vues (${inj.length} fautes) ; correction attendue proposée ${pct(I.essai.premiere+I.controle.premiere,inj.length).toFixed(1)} %.`);
   if(!opt('bref')){
     const e=ratees.filter(([f])=>f.lot==='essai');console.log(`\nFautes ratées du lot essai (${e.length}) ; lot contrôle : ${ratees.length-e.length}, non détaillées`);
     for(const[f,x]of e)console.log('  '+f.id.padEnd(24)+x.texte.slice(0,f.debut)+'['+f.faux+'→'+f.juste+']'+x.texte.slice(f.fin));
@@ -54,8 +60,10 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
       for(const[f,x,i]of s)console.log('  '+f.id.padEnd(24)+x.texte.slice(0,f.debut)+'['+f.faux+'→'+f.juste+']'+x.texte.slice(f.fin)+'  '+i.t+' '+(i.rule||'')+' « '+x.texte.slice(i.s,i.e)+' » '+JSON.stringify(i.fix||''))}}
   // plancher : nombre de fautes détectées et bien corrigées à ne jamais perdre, fausses alertes à ne jamais dépasser
   const S=Object.fromEntries([...cats].map(([n,c])=>[n,{fautes:c.n,detectees:c.essai[0]+c.controle[0],premiere:c.juste,pieges:c.pieges,fausses:c.fausses}]));
+  S['(texte de test)']={fautes:texte.n,detectees:texte.vues,premiere:texte.juste,pieges:1,fausses:texte.fausses||0};
   S['(romans)']={fautes:0,detectees:0,premiere:0,pieges:roman.phrases,fausses:roman.fausses};
   S['(accents oubliés)']={fautes:acc.n,detectees:acc.trois,premiere:acc.premiere,pieges:0,fausses:0};
+  S['(injection, essai)']=I.essai;S['(injection, contrôle)']=I.controle;
   const A=fs.existsSync(F)?JSON.parse(fs.readFileSync(F,'utf8')):null,pertes=[];
   for(const n in A||{}){const a=A[n],s=S[n]||{};const moins=k=>pct(s[k]||0,s.fautes)<pct(a[k],a.fautes)-1e-9;
     if(moins('detectees'))pertes.push(n+' : détection');if(moins('premiere'))pertes.push(n+' : 1re correction');if(pct(s.fausses,s.pieges||1)>pct(a.fausses,a.pieges||1)+1e-9)pertes.push(n+' : fausses alertes')}

@@ -18,6 +18,8 @@ Application web d'écriture de roman (PWA, hors ligne, gratuite, sans serveur), 
 - Lot **contrôle** (une phrase sur trois) : ne jamais regarder le détail de ses ratés pour écrire une règle, sinon la mesure ne vaut plus rien.
 - `scores.json` est le plancher : le test échoue si un score baisse. `--fige` le relève après un progrès.
 - `romans.json` : 22 chapitres du domaine public (Wikisource). Toute alerte de grammaire y compte comme fausse (`--romans` les affiche). C'est le juge des nouvelles règles : les phrases écrites à la main sont trop faciles.
+- `injection.js` remplace dans ces romans un mot juste par sa confusion courante (a/à, ou/où, -é/-er, accords…) : environ 5 400 fautes jamais vues à l'écriture des règles. C'est la mesure honnête de la généralisation ; `--rates "<famille>" 40` montre les ratés du lot d'essai.
+- `texte-test.txt` : texte fourni par l'utilisateur, lot contrôle uniquement. Ne jamais écrire une règle en le regardant.
 - `moteur.js` fait tourner les vrais `gl-worker.js`, `gl.js` et `nlp.js` dans Node.
 
 ## Ordre de concaténation
