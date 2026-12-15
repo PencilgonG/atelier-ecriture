@@ -6,7 +6,11 @@ Application web d'écriture de roman (PWA, hors ligne, gratuite, sans serveur), 
 - `dev/src/` : sources. JavaScript vanilla, sans framework ni bundler.
 - `dev/build.sh` : assemble les sources en `index.html` à la racine, puis génère `sw.js` (version = date). **Il faut toujours lancer `bash dev/build.sh` avant de committer.**
 - Racine : le site publié (`index.html`, `sw.js`, `manifest.webmanifest`, `gl-worker.js`, `grammalecte/` (GPL v3), `data/synonymes.json` (LGPL), `vendor/paged.polyfill.min.js` (MIT), `fonts/`, `icons/`).
-- `dev/tests/` : scripts Playwright (Chrome) qui tournent sur `python3 -m http.server 8765` lancé depuis la racine. Ils posent `kvSet('tourDone',1)` avant de cliquer `#wdemo`, sinon la visite guidée bloque les clics. Certains chemins sont encore en `/tmp` ou `/home/claude/atelier` : à adapter.
+- `dev/tests/` : tests. Une seule commande, depuis n'importe quel dossier : `python dev/tests/run-all.py` (environ 2 minutes ; ajouter un nom pour n'en lancer qu'un, par exemple `synonymes`).
+  - Il faut Python 3, Node.js et Google Chrome. Playwright s'installe tout seul dans `dev/.venv` au premier lancement.
+  - `commun.py` contient les outils partagés : adresse du site, ouverture du livre d'exemple sans la visite guidée (sinon elle bloque les clics), `verifie()`.
+  - Captures et exports vont dans `dev/tests/sortie/` (ignoré par git).
+  - Contenu : `run.js` et `perf.js` (analyse maison), `synonymes.py`, `s1.py` (Grammalecte, gros livre), `s3.py` (iPhone simulé), `s4.py` (notes, marge, voix, PDF), `v3h.py` (parcours général, exports), `tour.py` (visite guidée), `sync_test.py` (faux Dropbox), `off.py` (hors ligne).
 
 ## Ordre de concaténation
 util, store, nlp (dans `<script id="nlp-src">`, exécuté ensuite dans un Web Worker), glossary, gl, export, sync, ui-ms, ui-views, project, tour, main, demo.
@@ -53,7 +57,7 @@ Les tests de régression bureau, iPhone simulé et gros livre (222 000 mots) pas
    - saisie au clavier iOS ;
    - menu de correction au toucher ;
    - retour de la connexion Dropbox en mode « app installée ».
-4. **Tests** : remettre les chemins des tests à plat dans `dev/tests` et ajouter un script `run-all`.
+4. ~~**Tests** : chemins à plat et script `run-all`.~~ Fait le 15/12/2026 (voir « Organisation »).
 5. **Retours** : intégrer ceux de la sœur (première vraie utilisatrice).
 
 ## Règles
