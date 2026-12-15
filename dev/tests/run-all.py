@@ -22,6 +22,7 @@ TESTS = [  # (fichier, arguments)
     ('correction.py', []),
     ('categories.py', []),
     ('coherence.py', []),
+    ('relire.py', []),
     ('synonymes.py', []),
     ('s1.py', []),
     ('s3.py', []),

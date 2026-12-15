@@ -50,7 +50,7 @@ const SYNC=(()=>{
     const newerR=(R.updatedAt||0)>(L.updatedAt||0);const A=newerR?R:L,B=newerR?L:R;const out=JSON.parse(JSON.stringify(A,(k,v)=>k[0]==='_'?undefined:v));
     const bScenes=new Map();B.chapters.forEach(c=>c.scenes.forEach(s=>bScenes.set(s.id,{s,c})));const aIds=new Set();out.chapters.forEach(c=>c.scenes.forEach(s=>aIds.add(s.id)));
     const label=side=>side===L?'Version de cet appareil':'Version de l’autre appareil';let conflicts=0;
-    out.chapters.forEach(c=>c.scenes.forEach(s=>{const o=bScenes.get(s.id);if(!o)return;const b=o.s;if(b.html===s.html){s.snapshots=uniSnap(s.snapshots,b.snapshots);return}
+    out.chapters.forEach(c=>c.scenes.forEach(s=>{const o=bScenes.get(s.id);if(!o)return;const b=o.s;if(s.relu||b.relu)s.relu=[...new Set([...(s.relu||[]),...(b.relu||[])])];if(b.html===s.html){s.snapshots=uniSnap(s.snapshots,b.snapshots);return}
       const aCh=base[s.id]!==csig(s),bCh=base[s.id]!==csig(b);
       if(!aCh&&bCh){Object.assign(s,{html:b.html,t:b.t});s.snapshots=uniSnap(s.snapshots,b.snapshots);return}
       if(aCh&&!bCh){s.snapshots=uniSnap(s.snapshots,b.snapshots);return}

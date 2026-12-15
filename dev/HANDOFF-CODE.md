@@ -21,11 +21,12 @@ Application web d'écriture de roman (PWA, hors ligne, gratuite, sans serveur), 
 - `injection.js` remplace dans ces romans un mot juste par sa confusion courante (a/à, ou/où, -é/-er, accords…) : environ 5 400 fautes jamais vues à l'écriture des règles. C'est la mesure honnête de la généralisation ; `--rates "<famille>" 40` montre les ratés du lot d'essai.
 - `texte-test.txt` : texte fourni par l'utilisateur, lot contrôle uniquement. Ne jamais écrire une règle en le regardant.
 - Cohérence : `src/coherence.js` (noms, temps, graphies, mots rares), testé par `coherence.js` (cas construits et bruit sur les romans ; `--romans` affiche les remarques) et `coherence.py` (onglet). `src/courants.js` est généré par `outils/mots-courants.js`.
+- Relire tout le livre : `src/relire.js`, testé par `relire.py`. `scene.relu` = empreintes des phrases validées (une phrase modifiée redevient à relire toute seule), `P.reluPos` = où reprendre. La synchro fait l'union des empreintes.
 - Catégories : `CATS`, `catFine`, `catOf`, `explique` dans `src/gl.js`, testées par `categories.py`. Réglage `oral` : retire la catégorie « Négation ».
 - `moteur.js` fait tourner les vrais `gl-worker.js`, `gl.js` et `nlp.js` dans Node.
 
 ## Ordre de concaténation
-util, store, nlp (dans `<script id="nlp-src">`, exécuté ensuite dans un Web Worker), glossary, gl, courants, coherence, export, sync, ui-ms, ui-views, project, tour, main, demo.
+util, store, nlp (dans `<script id="nlp-src">`, exécuté ensuite dans un Web Worker), glossary, gl, courants, coherence, export, sync, ui-ms, ui-views, relire, project, tour, main, demo.
 
 ## Architecture
 - **Stockage** : IndexedDB `atelier-ecriture` v3, avec les stores `projects`, `kv`, `assets` et `scenes`.

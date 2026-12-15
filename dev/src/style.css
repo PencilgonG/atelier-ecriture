@@ -340,6 +340,14 @@ body.focus .focusx{display:flex}
 .score{display:flex;gap:14px;align-items:center}
 .score .g{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;flex:none}
 .wl{display:flex;flex-wrap:wrap;gap:6px}
+.relire{position:fixed;inset:0;z-index:95;background:var(--bg);display:flex;flex-direction:column}
+.relire .rt{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}.relire .rt .bar i{display:block;height:100%;background:var(--teal);border-radius:9px}
+.relire:focus{outline:none}.relire .rp{font-size:13px;color:var(--ink2);white-space:nowrap}.relire .rc{flex:1;overflow:auto;display:grid;place-items:center;padding:24px 18px}.relire .rs{width:min(760px,100%)}
+.relire .rl{margin:0 0 18px}.relire .rv{font:17px/1.7 var(--serif);color:var(--ink3);margin:0}.relire .rk{font:23px/1.65 var(--serif);margin:16px 0;padding:18px 22px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.relire .rk mark{background:var(--acc-s);color:inherit;border-radius:3px;box-shadow:inset 0 -2px var(--acc)}.relire .rk textarea{font:inherit;width:100%;border:0;background:none;resize:none;overflow:hidden;padding:0;height:auto}
+.relire .ri{margin-top:18px}.relire .rr{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}.relire .rr .grow{flex:1 1 240px}
+.relire .ra{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:22px}.relire .ra .btn{height:42px}.relire .rh{text-align:right}
+@media (max-width:760px){.relire .rt{flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;gap:8px 12px}.relire .rt>b{flex:1 1 calc(100% - 60px)}.relire .rt .bar{order:3;flex:1 1 40%}.relire .rt .rp{order:4}.relire .rt .btn{order:2}.relire .rc{place-items:start center;padding:18px 14px calc(18px + env(safe-area-inset-bottom))}.relire .rk{font-size:20px;padding:14px 16px}.relire .ra{display:grid;grid-template-columns:1fr 1fr}.relire .ra .btn{justify-content:center}.relire .rh{display:none}}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cats .chip{height:32px;color:var(--ink2);font:inherit;font-size:13px}.cats .chip.on{background:var(--plum);color:#fff;border-color:var(--plum)}:root[data-theme=dark] .cats .chip.on{color:#1c181f}
 #tip .tag{background:#ffffff1f;color:#f4eef6;margin-bottom:5px}
 .wl .chip b{font-weight:700;color:var(--acc-ink)}

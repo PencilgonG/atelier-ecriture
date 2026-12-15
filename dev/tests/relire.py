@@ -1,0 +1,70 @@
+"""« Relire tout le livre » : valider, corriger, reprise, pourcentage, phrase modifiée redevenue à relire."""
+from commun import *
+
+HTML = ("<p>Elle ouvrit la porte. Les enfants <em>dormait</em> encore. Oui.</p><p>Oui. Il posa <b>son</b> sac rouge.</p>")
+PREPARE = """h=>{flushEd();const s=curS();P.chapters.forEach(c=>c.scenes=c.scenes.filter(x=>x===s));P.chapters=P.chapters.filter(c=>c.scenes.length);
+  s.html=h;s._c=null;s.relu=undefined;touch();go('analyse')}"""
+
+
+async def principal(p, b):
+    pg = await (await b.new_context(viewport={'width': 1440, 'height': 900})).new_page()
+    erreurs = []
+    ecoute(pg, erreurs)
+    texte = lambda: pg.evaluate("$('#rlT')?$('#rlT').textContent:'(fin)'")
+    html = lambda: pg.evaluate("P.chapters[0].scenes[0].html")
+    etat = lambda: pg.evaluate("RELIRE.etat()")
+    await pg.goto(URL)
+    await pg.wait_for_timeout(800)
+    await sans_sw(pg)
+    await ouvre_demo(pg, 'manuscrit')
+    await pg.evaluate(PREPARE, HTML)
+    await pg.click('#rlGo')
+    verifie('première phrase affichée, 0 %', await texte() == 'Elle ouvrit la porte.' and '0 % relu' in await pg.evaluate("$('#rlP').textContent"))
+    await pg.click('.relire [data-r=ok]')
+    verifie('Valider passe à la suivante', await texte() == 'Les enfants dormait encore.', await texte())
+    await pg.wait_for_selector('#rlI [data-fx]', timeout=30000)
+    await pg.screenshot(path=sortie('relire.png'))
+    await pg.click('#rlI [data-fx]')
+    verifie('correction proposée appliquée, italique gardé', 'Les enfants <em>dormaient</em> encore.' in await html(), await html())
+    verifie('la phrase corrigée reste à relire', (await texte(), (await etat())['ok']) == ('Les enfants dormaient encore.', 1), await etat())
+    verifie('version d’avant enregistrée', await pg.evaluate("P.chapters[0].scenes[0].snapshots[0].html") == HTML)
+    await pg.keyboard.press('Enter')
+    await pg.keyboard.press('Enter')
+    e = await etat()
+    verifie('deux phrases identiques comptent séparément', e['ok'] == 3 and await texte() == 'Oui.', e)
+    await pg.click('.relire [data-r=x]')
+    await pg.evaluate("saveNow()")
+    await pg.wait_for_timeout(500)
+    verifie('pourcentage sur le bouton', '60 %' in await pg.evaluate("$('#rlGo').textContent"), await pg.evaluate("$('#rlGo').textContent"))
+    await pg.reload()
+    await pg.wait_for_timeout(1500)
+    await pg.evaluate("go('analyse')")
+    await pg.click('#rlGo')
+    verifie('reprend où elle s’était arrêtée, après rechargement', (await texte(), (await etat())['ok']) == ('Oui.', 3), await etat())
+    await pg.keyboard.press('Enter')
+    await pg.keyboard.press('c')
+    await pg.fill('#rlE', 'Il posa son sac bleu.')
+    await pg.keyboard.press('Enter')
+    verifie('correction à la main, gras gardé', 'Il posa <b>son</b> sac bleu.' in await html(), await html())
+    # la synchronisation remplace le livre en mémoire : la validation doit aller dans le nouveau
+    await pg.evaluate("P=JSON.parse(JSON.stringify(P,(k,v)=>k[0]==='_'?undefined:v))")
+    await pg.keyboard.press('Enter')
+    verifie('livre relu à 100 %', (await etat())['pc'] == 100 and 'Bravo' in await pg.evaluate("$('.relire').textContent"))
+    await pg.click('.relire [data-r=x].pri')
+    await pg.evaluate("{const s=P.chapters[0].scenes[0];s.html=s.html.replace('la porte','la porta');s._c=null;touch();go('analyse')}")
+    e = await etat()
+    verifie('une seule lettre changée : la phrase redevient à relire', e['ok'] == e['n'] - 1, e)
+    await pg.set_viewport_size({'width': 390, 'height': 800})
+    await pg.click('#rlGo')
+    verifie('et c’est elle qui est proposée', await texte() == 'Elle ouvrit la porta.', await texte())
+    await pg.wait_for_timeout(800)
+    await pg.screenshot(path=sortie('relire-mobile.png'))
+    verifie('tient sur un téléphone', await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1&&$('.relire').scrollWidth<=innerWidth+1"))
+    await pg.click('.relire [data-r=x]')
+    t = await pg.evaluate("""(()=>{const h=P.chapters[0].scenes[0].html.repeat(60);for(let c=0;c<150;c++)P.chapters.push({id:uid('c'),title:'G'+c,part:'',summary:'',scenes:[Object.assign(newScene('S'),{html:h})]});
+      const m=f=>{const t=performance.now();f();return Math.round(performance.now()-t)};
+      return{phrases:RELIRE.etat().n,ouvrir:m(()=>RELIRE.ouvre()),valider:m(()=>$('.relire [data-r=ok]').click())}})()""")
+    verifie('rapide sur un gros livre', t['ouvrir'] < 1500 and t['valider'] < 200, t)
+    verifie('aucune erreur JavaScript', not erreurs, erreurs[:5] or '')
+
+lance(principal)
