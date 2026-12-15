@@ -36,3 +36,11 @@ Important
 
 Licences : correcteur Grammalecte (GNU GPL v3, dossier grammalecte/),
 polices sous SIL Open Font License.
+
+Nouveautés (décembre 2026)
+- Synchronisation entre appareils via Dropbox (Réglages > Synchronisation), fusion scène par scène.
+- Visite guidée à la première ouverture (et via Ctrl K > « Revoir la visite guidée »).
+- Dictionnaire des synonymes hors ligne (clic droit sur un mot), onglet « Voix des personnages ».
+- Commentaires et remarques dans la marge, notes de bas de page (Word, EPUB, PDF).
+- PDF mis en page avec numéros de page dans le sommaire (Paged.js, licence MIT).
+- EPUB validé avec epubcheck.

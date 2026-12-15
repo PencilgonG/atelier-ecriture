@@ -1,5 +1,5 @@
 /* Service worker de l'Atelier d'écriture : fonctionnement hors ligne et mises à jour. */
-const VERSION='202612151747';
+const VERSION='202612151832';
 const SHELL='atelier-shell-'+VERSION, GL='atelier-grammalecte-v1';
 const CORE=['./','index.html','manifest.webmanifest','gl-worker.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon.png','fonts/dm-sans-latin-400-normal.woff2','fonts/dm-sans-latin-500-normal.woff2','fonts/dm-sans-latin-600-normal.woff2','fonts/dm-sans-latin-700-normal.woff2','fonts/dm-sans-latin-800-normal.woff2','fonts/eb-garamond-latin-400-italic.woff2','fonts/eb-garamond-latin-400-normal.woff2','fonts/eb-garamond-latin-600-normal.woff2','fonts/literata-latin-400-italic.woff2','fonts/literata-latin-400-normal.woff2','fonts/literata-latin-600-normal.woff2','fonts/literata-latin-700-normal.woff2','fonts/lora-latin-400-italic.woff2','fonts/lora-latin-400-normal.woff2','fonts/lora-latin-600-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE)))});
@@ -7,7 +7,7 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
-  const gl=u.pathname.includes('/grammalecte/');
+  const gl=/\/(grammalecte|data|vendor)\//.test(u.pathname);
   e.respondWith((async()=>{
     const c=await caches.open(gl?GL:SHELL);const hit=await c.match(e.request,{ignoreSearch:true});
     if(hit)return hit;
