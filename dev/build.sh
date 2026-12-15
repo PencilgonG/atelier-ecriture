@@ -16,6 +16,7 @@ try{new Function(parts.join('\n;\n'));console.log('syntaxe OK',h.length,'octets'
 V=$(date +%Y%m%d%H%M)
 SITE=..
 cp "$OUT" $SITE/index.html
+cp src/regles.js $SITE/regles.js
 FONTS=$(cd $SITE && ls fonts/*.woff2 | sed "s/.*/'&'/" | paste -sd, -)
 sed -e "s/__VERSION__/$V/" -e "s|__FONTS__|$FONTS|" src/sw.js > $SITE/sw.js
 echo "site prêt : version $V"

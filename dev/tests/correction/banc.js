@@ -1,6 +1,7 @@
 // Banc d'essai du correcteur. Depuis n'importe quel dossier :
 //   node banc.js             tableau par catégorie, fautes ratées (lot « essai ») et fausses alertes
 //   node banc.js --bref      tableau seul
+//   node banc.js --romans    ajoute les alertes levées sur de vrais romans (romans.json)
 //   node banc.js --fige      enregistre les scores comme plancher (scores.json) : refusé si l'un d'eux baisse
 // Sans option, le test échoue si un score passe sous le plancher enregistré.
 const fs=require('fs'),path=require('path');const F=path.join(__dirname,'scores.json');
@@ -28,19 +29,25 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   correctes.forEach((x,k)=>{const c=C(x.categorie);c.pieges++;const l=Q[k].filter(i=>!i.minor);if(l.length){c.fausses++;fausses.push([x,l])}});
   const T={essai:[0,0],controle:[0,0],juste:0,liste:0,n:0,pieges:0,fausses:0};
   for(const c of cats.values()){for(const l of['essai','controle'])for(const j of[0,1])T[l][j]+=c[l][j];for(const k of['juste','liste','n','pieges','fausses'])T[k]+=c[k]}
+  // vrais romans du domaine public (Wikisource) : toute alerte de grammaire y est comptée comme fausse
+  const textes=require('./romans.json').flatMap(x=>x.paragraphes),phrases=textes.reduce((a,t)=>a+M.NLP.sentences(t).length,0);
+  const G=(await M.remarques(textes)).flatMap((l,k)=>l.filter(i=>i.t==='gram'&&!i.minor).map(i=>[textes[k],i])),roman={phrases,fausses:G.length};
   const ligne=(n,c)=>{const d=c.essai[0]+c.controle[0];console.log('  '+n.padEnd(22)+String(c.n).padStart(5)+'   '+aff(d,c.n)+'      '+aff(...c.essai)+'      '+aff(...c.controle)+'       '+aff(c.juste,c.n)+'        '+aff(c.fausses,c.pieges)+(c.fausses?` (${c.fausses}/${c.pieges})`:''))};
   console.log('  Catégorie            fautes  détection  lot essai  lot contrôle  1re correction  fausses alertes');
   for(const[n,c]of cats)ligne(n,c);ligne('TOTAL',T);
   console.log(`  Correction attendue présente dans la liste proposée : ${aff(T.liste,T.n)}. Alertes hors de la faute annotée : ${aCote}.`);
+  console.log(`  Romans publiés : ${G.length} alertes de grammaire pour ${phrases} phrases, soit ${pct(G.length,phrases).toFixed(1)} % (dont règles maison : ${G.filter(([,i])=>/^m_/.test(i.rule||'')).length}).`);
   if(!opt('bref')){
     const e=ratees.filter(([f])=>f.lot==='essai');console.log(`\nFautes ratées du lot essai (${e.length}) ; lot contrôle : ${ratees.length-e.length}, non détaillées`);
     for(const[f,x]of e)console.log('  '+f.id.padEnd(24)+x.texte.slice(0,f.debut)+'['+f.faux+'→'+f.juste+']'+x.texte.slice(f.fin));
     console.log(`\nFausses alertes (${fausses.length})`);
     for(const[x,l]of fausses)console.log('  '+x.id.padEnd(24)+x.texte+'\n'+l.map(i=>'      '+x.texte.slice(i.s,i.e)+' → '+i.t+' '+(i.rule||'')+' '+i.msg).join('\n'));
+    if(opt('romans'))for(const[t,i]of G)console.log('  '+(i.rule||'').slice(0,30).padEnd(31)+t.slice(Math.max(0,i.s-60),i.s)+'['+t.slice(i.s,i.e)+']'+t.slice(i.e,i.e+35)+'  → '+(i.fix||[]).slice(0,2).join('/'));
     if(opt('corrections')){const s=sansCorr.filter(([f])=>f.lot==='essai');console.log(`\nDétectées sans la bonne correction, lot essai (${s.length})`);
       for(const[f,x,i]of s)console.log('  '+f.id.padEnd(24)+x.texte.slice(0,f.debut)+'['+f.faux+'→'+f.juste+']'+x.texte.slice(f.fin)+'  '+i.t+' '+(i.rule||'')+' « '+x.texte.slice(i.s,i.e)+' » '+JSON.stringify(i.fix||''))}}
   // plancher : nombre de fautes détectées et bien corrigées à ne jamais perdre, fausses alertes à ne jamais dépasser
   const S=Object.fromEntries([...cats].map(([n,c])=>[n,{fautes:c.n,detectees:c.essai[0]+c.controle[0],premiere:c.juste,pieges:c.pieges,fausses:c.fausses}]));
+  S['(romans)']={fautes:0,detectees:0,premiere:0,pieges:roman.phrases,fausses:roman.fausses};
   const A=fs.existsSync(F)?JSON.parse(fs.readFileSync(F,'utf8')):null,pertes=[];
   for(const n in A||{}){const a=A[n],s=S[n]||{};const moins=k=>pct(s[k]||0,s.fautes)<pct(a[k],a.fautes)-1e-9;
     if(moins('detectees'))pertes.push(n+' : détection');if(moins('premiere'))pertes.push(n+' : 1re correction');if(pct(s.fausses,s.pieges||1)>pct(a.fausses,a.pieges||1)+1e-9)pertes.push(n+' : fausses alertes')}

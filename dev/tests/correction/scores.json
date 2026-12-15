@@ -1,93 +1,100 @@
 {
  "orthographe": {
   "fautes": 52,
-  "detectees": 51,
-  "premiere": 42,
+  "detectees": 52,
+  "premiere": 46,
   "pieges": 20,
   "fausses": 0
  },
  "accents": {
   "fautes": 46,
-  "detectees": 44,
-  "premiere": 28,
+  "detectees": 46,
+  "premiere": 46,
   "pieges": 25,
   "fausses": 0
  },
  "homophones": {
   "fautes": 83,
-  "detectees": 51,
-  "premiere": 44,
+  "detectees": 81,
+  "premiere": 80,
   "pieges": 60,
-  "fausses": 1
+  "fausses": 0
  },
  "accord sujet-verbe": {
   "fautes": 40,
-  "detectees": 28,
-  "premiere": 28,
+  "detectees": 40,
+  "premiere": 39,
   "pieges": 30,
   "fausses": 0
  },
  "participe passé": {
   "fautes": 42,
-  "detectees": 29,
-  "premiere": 28,
+  "detectees": 39,
+  "premiere": 39,
   "pieges": 35,
-  "fausses": 2
+  "fausses": 0
  },
  "adjectif": {
   "fautes": 33,
-  "detectees": 28,
-  "premiere": 26,
+  "detectees": 32,
+  "premiere": 32,
   "pieges": 25,
   "fausses": 0
  },
  "conjugaison": {
   "fautes": 53,
-  "detectees": 49,
-  "premiere": 33,
+  "detectees": 52,
+  "premiere": 50,
   "pieges": 35,
-  "fausses": 1
+  "fausses": 0
  },
  "concordance des temps": {
   "fautes": 15,
-  "detectees": 3,
-  "premiere": 2,
+  "detectees": 15,
+  "premiere": 15,
   "pieges": 12,
   "fausses": 0
  },
  "négation": {
   "fautes": 18,
-  "detectees": 0,
-  "premiere": 0,
+  "detectees": 18,
+  "premiere": 18,
   "pieges": 20,
   "fausses": 0
  },
  "impropriété": {
   "fautes": 33,
-  "detectees": 22,
-  "premiere": 12,
+  "detectees": 33,
+  "premiere": 33,
   "pieges": 24,
   "fausses": 0
  },
  "trait d'union": {
   "fautes": 30,
-  "detectees": 29,
-  "premiere": 29,
+  "detectees": 30,
+  "premiere": 30,
   "pieges": 20,
   "fausses": 0
  },
  "majuscules": {
   "fautes": 16,
-  "detectees": 11,
-  "premiere": 10,
+  "detectees": 15,
+  "premiere": 15,
   "pieges": 15,
-  "fausses": 1
+  "fausses": 0
  },
  "typographie": {
   "fautes": 31,
-  "detectees": 28,
-  "premiere": 25,
+  "detectees": 31,
+  "premiere": 29,
   "pieges": 15,
   "fausses": 0
+ },
+ "(romans)": {
+  "fautes": 0,
+  "detectees": 0,
+  "premiere": 0,
+  "pieges": 4483,
+  "fausses": 45
  }
 }

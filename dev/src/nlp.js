@@ -126,6 +126,7 @@ function senseOf(lw){for(const k in SENSE_LIST){for(const p of SENSE_LIST[k]){if
 const TYPO=[
  {re:/"/g,msg:'Guillemets droits',sug:'Utilise les guillemets français « … »',fix:true},
  {re:/(?<=[\p{L}])'(?=[\p{L}])/gu,msg:'Apostrophe droite',sug:'Apostrophe typographique ’',fix:true,minor:true},
+ {re:/<<|>>/g,msg:'Guillemets en chevrons doublés',sug:'Utilise les guillemets français « … »',fix:true},
  {re:/\.\.\.+/g,msg:'Points de suspension en trois points',sug:'Un seul caractère : …',fix:true},
  {re:/ {2,}/g,msg:'Espaces multiples',sug:'Une seule espace',fix:true},
  {re:/(?<=[\p{L}\p{N}»)])(?=[;!?])/gu,msg:'Espace manquante avant ; ! ?',sug:'Espace fine insécable avant ; ! ?',fix:true},
@@ -149,6 +150,7 @@ function fixTypoText(t,atParaStart){
   s=s.replace(W('(Etudiant|Equipe|Ecole|Etrange|Epaule|Eclat|Etonn|Enorme|Epuis|Elève)\\p{L}*','gu'),m=>'É'+m.slice(1));
   s=s.replace(/(^|[.!?…]\s+|—\s|–\s|«\s?)A(?= \p{Ll})/gu,'$1À');
   // guillemets droits → français (alternance)
+  s=s.replace(/<<\s*/g,'« ').replace(/\s*>>/g,' »');
   let open=true;s=s.replace(/"/g,()=>{const r=open?'« ':' »';open=!open;return r});
   s=s.replace(/«\s*/g,'« ').replace(/\s*»/g,' »');
   s=s.replace(/[   ]*([;!?])/g,' $1').replace(/(?<=[\p{L}\p{N}»)])[  ]*:(?!\/\/)/gu,' :');

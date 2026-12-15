@@ -12,7 +12,7 @@ const GL=(()=>{
     if(cache.size>8000){let n=cache.size-6000;for(const k of cache.keys()){cache.delete(k);if(!--n)break}}
     return paras.map(t=>cache.get(t)||{g:[],sp:[]});
   }
-  const suggest=word=>call('suggest',{w:word}).catch(()=>[]);
+  const suggest=(word,texte,pos)=>call('suggest',{w:word,avant:texte?texte.slice(Math.max(0,pos-60),pos):''}).catch(()=>[]);
   const lemma=word=>call('lemma',{w:word}).catch(()=>[]);
   const morph=words=>call('morph',{words}).catch(()=>[]);
   /* mots connus du livre : personnages, surnoms, univers, dictionnaire personnel, mots ignorés */
@@ -20,19 +20,19 @@ const GL=(()=>{
     P.characters.forEach(c=>{add(c.name);add(c.aliases)});P.world.forEach(x=>add(x.name));(P.dict||[]).forEach(add);add(P.settings.ignore);return s}
   /* convertit les résultats en remarques au format de l'analyse */
   function toIssues(unitId,paras,res,lex){const out=[];res.forEach((r,p)=>{const t=paras[p]||'';
-    r.g.forEach(g=>out.push({u:unitId,p,s:g.s,e:g.e,t:'gram',msg:g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule}));
+    r.g.forEach(g=>out.push({u:unitId,p,s:g.s,e:g.e,t:'gram',msg:g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule,cat:g.cat}));
     r.sp.forEach(k=>{if(lex.has(k.w.toLowerCase()))return;out.push({u:unitId,p,s:k.s,e:k.e,t:'spell',msg:'Mot inconnu du dictionnaire : « '+k.w+' »',sug:'Clique le mot pour voir les suggestions, ou ajoute-le à ton dictionnaire',w:k.w})})});return out}
   /* fusionne avec une analyse existante (les règles maison doublonnées sont retirées) */
   function merge(R,issues){if(!issues.length)return R;const key=i=>i.u+'|'+i.p;const by=new Map();issues.forEach(i=>{const k=key(i);(by.get(k)||by.set(k,[]).get(k)).push(i)});
-    R.issues=R.issues.filter(i=>{if(i.t!=='err'&&!(i.t==='typo'&&/doublé/.test(i.msg)))return true;const l=by.get(key(i));return!l||!l.some(g=>g.s<i.e&&i.s<g.e)});
+    R.issues=R.issues.filter(i=>{if(i.t!=='err'&&!(i.t==='cli'&&/tournure fautive/.test(i.msg))&&!(i.t==='typo'&&/doublé/.test(i.msg)))return true;const l=by.get(key(i));return!l||!l.some(g=>g.s<i.e&&i.s<g.e)});
     R.issues.push(...issues);['gram','spell','err'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
     const k=1000/Math.max(1,R.words);R.score.parts.err=100-clamp(((R.cats.err||0)+(R.cats.gram||0)+(R.cats.spell||0)*.5)*k*30,0,100);const v=Object.values(R.score.parts);R.score.total=Math.round(v.reduce((a,b)=>a+b,0)/v.length);return R}
   return{avail,on,start,check,suggest,lemma,morph,lexicon,toIssues,merge,get state(){return state}};
 })();
 /* menu de correction au clic sur un mot surligné */
 async function issueMenu(x,y,hit){
-  const it=hit.i;const items=[];let sug=it.fix||[];
-  if(it.t==='spell'){sug=await GL.suggest(it.w)}
+  const it=hit.i;const items=[];let sug=Array.isArray(it.fix)?it.fix:[];
+  if(it.t==='spell'){{const n=hit.r.startContainer,av=n.nodeType===3?n.data.slice(0,hit.r.startOffset):'';sug=await GL.suggest(it.w,av,av.length)}}
   sug.slice(0,6).forEach(v=>items.push({label:'Remplacer par « '+v+' »',icon:'check',fn:()=>applyFix(hit,v)}));
   if(it.t==='spell')items.push({label:'Ajouter « '+it.w+' » à mon dictionnaire',icon:'plus',fn:()=>{P.dict=P.dict||[];if(!P.dict.includes(it.w))P.dict.push(it.w);touch();runHL();toast('Ajouté au dictionnaire du livre.')}});
   if(['rep','weak','adv','adj'].includes(it.t)&&SYN.avail())items.push({label:'Voir des synonymes',icon:'spark',fn:()=>synonymsMenu(x,y,hit.r)});

@@ -172,7 +172,7 @@ Je me demande {quant|quand} il reviendra.
 Il voulait en savoir {d'avantage|davantage}.
 Elle ne dit rien {d'avantage|davantage}.
 Il pleuvait {d'avantage|davantage} que la veille.
-Elle avait {près|prêt} à peine de quoi payer.
+La voiture était {près|prête} à partir.
 Il était {près|prêt} à tout pour elle.
 {Sa|Ça} ne change rien.
 Elle rangea {ça|sa} valise sous le lit.
@@ -251,7 +251,7 @@ Elle a {prise|pris} son sac et elle est sortie.
 Les murs, {couvert|couverts} de lierre, menaçaient de tomber.
 La maison semblait {abandonné|abandonnée}.
 Les enfants, {effrayé|effrayés}, se serraient contre elle.
-Combien de fois l'ai-je {répétée|répété} ?
+La chanson que nous avions {répété|répétée} tout l'été revenait sans cesse.
 Les hommes que j'ai {vu|vus} portaient des masques.
 La chambre qu'on lui avait {donné|donnée} sentait la cire.
 Elle est {resté|restée} debout toute la nuit.
@@ -385,7 +385,7 @@ La porte {s'ouvrit|ne s'ouvrit} pas.
 Tu {sais|ne sais} pas ce que tu dis.
 Les chiens {aboyaient|n'aboyaient} plus.
 Elle {pleura|ne pleura} pas ce jour-là.
-Il faut {pas|ne pas} le réveiller.
+Il {faut|ne faut} pas le réveiller.
 Personne {bougeait|ne bougeait}.
 Rien {avait|n'avait} changé.
 == impropriété
@@ -418,10 +418,10 @@ Elle est partie {au coiffeur|chez le coiffeur}.
 Il a agi {en temps que|en tant que} capitaine.
 Il a été {induit en erreur|induit en erreur} par un {pécunier|pécuniaire} intérêt.
 {Si il|S'il} revenait, elle partirait.
-Elle faillit {tomber par terre|tomber}.
+Elle faillit {reculer en arrière|reculer}.
 Il le savait {d'ors et déjà|d'ores et déjà}.
 Il refusa, {faute à|faute de} temps.
-Elle agit {à l'encontre|à l'encontre} de son père et {au dépend|au dépens} de sa santé.
+Elle agit {à l'encontre|à l'encontre} de son père et {au dépend|aux dépens} de sa santé.
 == trait d'union
 {Peut être|Peut-être} viendra-t-il demain.
 Il avait {peut être|peut-être} raison.
@@ -481,7 +481,7 @@ Il avait tout prévu{|~}: la corde, la lampe, le couteau.
 Il recula{|_}; elle avança.
 {"Bonsoir"|«~Bonsoir~»}, dit-elle.
 Elle cria {"non"|«~non~»} et s'enfuit.
-«{ |~}Entrez, dit-il. ~»
+«{ |~}Entrez, dit-il.~»
 « Entrez, dit-il.{|~}»
 «{|~}Reste~», murmura-t-elle.
 {-|—} Tu m'as menti, dit-il.
@@ -491,8 +491,8 @@ Je ne sais pas{...|…}
 Peut-être{....|…}
 Il{ ,|,} pourtant, savait tout.
 Elle se tut{ .|.}
-Il entra{,|, }salua et sortit.
-Il faisait nuit{.|. }Personne ne parlait.
+Il entra,{| }salua et sortit.
+Il faisait nuit.{| }Personne ne parlait.
 L{'|’}homme ne bougeait plus.
 Elle n{'|’}avait pas peur.
 Il marchait{  | }lentement.
