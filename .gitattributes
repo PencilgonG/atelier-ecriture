@@ -1,0 +1,2 @@
+# Toujours des fins de ligne Unix : sous Windows, build.sh en dépend
+* text=auto eol=lf
