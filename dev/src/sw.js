@@ -1,0 +1,17 @@
+/* Service worker de l'Atelier d'écriture : fonctionnement hors ligne et mises à jour. */
+const VERSION='__VERSION__';
+const SHELL='atelier-shell-'+VERSION, GL='atelier-grammalecte-v1';
+const CORE=['./','index.html','manifest.webmanifest','gl-worker.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon.png',__FONTS__];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE)))});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('atelier-shell-')&&k!==SHELL)await caches.delete(k);await self.clients.claim()})())});
+self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
+self.addEventListener('fetch',e=>{
+  const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  const gl=/\/(grammalecte|data|vendor)\//.test(u.pathname);
+  e.respondWith((async()=>{
+    const c=await caches.open(gl?GL:SHELL);const hit=await c.match(e.request,{ignoreSearch:true});
+    if(hit)return hit;
+    try{const r=await fetch(e.request);if(r.ok)c.put(e.request,r.clone());return r}
+    catch(err){if(e.request.mode==='navigate'){const s=await caches.open(SHELL);return(await s.match('index.html'))||Response.error()}throw err}
+  })());
+});

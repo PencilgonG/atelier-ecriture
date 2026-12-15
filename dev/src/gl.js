@@ -1,0 +1,66 @@
+/* ================== CORRECTEUR GRAMMALECTE (orthographe + grammaire) ================== */
+const GL=(()=>{
+  let w=null,state='off',seq=0;const cb=new Map(),cache=new Map();
+  const avail=()=>/^https?:$/.test(location.protocol)&&typeof Worker!=='undefined';
+  const on=()=>avail()&&P&&P.settings.gl!==false;
+  function start(){if(w||!avail())return;try{w=new Worker('gl-worker.js');state='loading';w.onmessage=e=>{const f=cb.get(e.data.id);cb.delete(e.data.id);if(e.data.err){state='error';console.warn('Grammalecte',e.data.err);f&&f.rej(new Error(e.data.err))}else{state='ready';f&&f.res(e.data.r)}window.onGLState&&onGLState()};w.onerror=e=>{state='error';console.warn(e);window.onGLState&&onGLState()}}catch(e){state='error'}}
+  const call=(m,data)=>new Promise((res,rej)=>{start();if(!w)return rej(new Error('indisponible'));const id=++seq;cb.set(id,{res,rej});w.postMessage({id,m,...data})});
+  /* vérifie une liste de paragraphes (avec cache par paragraphe) */
+  async function check(paras,progress){
+    const todo=[...new Set(paras.filter(t=>t&&t.trim()&&!cache.has(t)))];
+    for(let i=0;i<todo.length;i+=40){const part=todo.slice(i,i+40);const r=await call('check',{paras:part});part.forEach((t,j)=>cache.set(t,r[j]));progress&&progress(Math.min(1,(i+40)/todo.length))}
+    if(cache.size>8000){let n=cache.size-6000;for(const k of cache.keys()){cache.delete(k);if(!--n)break}}
+    return paras.map(t=>cache.get(t)||{g:[],sp:[]});
+  }
+  const suggest=word=>call('suggest',{w:word}).catch(()=>[]);
+  const lemma=word=>call('lemma',{w:word}).catch(()=>[]);
+  /* mots connus du livre : personnages, surnoms, univers, dictionnaire personnel, mots ignorés */
+  function lexicon(){const s=new Set();const add=x=>String(x||'').split(/[\s,;'’\-]+/).forEach(v=>{v=v.trim().toLowerCase();if(v)s.add(v)});
+    P.characters.forEach(c=>{add(c.name);add(c.aliases)});P.world.forEach(x=>add(x.name));(P.dict||[]).forEach(add);add(P.settings.ignore);return s}
+  /* convertit les résultats en remarques au format de l'analyse */
+  function toIssues(unitId,paras,res,lex){const out=[];res.forEach((r,p)=>{const t=paras[p]||'';
+    r.g.forEach(g=>out.push({u:unitId,p,s:g.s,e:g.e,t:'gram',msg:g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule}));
+    r.sp.forEach(k=>{if(lex.has(k.w.toLowerCase()))return;out.push({u:unitId,p,s:k.s,e:k.e,t:'spell',msg:'Mot inconnu du dictionnaire : « '+k.w+' »',sug:'Clique le mot pour voir les suggestions, ou ajoute-le à ton dictionnaire',w:k.w})})});return out}
+  /* fusionne avec une analyse existante (les règles maison doublonnées sont retirées) */
+  function merge(R,issues){if(!issues.length)return R;const key=i=>i.u+'|'+i.p;const by=new Map();issues.forEach(i=>{const k=key(i);(by.get(k)||by.set(k,[]).get(k)).push(i)});
+    R.issues=R.issues.filter(i=>{if(i.t!=='err'&&!(i.t==='typo'&&/doublé/.test(i.msg)))return true;const l=by.get(key(i));return!l||!l.some(g=>g.s<i.e&&i.s<g.e)});
+    R.issues.push(...issues);['gram','spell','err'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
+    const k=1000/Math.max(1,R.words);R.score.parts.err=100-clamp(((R.cats.err||0)+(R.cats.gram||0)+(R.cats.spell||0)*.5)*k*30,0,100);const v=Object.values(R.score.parts);R.score.total=Math.round(v.reduce((a,b)=>a+b,0)/v.length);return R}
+  return{avail,on,start,check,suggest,lemma,lexicon,toIssues,merge,get state(){return state}};
+})();
+/* menu de correction au clic sur un mot surligné */
+async function issueMenu(x,y,hit){
+  const it=hit.i;const items=[];let sug=it.fix||[];
+  if(it.t==='spell'){sug=await GL.suggest(it.w)}
+  sug.slice(0,6).forEach(v=>items.push({label:'Remplacer par « '+v+' »',icon:'check',fn:()=>applyFix(hit,v)}));
+  if(it.t==='spell')items.push({label:'Ajouter « '+it.w+' » à mon dictionnaire',icon:'plus',fn:()=>{P.dict=P.dict||[];if(!P.dict.includes(it.w))P.dict.push(it.w);touch();runHL();toast('Ajouté au dictionnaire du livre.')}});
+  if(['rep','weak','adv','adj'].includes(it.t)&&SYN.avail())items.push({label:'Voir des synonymes',icon:'spark',fn:()=>synonymsMenu(x,y,hit.r)});
+  items.push({label:'Ignorer cette remarque',icon:'x',fn:()=>{const s=curS();s.ign.push(hit.key);touch();runHL()}});
+  menu(x,y,[{label:it.msg.length>70?it.msg.slice(0,68)+'…':it.msg,icon:'scan',fn:()=>{}},'-',...items]);
+}
+function applyFix(hit,v){const ed=$('#ed');if(!ed||!hit.r)return;const sel=getSelection();sel.removeAllRanges();sel.addRange(hit.r);document.execCommand('insertText',false,v);onEdInput();toast('Corrigé.',null,null,1200)}
+
+/* ================== SYNONYMES (thésaurus libre de Grammalecte / LibreOffice, LGPL) ================== */
+const SYN=(()=>{let data=null,loading=null;
+  const avail=()=>/^https?:$/.test(location.protocol);
+  const load=()=>loading||(loading=fetch('data/synonymes.json').then(r=>{if(!r.ok)throw new Error('dictionnaire indisponible');return r.json()}).then(d=>data=d).catch(e=>{loading=null;throw e}));
+  async function lookup(word){await load();const w=word.toLowerCase().replace(/’/g,"'");if(data[w])return{lemma:w,groups:data[w]};
+    if(GL.avail()){for(const l of await GL.lemma(word.toLowerCase()))if(data[l])return{lemma:l,groups:data[l]}}
+    const alt=w.replace(/(es|s|x|e)$/,'');if(data[alt])return{lemma:alt,groups:data[alt]};return{lemma:w,groups:[]}}
+  return{avail,lookup}})();
+const POS={Ver:'verbe',Nom:'nom',Adj:'adjectif',Adv:'adverbe',Pré:'préposition',Pro:'pronom',Con:'conjonction',Int:'interjection'};
+function wordRangeAt(x,y){let node,off;if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(!p)return null;node=p.offsetNode;off=p.offset}else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return null;node=r.startContainer;off=r.startOffset}else return null;
+  if(!node||node.nodeType!==3)return null;const t=node.data;let a=off,b=off;const L=/[\p{L}\p{N}’'-]/u;while(a>0&&L.test(t[a-1]))a--;while(b<t.length&&L.test(t[b]))b++;while(a<b&&/['’-]/.test(t[a]))a++;while(b>a&&/['’-]/.test(t[b-1]))b--;
+  const m=t.slice(a,b).match(/^(?:[a-zA-ZÀ-ÿ]{1,2}['’])?(.+)$/);if(!m||!m[1])return null;a+=t.slice(a,b).length-m[1].length;if(b-a<2)return null;const r=document.createRange();r.setStart(node,a);r.setEnd(node,b);return r}
+function caretWordRange(){const s=getSelection();if(!s.rangeCount)return null;if(!s.isCollapsed){const r=s.getRangeAt(0);return r.toString().trim().length>1&&!/\s/.test(r.toString().trim())?r:null}const r0=s.getRangeAt(0);const b=r0.getBoundingClientRect();return b.width||b.height?wordRangeAt(b.left+1,b.top+b.height/2):null}
+async function synonymsMenu(x,y,range){
+  if(!SYN.avail())return toast('Le dictionnaire des synonymes est disponible dans la version installée de l’atelier.');
+  if(!range)return toast('Place le curseur sur un mot.');const word=range.toString();let res;
+  try{res=await SYN.lookup(word)}catch(e){return toast('Dictionnaire des synonymes indisponible : vérifie la connexion lors de la première utilisation.')}
+  res.groups=res.groups.filter(g=>!/^(d[ée]t|pro|pr[ée]p|conj|art)/i.test(g[0]));
+  {const w=word.toLowerCase(),l=res.lemma,verb=/(er|ir|re|oir)$/.test(l)&&w!==l&&!/^(e|es|s)$/.test(w.slice(l.length)),flex=w!==l&&w.startsWith(l.slice(0,-1))&&!verb;
+   const rank=g=>{const p=(g[0]||'').toLowerCase();if(verb)return /^v/.test(p)?0:1;if(flex)return /^adj/.test(p)?0:/^(nom|n)/.test(p)?1:2;return 0};res.groups=[...res.groups].sort((a,b)=>rank(a)-rank(b))}
+  if(!res.groups.length||word.length<3)return toast('Aucun synonyme utile pour « '+word+' ».');
+  const cap=v=>/^\p{Lu}/u.test(word)?v[0].toUpperCase()+v.slice(1):v;
+  const items=[];res.groups.slice(0,4).forEach((g,gi)=>{if(gi)items.push('-');items.push({label:(POS[g[0]]||g[0])+(res.lemma!==word.toLowerCase()?' · « '+res.lemma+' »':''),icon:'book',fn:()=>{}});g[1].slice(0,8).forEach(v=>items.push({label:cap(v),icon:'',fn:()=>{const sel=getSelection();sel.removeAllRanges();sel.addRange(range);document.execCommand('insertText',false,cap(v));onEdInput()}}))});
+  menu(x,y,items);if(res.lemma!==word.toLowerCase())toast('Synonymes de la forme de base « '+res.lemma+' » : pense à accorder ou conjuguer.',null,null,3500)}

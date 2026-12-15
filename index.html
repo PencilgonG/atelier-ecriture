@@ -1276,7 +1276,10 @@ async function synonymsMenu(x,y,range){
   if(!SYN.avail())return toast('Le dictionnaire des synonymes est disponible dans la version installée de l’atelier.');
   if(!range)return toast('Place le curseur sur un mot.');const word=range.toString();let res;
   try{res=await SYN.lookup(word)}catch(e){return toast('Dictionnaire des synonymes indisponible : vérifie la connexion lors de la première utilisation.')}
-  if(!res.groups.length)return toast('Aucun synonyme trouvé pour « '+word+' ».');
+  res.groups=res.groups.filter(g=>!/^(d[ée]t|pro|pr[ée]p|conj|art)/i.test(g[0]));
+  {const w=word.toLowerCase(),l=res.lemma,verb=/(er|ir|re|oir)$/.test(l)&&w!==l&&!/^(e|es|s)$/.test(w.slice(l.length)),flex=w!==l&&w.startsWith(l.slice(0,-1))&&!verb;
+   const rank=g=>{const p=(g[0]||'').toLowerCase();if(verb)return /^v/.test(p)?0:1;if(flex)return /^adj/.test(p)?0:/^(nom|n)/.test(p)?1:2;return 0};res.groups=[...res.groups].sort((a,b)=>rank(a)-rank(b))}
+  if(!res.groups.length||word.length<3)return toast('Aucun synonyme utile pour « '+word+' ».');
   const cap=v=>/^\p{Lu}/u.test(word)?v[0].toUpperCase()+v.slice(1):v;
   const items=[];res.groups.slice(0,4).forEach((g,gi)=>{if(gi)items.push('-');items.push({label:(POS[g[0]]||g[0])+(res.lemma!==word.toLowerCase()?' · « '+res.lemma+' »':''),icon:'book',fn:()=>{}});g[1].slice(0,8).forEach(v=>items.push({label:cap(v),icon:'',fn:()=>{const sel=getSelection();sel.removeAllRanges();sel.addRange(range);document.execCommand('insertText',false,cap(v));onEdInput()}}))});
   menu(x,y,items);if(res.lemma!==word.toLowerCase())toast('Synonymes de la forme de base « '+res.lemma+' » : pense à accorder ou conjuguer.',null,null,3500)}

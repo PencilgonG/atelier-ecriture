@@ -1,0 +1,60 @@
+# Atelier d'écriture : passation pour Claude Code
+
+Application web d'écriture de roman (PWA, hors ligne, gratuite, sans serveur), faite pour la sœur du propriétaire du dépôt. Site en ligne : https://pencilgong.github.io/atelier-ecriture/ (GitHub Pages, branche `main`, racine du dépôt).
+
+## Organisation
+- `dev/src/` : sources. JavaScript vanilla, sans framework ni bundler.
+- `dev/build.sh` : assemble les sources en `index.html` à la racine, puis génère `sw.js` (version = date). **Il faut toujours lancer `bash dev/build.sh` avant de committer.**
+- Racine : le site publié (`index.html`, `sw.js`, `manifest.webmanifest`, `gl-worker.js`, `grammalecte/` (GPL v3), `data/synonymes.json` (LGPL), `vendor/paged.polyfill.min.js` (MIT), `fonts/`, `icons/`).
+- `dev/tests/` : scripts Playwright (Chrome) qui tournent sur `python3 -m http.server 8765` lancé depuis la racine. Ils posent `kvSet('tourDone',1)` avant de cliquer `#wdemo`, sinon la visite guidée bloque les clics. Certains chemins sont encore en `/tmp` ou `/home/claude/atelier` : à adapter.
+
+## Ordre de concaténation
+util, store, nlp (dans `<script id="nlp-src">`, exécuté ensuite dans un Web Worker), glossary, gl, export, sync, ui-ms, ui-views, project, tour, main, demo.
+
+## Architecture
+- **Stockage** : IndexedDB `atelier-ecriture` v3, avec les stores `projects`, `kv`, `assets` et `scenes`.
+  - Les écritures sont incrémentales grâce aux signatures de scène (`SIG`, `projPutFast`).
+  - `s.t` contient l'horodatage de modification de chaque scène.
+  - Copies de sécurité quotidiennes dans `kv`.
+- **Correction** :
+  - Grammalecte tourne dans `gl-worker.js`.
+  - L'analyse maison est dans `nlp.js`.
+  - Le surlignage passe par la CSS Custom Highlight API.
+- **Exports** : DOCX, EPUB3 (validé par epubcheck, sans aucun message), PDF via Paged.js dans une nouvelle fenêtre, Markdown, HTML et texte.
+- **Synchronisation** (`sync.js`) :
+  - Dropbox, en OAuth PKCE.
+  - Fusion scène par scène ; en cas de conflit, la version perdante va dans l'historique des versions.
+  - Testée avec un faux Dropbox à deux appareils (`dev/tests/sync_test.py`).
+  - **Reste à faire : il manque la clé d'application.** Il faut soit la mettre dans `DBX_KEY_DEFAULT` (sync.js), soit la coller dans Réglages. Il faut aussi déclarer l'URI de redirection `https://pencilgong.github.io/atelier-ecriture/` dans l'app Dropbox.
+
+## État au 15/12/2026
+Les fonctions suivantes sont testées et fonctionnent :
+- synonymes ;
+- voix des personnages ;
+- marge (commentaires et remarques) ;
+- notes de bas de page dans tous les exports ;
+- Ctrl+Z après correction typographique ;
+- rechercher/remplacer à travers l'italique ;
+- binder accessible au clavier ;
+- visite guidée ;
+- synchronisation ;
+- mode hors ligne.
+
+Les tests de régression bureau, iPhone simulé et gros livre (222 000 mots) passent sans erreur.
+
+## À faire ensuite
+1. **Synonymes** : vérifier le classement par nature de mot (fonction `rank` dans `synonymsMenu`, `gl.js`, ajoutée juste avant la passation et pas encore testée). Exemple : clic droit sur « chaude » doit proposer d'abord les adjectifs.
+2. **Dropbox** : brancher la clé d'application (voir plus haut), puis tester avec un vrai compte.
+3. **Vrai iPhone** : test sur appareil réel. Seule une simulation Chrome a été faite. Points à vérifier :
+   - installation sur l'écran d'accueil ;
+   - saisie au clavier iOS ;
+   - menu de correction au toucher ;
+   - retour de la connexion Dropbox en mode « app installée ».
+4. **Tests** : remettre les chemins des tests à plat dans `dev/tests` et ajouter un script `run-all`.
+5. **Retours** : intégrer ceux de la sœur (première vraie utilisatrice).
+
+## Règles
+- Tout en français dans l'interface.
+- Rester gratuit, sans compte et sans serveur.
+- Ne jamais perdre de texte : chaque opération destructive passe d'abord par un `snapshot`.
+- Garder les crédits de licence (Réglages > À propos, `LISEZMOI.txt`).
