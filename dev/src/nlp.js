@@ -124,23 +124,23 @@ function senseOf(lw){for(const k in SENSE_LIST){for(const p of SENSE_LIST[k]){if
 
 /* ---- typographie française ---- */
 const TYPO=[
- {re:/"/g,msg:'Guillemets droits',sug:'Utilise les guillemets français « … »',fix:true},
- {re:/(?<=[\p{L}])'(?=[\p{L}])/gu,msg:'Apostrophe droite',sug:'Apostrophe typographique ’',fix:true,minor:true},
- {re:/<<|>>/g,msg:'Guillemets en chevrons doublés',sug:'Utilise les guillemets français « … »',fix:true},
- {re:/\.\.\.+/g,msg:'Points de suspension en trois points',sug:'Un seul caractère : …',fix:true},
- {re:/ {2,}/g,msg:'Espaces multiples',sug:'Une seule espace',fix:true},
- {re:/(?<=[\p{L}\p{N}»)])(?=[;!?])/gu,msg:'Espace manquante avant ; ! ?',sug:'Espace fine insécable avant ; ! ?',fix:true},
- {re:/(?<=[\p{L}\p{N}»)])(?=:(?!\/\/))/gu,msg:'Espace manquante avant :',sug:'Espace insécable avant les deux-points',fix:true},
- {re:/«(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}.!?…,])»/gu,msg:'Espace manquante dans les guillemets',sug:'« texte » avec espaces insécables',fix:true},
- {re:/ (?=[;!?:»])|(?<=«) /g,msg:'Espace ordinaire (sécable)',sug:'Insécable : évite un retour à la ligne avant la ponctuation',fix:true,minor:true},
- {re:/ +(?=[,.])(?!\.\.)/g,msg:'Espace avant une virgule ou un point',sug:'Supprime l’espace',fix:true},
- {re:/(?<=[,;])(?=[\p{L}])/gu,msg:'Espace manquante après la ponctuation',sug:'Ajoute une espace',fix:true},
- {re:/(?<=[\p{Ll}][.!?…])(?=\p{Lu})/gu,msg:'Espace manquante après la fin de phrase',sug:'Ajoute une espace',fix:true},
- {re:/^\s*[-–](?=\s)/g,msg:'Tiret de dialogue',sug:'Tiret cadratin — (ou demi-cadratin –)',fix:true,minor:true},
- {re:W('c(?:oe)ur|s(?:oe)ur|s(?:oe)urs|oeil|oeuvre|v(?:oe)u|v(?:oe)ux|n(?:oe)ud|oeuf|oeufs|b(?:oe)uf|man(?:oe)uvre|c(?:oe)urs|ecoeur\\p{L}*'),msg:'Ligature œ manquante',sug:'œ (cœur, sœur, œil…)',fix:true},
- {re:W('A(?= \\p{Ll})|Etait|Etaient|Etre|Etudiant\\p{L}*|Equipe\\p{L}*|Egalement|Evidemment|Ecole\\p{L}*|Etage|Etat|Etrange\\p{L}*|Epaule\\p{L}*|Eclat\\p{L}*|Ecran|Eté|Elèves?|Etonn\\p{L}*|Enorme\\p{L}*|Epuis\\p{L}*','gu'),msg:'Majuscule non accentuée',sug:'Les majuscules s’accentuent : À, É…',fix:true},
- {re:W('(\\p{L}+)\\s+\\1','giu'),msg:'Mot doublé',sug:'Supprime le doublon',fix:false,dbl:true},
- {re:/(?<=(?<!etc|cf|p|\.\.)\.\s)\p{Ll}/gu,msg:'Minuscule après un point',sug:'Majuscule attendue',fix:false},
+ {re:/"/g,msg:'Guillemets droits',cor:(c,t,i)=>(t.slice(0,i).split('\"').length%2?'«\u00a0':'\u00a0»'),sug:'Utilise les guillemets français « … »'},
+ {re:/(?<=[\p{L}])'(?=[\p{L}])/gu,msg:'Apostrophe droite',cor:()=>'’',sug:'Apostrophe typographique ’',minor:true},
+ {re:/<<\s*|\s*>>/g,msg:'Guillemets en chevrons doublés',cor:c=>c[0]==='<'?'«\u00a0':'\u00a0»',sug:'Utilise les guillemets français « … »'},
+ {re:/\.\.\.+/g,msg:'Points de suspension en trois points',cor:()=>'…',sug:'Un seul caractère : …'},
+ {re:/ {2,}/g,msg:'Espaces multiples',cor:()=>' ',sug:'Une seule espace'},
+ {re:/(?<=[\p{L}\p{N}»)])(?=[;!?])/gu,msg:'Espace manquante avant ; ! ?',cor:c=>'\u202f'+c,sug:'Espace fine insécable avant ; ! ?'},
+ {re:/(?<=[\p{L}\p{N}»)])(?=:(?!\/\/))/gu,msg:'Espace manquante avant :',cor:c=>'\u00a0'+c,sug:'Espace insécable avant les deux-points'},
+ {re:/«(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}.!?…,])»/gu,msg:'Espace manquante dans les guillemets',cor:c=>c==='«'?'«\u00a0':'\u00a0»',sug:'« texte » avec espaces insécables'},
+ {re:/ (?=[;!?:»])|(?<=«) /g,msg:'Espace ordinaire (sécable)',cor:(c,t,i)=>/[;!?]/.test(t[i+1])?'\u202f':'\u00a0',sug:'Insécable : évite un retour à la ligne avant la ponctuation',minor:true},
+ {re:/ +(?=[,.])(?!\.\.)/g,msg:'Espace avant une virgule ou un point',cor:()=>'',sug:'Supprime l’espace'},
+ {re:/(?<=[,;])(?=[\p{L}])/gu,msg:'Espace manquante après la ponctuation',cor:c=>' '+c,sug:'Ajoute une espace'},
+ {re:/(?<=[\p{Ll}][.!?…])(?=\p{Lu})/gu,msg:'Espace manquante après la fin de phrase',cor:c=>' '+c,sug:'Ajoute une espace'},
+ {re:/^\s*[-–](?=\s)/g,msg:'Tiret de dialogue',cor:c=>c.replace(/[-–]/,'—'),sug:'Tiret cadratin — (ou demi-cadratin –)',minor:true},
+ {re:W('c(?:oe)ur|s(?:oe)ur|s(?:oe)urs|oeil|oeuvre|v(?:oe)u|v(?:oe)ux|n(?:oe)ud|oeuf|oeufs|b(?:oe)uf|man(?:oe)uvre|c(?:oe)urs|ecoeur\\p{L}*'),msg:'Ligature œ manquante',cor:c=>c.replace(/oe/,'œ').replace(/O[Ee]/,'Œ'),sug:'œ (cœur, sœur, œil…)'},
+ {re:W('A(?= \\p{Ll})|Etait|Etaient|Etre|Etudiant\\p{L}*|Equipe\\p{L}*|Egalement|Evidemment|Ecole\\p{L}*|Etage|Etat|Etrange\\p{L}*|Epaule\\p{L}*|Eclat\\p{L}*|Ecran|Eté|Elèves?|Etonn\\p{L}*|Enorme\\p{L}*|Epuis\\p{L}*','gu'),msg:'Majuscule non accentuée',cor:c=>(c[0]==='A'?'À':'É')+c.slice(1),sug:'Les majuscules s’accentuent : À, É…'},
+ {re:W('(\\p{L}+)\\s+\\1','giu'),msg:'Mot doublé',cor:c=>c.match(/^\S+/)[0],sug:'Supprime le doublon',dbl:true},
+ {re:/(?<=(?<!etc|cf|p|\.\.)\.\s)\p{Ll}/gu,msg:'Minuscule après un point',cor:c=>c.toUpperCase(),sug:'Majuscule attendue'},
 ];
 function fixTypoText(t,atParaStart){
   let s=t;
@@ -155,7 +155,7 @@ function fixTypoText(t,atParaStart){
   s=s.replace(/«\s*/g,'« ').replace(/\s*»/g,' »');
   s=s.replace(/[   ]*([;!?])/g,' $1').replace(/(?<=[\p{L}\p{N}»)])[  ]*:(?!\/\/)/gu,' :');
   s=s.replace(/ ([!?]) ([!?])/g,' $1$2');
-  s=s.replace(/ {2,}/g,' ').replace(/ +(?=[,.])(?!\.\.)/g,'').replace(/(?<=[,;])(?=\p{L})/gu,' ');
+  s=s.replace(/ {2,}/g,' ').replace(/(?<=\p{Ll}[.!?…])(?=\p{Lu})/gu,' ').replace(/ +(?=[,.])(?!\.\.)/g,'').replace(/(?<=[,;])(?=\p{L})/gu,' ');
   if(atParaStart)s=s.replace(/^(\s*)[-–](?=\s)/,'$1—');
   return s;
 }
@@ -224,13 +224,13 @@ function analyze(units,opt={}){
     scan(FILT,m=>I(U.id,p,m.index,m.index+m[0].length,'filt','Verbe filtre','Montre directement ce qui est perçu, sans passer par « elle vit / sentit… »'));
     TELL.forEach(([re,msg,sug])=>scan(re,m=>I(U.id,p,m.index,m.index+m[0].length,'filt',msg,sug)));
     scan(PASS,m=>I(U.id,p,m.index,m.index+m[0].length,'pass','Voix passive','Mets l’agent en sujet pour dynamiser'));
-    ERRS.forEach(([re,msg,sug])=>scan(re,m=>I(U.id,p,m.index,m.index+m[0].length,'err','Faute probable : '+msg,'→ '+sug)));
-    scan(INF_AFTER_AVOIR,m=>{const w=m[1].toLowerCase();if(NOT_INF.has(w)||/^(?:premi|derni)/.test(w))return;const st=m.index+m[0].length-m[1].length;I(U.id,p,st,st+m[1].length,'err','Faute probable : infinitif après « avoir »','Participe passé attendu : '+m[1].replace(/er$/,'é'))});
+    ERRS.forEach(([re,msg,sug])=>scan(re,m=>I(U.id,p,m.index,m.index+m[0].length,'err','Faute probable : '+msg,'→ '+sug,msg==='Orthographe'&&!/[,/(]/.test(sug)?{fix:[sug]}:null)));
+    scan(INF_AFTER_AVOIR,m=>{const w=m[1].toLowerCase();if(NOT_INF.has(w)||/^(?:premi|derni)/.test(w))return;const st=m.index+m[0].length-m[1].length;I(U.id,p,st,st+m[1].length,'err','Faute probable : infinitif après « avoir »','Participe passé attendu : '+m[1].replace(/er$/,'é'),{fix:[m[1].replace(/er$/,'é')]})});
     scan(PP_AFTER_MODAL,m=>{const w=m[1].toLowerCase();if(PP_OK.has(w)||/(?:té|ée|ées)$/.test(w)&&!/^(?:mang|jou|parl|regard|aim|cherch|donn|trouv|pens|écout|tomb|rest|entr|arriv|pass|rentr|chant|dans|march|travaill|étudi|appel|achet|essay|pay|envoy|nettoy|lav|habill|prépar|rencontr|termin|commenc)/.test(w))return;const st=m.index+m[0].length-m[1].length;I(U.id,p,st,st+m[1].length,'err','Faute probable : participe après un verbe conjugué','Infinitif attendu : '+m[1].replace(/(?:é|és|ée|ées)$/,'er'))});
     scan(TAGADV,m=>I(U.id,p,m.index,m.index+m[0].length,'adv','Incise + adverbe','Le dialogue lui-même devrait porter le ton'));
     if(isDlg||/[«»]/.test(t)){scan(SPEECH_RE,m=>{const v=m[0].toLowerCase().replace('’',"'");R.speech.set(v,(R.speech.get(v)||0)+1)})}
     // typographie
-    TYPO.forEach(T=>{T.re.lastIndex=0;let m;while((m=T.re.exec(t))){if(T.dbl&&/^(?:nous|vous|que|qu|ne)$/i.test(m[1])){}else I(U.id,p,m.index,m.index+Math.max(1,m[0].length),'typo',T.msg,T.sug,{minor:!!T.minor});if(m[0].length===0)T.re.lastIndex++}});
+    TYPO.forEach(T=>{T.re.lastIndex=0;let m;while((m=T.re.exec(t))){if(T.dbl&&/^(?:nous|vous|que|qu|ne)$/i.test(m[1])){}else I(U.id,p,m.index,m.index+Math.max(1,m[0].length),'typo',T.msg,T.sug,{minor:!!T.minor,fix:[T.cor(t.slice(m.index,m.index+Math.max(1,m[0].length)),t,m.index)]});if(m[0].length===0)T.re.lastIndex++}});
     // adjectifs en cascade
     for(let i=0;i+2<toks.length;i++){const isA=k=>ADJ.has(k.lw)||(k.lw.length>5&&ADJ_SUF.test(k.lw));const win5=toks.slice(i,i+5).filter(isA);if(win5.length>=3&&isA(toks[i])){const end=toks.slice(i,i+5).filter(isA).pop();I(U.id,p,toks[i].s,end.e,'adj','Adjectifs accumulés','Garde le plus juste ; un seul détail fort vaut trois adjectifs');i+=4}}
   });if(qo.length>0){const[p,k]=qo[qo.length-1];if(qo.length>1||!U.paras.slice(p+1).length)I(U.id,p,k,k+1,'typo','Guillemet ouvrant jamais refermé','Ajoute « » en fin de réplique')}});

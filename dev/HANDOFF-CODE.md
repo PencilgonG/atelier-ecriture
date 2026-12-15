@@ -17,6 +17,7 @@ Application web d'écriture de roman (PWA, hors ligne, gratuite, sans serveur), 
 - `node dev/tests/correction/banc.js` affiche détection, bonne correction et fausses alertes par catégorie, puis les fautes ratées.
 - Lot **contrôle** (une phrase sur trois) : ne jamais regarder le détail de ses ratés pour écrire une règle, sinon la mesure ne vaut plus rien.
 - `scores.json` est le plancher : le test échoue si un score baisse. `--fige` le relève après un progrès.
+- `romans.json` : 22 chapitres du domaine public (Wikisource). Toute alerte de grammaire y compte comme fausse (`--romans` les affiche). C'est le juge des nouvelles règles : les phrases écrites à la main sont trop faciles.
 - `moteur.js` fait tourner les vrais `gl-worker.js`, `gl.js` et `nlp.js` dans Node.
 
 ## Ordre de concaténation
@@ -29,6 +30,8 @@ util, store, nlp (dans `<script id="nlp-src">`, exécuté ensuite dans un Web Wo
   - Copies de sécurité quotidiennes dans `kv`.
 - **Correction** :
   - Grammalecte tourne dans `gl-worker.js`.
+  - Les règles maison sont dans `dev/src/regles.js` (copié à la racine par `build.sh`, chargé par `gl-worker.js`). Elles lisent les étiquettes grammaticales de Grammalecte, ajoutent des remarques (`cat` = catégorie), retirent ses fausses alertes connues (`aRetirer`) et classent les suggestions d'orthographe (`suggere`).
+  - Options de Grammalecte encore éteintes : toutes mesurées le 15/12/2026, aucune n'améliore la détection.
   - L'analyse maison est dans `nlp.js`.
   - Le surlignage passe par la CSS Custom Highlight API.
 - **Exports** : DOCX, EPUB3 (validé par epubcheck, sans aucun message), PDF via Paged.js dans une nouvelle fenêtre, Markdown, HTML et texte.
@@ -40,6 +43,7 @@ util, store, nlp (dans `<script id="nlp-src">`, exécuté ensuite dans un Web Wo
 
 ## État au 15/12/2026
 Les fonctions suivantes sont testées et fonctionnent :
+- correcteur (règles maison et suggestions), testé par `correction.py` et le banc d'essai ;
 - synonymes ;
 - voix des personnages ;
 - marge (commentaires et remarques) ;

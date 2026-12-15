@@ -13,6 +13,8 @@ const GL=(()=>{
     return paras.map(t=>cache.get(t)||{g:[],sp:[]});
   }
   const suggest=(word,texte,pos)=>call('suggest',{w:word,avant:texte?texte.slice(Math.max(0,pos-60),pos):''}).catch(()=>[]);
+  /* suggestions pour une remarque surlignée : le début de la phrase aide à choisir la nature du mot */
+  const suggestAt=h=>{const n=h.r.startContainer,av=n.nodeType===3?n.data.slice(0,h.r.startOffset):'';return suggest(h.i.w,av,av.length)};
   const lemma=word=>call('lemma',{w:word}).catch(()=>[]);
   const morph=words=>call('morph',{words}).catch(()=>[]);
   /* mots connus du livre : personnages, surnoms, univers, dictionnaire personnel, mots ignorés */
@@ -27,19 +29,19 @@ const GL=(()=>{
     R.issues=R.issues.filter(i=>{if(i.t!=='err'&&!(i.t==='cli'&&/tournure fautive/.test(i.msg))&&!(i.t==='typo'&&/doublé/.test(i.msg)))return true;const l=by.get(key(i));return!l||!l.some(g=>g.s<i.e&&i.s<g.e)});
     R.issues.push(...issues);['gram','spell','err'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
     const k=1000/Math.max(1,R.words);R.score.parts.err=100-clamp(((R.cats.err||0)+(R.cats.gram||0)+(R.cats.spell||0)*.5)*k*30,0,100);const v=Object.values(R.score.parts);R.score.total=Math.round(v.reduce((a,b)=>a+b,0)/v.length);return R}
-  return{avail,on,start,check,suggest,lemma,morph,lexicon,toIssues,merge,get state(){return state}};
+  return{avail,on,start,check,suggest,suggestAt,lemma,morph,lexicon,toIssues,merge,get state(){return state}};
 })();
 /* menu de correction au clic sur un mot surligné */
 async function issueMenu(x,y,hit){
-  const it=hit.i;const items=[];let sug=Array.isArray(it.fix)?it.fix:[];
-  if(it.t==='spell'){{const n=hit.r.startContainer,av=n.nodeType===3?n.data.slice(0,hit.r.startOffset):'';sug=await GL.suggest(it.w,av,av.length)}}
-  sug.slice(0,6).forEach(v=>items.push({label:'Remplacer par « '+v+' »',icon:'check',fn:()=>applyFix(hit,v)}));
+  const it=hit.i;const items=[];let sug=it.fix||[];
+  if(it.t==='spell')sug=await GL.suggestAt(hit)
+  sug.slice(0,6).forEach(v=>items.push({label:v.trim()?'Remplacer par « '+v.trim()+' »':'Corriger l’espace',icon:'check',fn:()=>applyFix(hit,v)}));
   if(it.t==='spell')items.push({label:'Ajouter « '+it.w+' » à mon dictionnaire',icon:'plus',fn:()=>{P.dict=P.dict||[];if(!P.dict.includes(it.w))P.dict.push(it.w);touch();runHL();toast('Ajouté au dictionnaire du livre.')}});
   if(['rep','weak','adv','adj'].includes(it.t)&&SYN.avail())items.push({label:'Voir des synonymes',icon:'spark',fn:()=>synonymsMenu(x,y,hit.r)});
   items.push({label:'Ignorer cette remarque',icon:'x',fn:()=>{const s=curS();s.ign.push(hit.key);touch();runHL()}});
   menu(x,y,[{label:it.msg.length>70?it.msg.slice(0,68)+'…':it.msg,icon:'scan',fn:()=>{}},'-',...items]);
 }
-function applyFix(hit,v){const ed=$('#ed');if(!ed||!hit.r)return;const sel=getSelection();sel.removeAllRanges();sel.addRange(hit.r);document.execCommand('insertText',false,v);onEdInput();toast('Corrigé.',null,null,1200)}
+function applyFix(hit,v){const ed=$('#ed');if(!ed||!hit.r)return;const sel=getSelection();sel.removeAllRanges();sel.addRange(hit.r);v?document.execCommand('insertText',false,v):document.execCommand('delete');onEdInput();toast('Corrigé.',null,null,1200)}
 
 /* ================== SYNONYMES (thésaurus libre de Grammalecte / LibreOffice, LGPL) ================== */
 const SYN=(()=>{let data=null,loading=null;

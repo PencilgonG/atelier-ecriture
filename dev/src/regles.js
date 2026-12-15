@@ -534,8 +534,10 @@ function suggere(mot,ctx){
   if(BARBARISMES[w])put(BARBARISMES[w]);
   const D=ctx?decoupe(ctx.slice(-60)):[],p=(D[D.length-1]||VIDE);
   const veutNom=DETS.has(p.lw)&&!(/^(?:l'|la|leur)$/.test(p.lw)&&SUJ.has((D[D.length-2]||VIDE).lw))||DETP.has(p.lw)||/^(?:du|au|aux)$/.test(p.lw),veutVerbe=SUJ.has(p.lw);
+  let x=D.length-1;while(x>=0&&(estAdv(D[x])||/^(?:pas|plus|point|été|peut-être|ainsi|aussitôt|complètement)$/.test(D[x].lw)))x--;
+  const veutPP=lemmes(D[x]||VIDE).some(v=>/^(?:avoir|être)$/.test(v))||/^été$/.test(p.lw);
   const bonus=x=>{const m=mor(x.toLowerCase());let b=0;if(veutNom&&m.length){b+=m.some(y=>/:N\b/.test(y))?-.25:m.some(y=>/:A\b/.test(y))?0:.3;const g=gn({m},/:[NA]\b/);if(DETP.has(p.lw)&&!g.p)b+=.5;if(DETS.has(p.lw)&&!g.s)b+=.5;if(DETF.has(p.lw)&&!g.f||DETM.has(p.lw)&&!g.m)b+=.4}
-    if(veutVerbe&&m.length)b+=m.some(y=>FINI.test(y))?-.3:.3;if(AVOIR(p)&&m.length)b+=m.some(y=>/:Q\b/.test(y))?-.3:.2;return b-(COURANTS.has(x.toLowerCase())?.3:0)};
+    if(veutVerbe&&m.length)b+=m.some(y=>FINI.test(y))?-.3:.3;if(veutPP&&m.length)b+=m.some(y=>/:Q\b|:A\b/.test(y))?-.5:.2;return b-(COURANTS.has(x.toLowerCase())?.3:0)};
   const tri=l=>l.map((x,i)=>[x,distance(w,x.toLowerCase())+bonus(x),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
   /* mot composé mal accentué : chaque partie séparément */
   if(w.includes('-')){const c=accentuations(w);if(c.length)tri(c).forEach(put);else{const q=w.split('-').map(x=>BON(x)?x:(tri(accentuations(x))[0]||''));if(q.every(Boolean)&&BON(q.join('-')))put(q.join('-'))}}

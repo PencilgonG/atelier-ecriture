@@ -19,8 +19,9 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
       if(!l.length){ratees.push([f,x]);continue}
       c[f.lot][0]++;
       const attendu=norme(x.texte.slice(0,f.debut)+f.juste+x.texte.slice(f.fin)),total=norme(x.corrige);let rang=99;
-      for(const i of l){let fx=Array.isArray(i.fix)?i.fix:[];
-        if(i.t==='typo'){if(M.NLP.fixTypoText(x.texte,true).replace(/'/g,'’')===x.corrige)rang=0;continue}
+      // une paire de guillemets donne deux remarques : on applique ensemble toutes les corrections typographiques de la faute
+      const ty=l.filter(i=>i.t==='typo'&&i.fix).sort((a,b)=>b.s-a.s);if(ty.length>1){const t=norme(ty.reduce((t,i)=>t.slice(0,i.s)+i.fix[0]+t.slice(i.e),x.texte));if(t===attendu||t===total)rang=0}
+      for(const i of l){let fx=i.fix||[];
         if(i.t==='spell')fx=await M.GL.suggest(i.w,x.texte,i.s);
         fx.forEach((v,r)=>{const t=norme(x.texte.slice(0,i.s)+v+x.texte.slice(i.e));if(t===attendu||t===total)rang=Math.min(rang,r)})}
       if(rang===0)c.juste++;if(rang<99)c.liste++;else sansCorr.push([f,x,l[0]])}
@@ -32,11 +33,17 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   // vrais romans du domaine public (Wikisource) : toute alerte de grammaire y est comptée comme fausse
   const textes=require('./romans.json').flatMap(x=>x.paragraphes),phrases=textes.reduce((a,t)=>a+M.NLP.sentences(t).length,0);
   const G=(await M.remarques(textes)).flatMap((l,k)=>l.filter(i=>i.t==='gram'&&!i.minor).map(i=>[textes[k],i])),roman={phrases,fausses:G.length};
+  // accents retirés des mots de ces romans : le bon mot doit revenir en première suggestion
+  const acc={n:0,premiere:0,trois:0},vus=new Map();
+  for(const t of textes)for(const m of t.matchAll(/(?<![\p{L}-])\p{Ll}{3,}(?![\p{L}-])/gu)){const w=m[0],d=w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe');if(d!==w&&!vus.has(w))vus.set(w,[d,t,m.index])}
+  {const l=[...vus],nus=await M.GL.morph(l.map(([,x])=>x[0])),vrais=await M.GL.morph(l.map(([w])=>w));
+   for(let k=0;k<l.length;k++){if(nus[k].length||!vrais[k].length)continue;const[w,[d,t,i]]=l[k],s=await M.GL.suggest(d,t,i);acc.n++;if(s[0]===w)acc.premiere++;if(s.slice(0,3).includes(w))acc.trois++}}
   const ligne=(n,c)=>{const d=c.essai[0]+c.controle[0];console.log('  '+n.padEnd(22)+String(c.n).padStart(5)+'   '+aff(d,c.n)+'      '+aff(...c.essai)+'      '+aff(...c.controle)+'       '+aff(c.juste,c.n)+'        '+aff(c.fausses,c.pieges)+(c.fausses?` (${c.fausses}/${c.pieges})`:''))};
   console.log('  Catégorie            fautes  détection  lot essai  lot contrôle  1re correction  fausses alertes');
   for(const[n,c]of cats)ligne(n,c);ligne('TOTAL',T);
   console.log(`  Correction attendue présente dans la liste proposée : ${aff(T.liste,T.n)}. Alertes hors de la faute annotée : ${aCote}.`);
   console.log(`  Romans publiés : ${G.length} alertes de grammaire pour ${phrases} phrases, soit ${pct(G.length,phrases).toFixed(1)} % (dont règles maison : ${G.filter(([,i])=>/^m_/.test(i.rule||'')).length}).`);
+  console.log(`  Accents oubliés (${acc.n} mots tirés des romans) : bon mot en 1re suggestion ${pct(acc.premiere,acc.n).toFixed(1)} %, dans les trois premières ${pct(acc.trois,acc.n).toFixed(1)} %.`);
   if(!opt('bref')){
     const e=ratees.filter(([f])=>f.lot==='essai');console.log(`\nFautes ratées du lot essai (${e.length}) ; lot contrôle : ${ratees.length-e.length}, non détaillées`);
     for(const[f,x]of e)console.log('  '+f.id.padEnd(24)+x.texte.slice(0,f.debut)+'['+f.faux+'→'+f.juste+']'+x.texte.slice(f.fin));
@@ -48,6 +55,7 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   // plancher : nombre de fautes détectées et bien corrigées à ne jamais perdre, fausses alertes à ne jamais dépasser
   const S=Object.fromEntries([...cats].map(([n,c])=>[n,{fautes:c.n,detectees:c.essai[0]+c.controle[0],premiere:c.juste,pieges:c.pieges,fausses:c.fausses}]));
   S['(romans)']={fautes:0,detectees:0,premiere:0,pieges:roman.phrases,fausses:roman.fausses};
+  S['(accents oubliés)']={fautes:acc.n,detectees:acc.trois,premiere:acc.premiere,pieges:0,fausses:0};
   const A=fs.existsSync(F)?JSON.parse(fs.readFileSync(F,'utf8')):null,pertes=[];
   for(const n in A||{}){const a=A[n],s=S[n]||{};const moins=k=>pct(s[k]||0,s.fautes)<pct(a[k],a.fautes)-1e-9;
     if(moins('detectees'))pertes.push(n+' : détection');if(moins('premiere'))pertes.push(n+' : 1re correction');if(pct(s.fausses,s.pieges||1)>pct(a.fausses,a.pieges||1)+1e-9)pertes.push(n+' : fausses alertes')}

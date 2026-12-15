@@ -2,7 +2,7 @@
  "orthographe": {
   "fautes": 52,
   "detectees": 52,
-  "premiere": 46,
+  "premiere": 47,
   "pieges": 20,
   "fausses": 0
  },
@@ -86,7 +86,7 @@
  "typographie": {
   "fautes": 31,
   "detectees": 31,
-  "premiere": 29,
+  "premiere": 30,
   "pieges": 15,
   "fausses": 0
  },
@@ -96,5 +96,12 @@
   "premiere": 0,
   "pieges": 4483,
   "fausses": 45
+ },
+ "(accents oubliés)": {
+  "fautes": 2423,
+  "detectees": 2423,
+  "premiere": 2341,
+  "pieges": 0,
+  "fausses": 0
  }
 }
