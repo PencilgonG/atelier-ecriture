@@ -1,0 +1,351 @@
+# Phrases correctes et pièges : aucune ne doit déclencher d'alerte d'orthographe, de grammaire ou de typographie.
+# Une phrase par ligne ; la section indique la catégorie de faute que la phrase pourrait déclencher à tort.
+== orthographe
+L'aïeul rangea son canif dans la besace et siffla le chien.
+Un relent de moisi montait de la cale.
+Le palefrenier bouchonnait la jument grise.
+Il s'emmitoufla dans sa houppelande et sortit.
+Des algues s'étaient prises dans les haubans.
+Elle ravauda la chemise à la lueur d'une chandelle.
+Le tocsin sonna trois fois.
+Un chuintement, puis plus rien.
+Il étouffa un juron.
+La gouvernante ouvrit les persiennes.
+Le langage des signes lui était familier.
+Le vieux phare clignotait dans la brume.
+Elle déplia la carte, la lissa du plat de la main.
+L'infirmière nota la température sans lever les yeux.
+Le couloir exhalait une odeur d'encaustique.
+Il tambourinait des doigts sur l'accoudoir.
+Un rai de lumière filtrait sous la porte.
+Les goélands criaillaient au-dessus des chaluts.
+Il avait appelé trois fois, elle n'avait pas répondu.
+Elle jeta un regard par-dessus son épaule.
+== accents
+Le pêcheur ramendait son filet près du môle.
+Elle cueillit une pêche mûre et la lui tendit.
+Il avait péché par orgueil, il le savait.
+Une tache de vin s'étalait sur la nappe.
+La tâche n'était pas mince.
+Il posa la main sur le mur.
+Elle était sûre d'elle, du moins en apparence.
+La mer montait sur la grève.
+Son père avait perdu une paire de gants.
+Il cota le dessin avant de le ranger.
+De ce côté-ci, la côte était abrupte.
+Le jeune homme avait jeûné trois jours.
+Il a dû partir du côté du port.
+Le maire salua la mère de l'enfant.
+Les notes du piano s'égrenaient une à une.
+Notre maison jouxtait la vôtre.
+Elle rêvait d'une forêt sans fin.
+La cime des pins ployait sous le vent.
+L'œuf roula jusqu'au nœud du tapis.
+Il fit le vœu de ne plus mentir à sa sœur.
+Elle a crû en sagesse autant qu'en beauté.
+Le vin cru laissait une trace sur sa langue.
+Il eut beau crier, nul ne vint.
+Il aurait fallu qu'il eût plus de courage.
+Le boulanger pesa les pâtes sur la balance.
+== homophones
+Il a à faire ce soir.
+Elle a à peine touché à son assiette.
+Là où il allait, personne ne le suivrait.
+Il n'a rien à dire à ceux qui l'ont trahi.
+Tout ce qu'il a, il le doit à sa mère.
+On a à boire, à manger, et un toit.
+Où que tu ailles, je te retrouverai.
+La vie ou la mort, où est la différence ?
+Le jour où il est né, il neigeait.
+Ces hommes ont perdu leurs terres et leur honneur.
+Il leur parla de leurs enfants.
+C'est ce qu'elle se dit en fermant la porte.
+Il s'est dit que c'était mieux ainsi.
+C'est s'être donné bien du mal pour rien.
+Ce sont ses amis, ces gens que tu méprises.
+Ses mains tremblaient, ces mains qui avaient tué.
+Le vent est tombé et la mer est calme.
+L'un est parti, et l'autre est resté.
+Son frère et sa sœur sont là.
+Le son du cor s'éteignit.
+Ils sont là, son père et son oncle.
+On ne sait jamais ce qu'on a avant de l'avoir perdu.
+On est partis avant l'aube.
+On n'a qu'à attendre.
+On entendit un cri, puis on n'entendit plus rien.
+Ce qu'il se disait restait entre eux.
+Ce soir-là, il se tut.
+Il la prit par la main et la mena là, au bord du gouffre.
+Il l'a vue, là, dans la foule.
+La lettre, il l'a lue deux fois.
+Là, la route bifurquait.
+Quelle que soit la raison, elle partira.
+Quel que soit le prix, il paiera.
+Quelle heure est-il, demanda-t-elle, et qu'elle est longue, cette nuit !
+Je sais qu'elle viendra.
+Il peut encore marcher un peu.
+Peu à peu, la lumière baissa.
+Il se peut que peu d'entre nous survivent.
+Il s'en alla sans se retourner.
+Sans elle, il ne s'en sortirait pas.
+Elle s'en doutait, mais sans preuve.
+Il n'y a ni pain ni vin.
+Ni lui ni elle n'y croyaient.
+Je n'y vais pas, ni aujourd'hui ni demain.
+Il revient d'en bas, dans le noir.
+Quand il parle, on l'écoute.
+Quant à moi, je reste.
+Qu'en dis-tu, et quand pars-tu ?
+Il n'en voulait pas davantage.
+Je ne vois pas d'avantage à rester ici.
+Il n'y a pas d'avantages sans risques.
+Plutôt mourir que trahir.
+Il se leva plus tôt que d'habitude.
+Près de lui, un homme était prêt à tirer.
+Çà et là, des feux brûlaient encore.
+Sa valise était déjà prête.
+Tout à coup, tous se turent.
+Tous étaient là, et tout était dit.
+Mais la mer met du temps à tout effacer.
+Mes amis, mettez-vous à l'aise.
+== accord sujet-verbe
+La plupart des hommes dormaient encore.
+Une foule de curieux se pressait devant la grille.
+Une foule de curieux se pressaient devant la grille.
+Beaucoup ne revinrent jamais.
+Peu de gens le savaient.
+Le bruit des bottes réveilla les enfants.
+Les enfants du voisin jouaient dehors.
+Au loin brillaient les lumières du port.
+Sur la table traînaient des miettes de pain.
+C'est toi qui as raison.
+C'est moi qui suis venu le premier.
+C'est vous qui avez ouvert cette porte.
+Ce sont eux qui ont commencé.
+Ni l'un ni l'autre ne répondit.
+Ni le froid ni la faim ne l'arrêtaient.
+L'un des gardes s'approcha.
+Chacun de ses gestes trahissait la peur.
+Aucun des deux ne bougea.
+Le chien, les oreilles dressées, grondait.
+Elle, les yeux fermés, écoutait.
+Tout le monde se leva.
+Le peu de forces qui lui restait l'abandonna.
+Les voir heureux la consolait.
+Leur parler ne servait à rien.
+Nous autres, les anciens, savons nous taire.
+Toi et moi partirons demain.
+Plus d'un marin s'y est perdu.
+Qui sont ces gens et que veulent-ils ?
+La moitié des vitres étaient brisées.
+Trois heures sonnèrent au clocher.
+== participe passé
+Elle a perdu ses clés.
+Les clés qu'elle a perdues étaient celles de la cave.
+Ils se sont parlé pendant des heures.
+Elles se sont succédé à son chevet.
+Elle s'est rendu compte de son erreur.
+Ils se sont souri sans un mot.
+Elle s'est lavé les mains.
+Les mains qu'elle s'est lavées tremblaient encore.
+Elles se sont assises près du feu.
+Elle s'est laissé tomber sur le lit.
+Les heures qu'il a fallu pour venir l'avaient épuisé.
+La chaleur qu'il a fait cet été-là fut terrible.
+Elle s'est fait couper les cheveux.
+Des lettres, il en a écrit des centaines.
+La femme que j'ai vue peindre était jeune.
+Les airs que j'ai entendu jouer venaient du nord.
+Il les a fait entrer.
+Elle les avait fait attendre.
+Les mots que j'ai dû taire me brûlaient la langue.
+Excepté les enfants, tous dormaient.
+Vu les circonstances, il renonça.
+Nous nous sommes plu dès le premier soir.
+Ils se sont regardés, puis se sont tus.
+Elles ont couru jusqu'à la grille.
+Ses efforts avaient porté leurs fruits.
+La porte, qu'il avait ouverte, battait.
+Assise au bord du lit, elle attendait.
+Épuisés, les hommes s'endormirent.
+Il les avait tous connus.
+Cette maison, je l'ai aimée plus que tout.
+Elle s'est tue.
+Ils s'étaient juré fidélité.
+La nuit venue, ils repartirent.
+Tous deux étaient partis sans laisser d'adresse.
+Quelle surprise il nous a faite !
+== adjectif
+Il portait des chaussures marron.
+Ses yeux bleu clair ne cillaient pas.
+Des robes orange séchaient au vent.
+Elle était tout étonnée.
+Elles étaient toutes surprises.
+Ils étaient tout petits encore.
+Une demi-heure passa.
+Il attendit une heure et demie.
+Nu-pieds, elle traversa la cour.
+Les pieds nus, elle traversa la cour.
+Elle avait l'air fatigué.
+Des gens heureux vivaient ici.
+De vieilles gens passaient en silence.
+Le plus vieil arbre du parc tomba.
+Un nouvel hiver commençait.
+Un bel homme entra.
+Ils parlaient fort et riaient haut.
+Ces fleurs coûtent cher et sentent bon.
+Elle chantait faux, mais avec cœur.
+Les hommes coururent droit devant eux.
+Quelques mots, deux ou trois, pas plus.
+Quelque peu surprise, elle recula.
+Même les morts ont des secrets.
+Les mêmes ombres revenaient chaque soir.
+Une ombre et un bruit étranges l'arrêtèrent.
+== conjugaison
+Il faut partir avant que la marée monte.
+Bien qu'il soit tard, la rue est encore pleine.
+Avant qu'il ne revienne, elle cacha la lettre.
+Après qu'il fut parti, elle pleura.
+Il fallait qu'elle partît.
+Pourvu qu'il vienne !
+Qu'il parle ou se taise, cela ne change rien.
+Puissiez-vous ne jamais l'apprendre.
+Si j'avais su, je ne serais pas venu.
+Je me demande s'il viendrait, si on l'appelait.
+Il demanda si elle viendrait.
+Je ne sais pas si tu pourras me pardonner.
+Au cas où tu aurais faim, il reste du pain.
+Va-t'en, dit-elle.
+Vas-y, parle !
+Parles-en à ton frère.
+Elle l'entendit marcher, s'arrêter, repartir.
+Il venait de rentrer quand l'orage éclata.
+Il a fini de manger.
+Je mourrai ici, comme mon père mourut.
+Il courut, tomba, se releva.
+Je pourrai venir, si tu le veux.
+Je pourrais venir, si tu le voulais.
+Elle vécut cent ans et n'oublia jamais.
+Il acquiesça sans conviction.
+Nous fûmes les derniers à partir.
+Vous vîtes la lueur et vous vous tûtes.
+Il résolut de se taire.
+J'ai à te parler.
+Elle préférait marcher.
+Rester ou partir, il fallait choisir.
+Elle passa sans le regarder ni lui parler.
+Les blessés, il fallut les porter.
+Je crois t'avoir déjà vu quelque part.
+Il aurait voulu crier.
+== concordance des temps
+Elle dit qu'il viendra demain.
+Il savait que la Terre est ronde.
+Je sais qu'il viendra.
+Il sait qu'elle partirait s'il le demandait.
+Elle pensait qu'il dormait encore.
+Il croyait que tout était fini.
+On m'a dit que tu partiras lundi.
+Il espère qu'elle viendra.
+Elle comprit qu'il avait menti.
+S'il pleut, nous resterons ici.
+S'il pleuvait, nous restions au coin du feu.
+Il ignorait si elle reviendrait.
+== négation
+— C'est pas grave, souffla-t-il.
+— J'ai pas faim, dit l'enfant.
+Il ne pleuvait plus.
+Il avait plus de courage que moi.
+Il en voulait plus encore.
+Jamais il n'avait vu pareille tempête.
+Plus il marchait, plus il avait froid.
+A-t-on jamais vu pareille folie ?
+Elle n'osait bouger.
+Je ne puis rester.
+Il marchait pas à pas dans la neige.
+Son pas résonnait dans la nef.
+Il n'a que faire de tes excuses.
+Il craignait qu'elle ne tombe.
+Pas un bruit ne montait de la rue.
+Rien à faire, la serrure était rouillée.
+Un pas de plus et il tombait.
+Sans rien dire, elle sortit.
+Elle est plus grande que lui.
+Personne, pensa-t-il.
+== impropriété
+Malgré la nuit, il voyait clair.
+Elle se souvenait de tout.
+Il se rappelait son nom.
+Rappelle-toi de fermer la porte.
+Il pallia ce manque comme il put.
+Aujourd'hui, plus personne n'y croit.
+Elle était censée revenir.
+C'était une femme sensée.
+En tant que capitaine, il resta à bord.
+Depuis le temps que je t'attends !
+Après que la cloche eut sonné, la cour se vida.
+Le volcan entra en éruption.
+Il fit irruption dans la salle.
+C'est de cela que je parle.
+L'homme dont je parle est mort.
+Il recouvrit le corps d'un drap.
+Elle recouvra la santé.
+Il voulait quand même essayer.
+Il y avait même des roses.
+Il monta l'escalier quatre à quatre.
+Elle descendit à la cave.
+Au bout du compte, il avait eu raison.
+Il emmena l'enfant et apporta le vin.
+Il sortit dans la cour.
+== trait d'union
+Peut-être viendra-t-il.
+Il peut être dangereux.
+Cela peut être vrai.
+Parle-t-elle encore ?
+Va-t-il mieux ?
+Prends-en, dit-elle.
+Il avait vingt-deux ans et elle, cent trois.
+Ce jour-là, tout bascula.
+Là-haut, le vent hurlait.
+Il est là, sous la table.
+Par là même, il se condamnait.
+Elle le fit d'elle-même.
+Ceux-ci riaient, ceux-là pleuraient.
+Il dort, lui, même quand il tonne.
+L'été là-bas ne finit jamais.
+Dis-le-moi.
+Il vint au moment où tu partais.
+Le dessus de la table était rayé.
+Tout à l'heure, sans doute.
+Il les laissa là, et partit.
+== majuscules
+Les Français parlaient français entre eux.
+Le vent du nord soufflait sur le Nord.
+Un Anglais entra ; il parlait un français impeccable.
+Elle habitait rue des Lilas.
+Il viendra lundi ou mardi.
+M. Dupont salua Mme Martin.
+Il s'arrêta… puis repartit.
+— Où vas-tu ? demanda-t-elle.
+« Tais-toi ! » cria-t-il.
+Sa montre, une suisse, retardait.
+Dieu sait où il est.
+À l'aube, l'armée leva le camp.
+Le roi Louis entra dans Paris.
+Il cita le Dr Morel, p. 12, et se tut.
+Les dieux étaient muets.
+== typographie
+« Entrez, dit-il. Il fait froid. »
+— Tu viens ? demanda-t-elle.
+— Oui… Non… Je ne sais pas !
+Il était 10 h 30 ; la rue dormait.
+Il n'avait qu'une idée : fuir.
+Quoi ?! Toi, ici ?
+Elle lut « Danger » sur la porte.
+Le coût était de 3,50 francs.
+L'homme – un géant – barrait le passage.
+Le livre (un roman) était ouvert.
+Il cria : « Feu ! »
+Aujourd'hui, rien ; demain, peut-être.
+Pommes, poires, etc.
+— Non, dit-il. Jamais.
+« Pourquoi ? » pensa-t-il.

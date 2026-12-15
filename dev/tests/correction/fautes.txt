@@ -1,0 +1,504 @@
+# Fautes annotées : {forme fautive|forme juste}. Une phrase par ligne, une catégorie par section « == ».
+# La typographie est posée automatiquement par construire.js (apostrophes, insécables), sauf à l'intérieur
+# des accolades de la section « typographie », où « ~ » = espace insécable et « _ » = espace fine insécable.
+== orthographe
+Il rangea ses {affaire|affaires} dans l'armoire et partit sans {bruis|bruit}.
+Le facteur lui tendit une {envelope|enveloppe} froissée.
+Elle avait gardé ce souvenir {parmis|parmi} tant d'autres.
+{Malgrès|Malgré} la pluie, les enfants jouaient dans la cour.
+Il habitait un petit {apartement|appartement} sous les toits.
+Le {language|langage} des marins lui échappait complètement.
+Elle monta dans l'{ascenceur|ascenseur} sans un mot.
+Ce {dilemne|dilemme} l'empêchait de dormir.
+Les deux {traffiquants|trafiquants} attendaient derrière le hangar.
+Son {acceuil|accueil} fut glacial.
+Il avait {aggrandi|agrandi} la photographie pour mieux voir le visage.
+La nouvelle fit l'effet d'un {coup de tonerre|coup de tonnerre}.
+Le gardien verrouilla la {grile|grille} du parc.
+Elle posa la {baggue|bague} sur la table de nuit.
+Un long {silance|silence} suivit sa question.
+Il n'y avait {aucune|aucun} bruit dans le {coridor|corridor}.
+Elle prit {l'addresse|l'adresse} et la glissa dans sa poche.
+La {courrone|couronne} roula sur les dalles.
+Le vieil homme avait un {carractère|caractère} impossible.
+Des {miliers|milliers} d'étoiles brillaient au-dessus du port.
+Il faisait {éxactement|exactement} ce qu'on attendait de lui.
+Elle se sentait {dévellopper|développer} une étrange affection pour lui.
+Le médecin parlait d'un {infractus|infarctus}.
+Ils marchaient {cotte à cotte|côte à côte} depuis une heure.
+Elle essuya la {sueure|sueur} de son front.
+La {balustrate|balustrade} céda sous son poids.
+Il {aperçu|aperçut} une silhouette au bout du quai.
+{Biensûr|Bien sûr}, personne ne l'avait prévenue.
+Le capitaine {appella|appela} ses hommes.
+Les rideaux {étouffait|étouffaient} les {brouits|bruits} de la rue.
+Elle {jetta|jeta} la lettre au feu.
+Il marmonna des {excusses|excuses} et recula.
+Son {dévoument|dévouement} forçait le respect.
+Elle portait un {foullard|foulard} rouge.
+Il vivait {quelques part|quelque part} dans le Nord.
+On aurait dit un {fantome|fantôme} sorti des murs.
+Le {rendez-vou|rendez-vous} avait été fixé à minuit.
+La {chaussurre|chaussure} gauche avait perdu son talon.
+Cette histoire lui semblait {interressante|intéressante}.
+Il avait {courrut|couru} toute la nuit.
+Le {professseur|professeur} referma son livre.
+Son {enterremment|enterrement} eut lieu un mardi.
+Le {cauchemard|cauchemar} recommençait chaque nuit.
+Il n'avait plus {d'appétis|d'appétit} depuis des jours.
+La {magicienne|magicienne} leva sa {bagette|baguette}.
+Une odeur de {canelle|cannelle} montait de la cuisine.
+Elle détestait les {mensonjes|mensonges} plus que tout.
+{Apparamment|Apparemment}, la maison était vide.
+Il agissait toujours {consciament|consciemment}.
+== accents
+Le train était à l'{arret|arrêt} depuis dix minutes.
+Elle secoua la {tete|tête} sans répondre.
+Il portait toujours le {meme|même} manteau.
+Les deux {pieces|pièces} du fond restaient fermées.
+{Apres|Après} le dîner, il sortit fumer.
+La {fenetre|fenêtre} donnait sur le jardin.
+Son {pere|père} n'avait rien dit.
+Sa {mere|mère} l'attendait sur le seuil.
+Il avait {deja|déjà} fait ce rêve.
+La {foret|forêt} commençait derrière la maison.
+Elle traversa la {riviere|rivière} à gué.
+Il posa la main sur son {epaule|épaule}.
+Le {theatre|théâtre} était plongé dans le noir.
+Les {eleves|élèves} se turent aussitôt.
+Elle était {tres|très} fatiguée.
+Il resta debout {pres|près} de la porte.
+Une {lumiere|lumière} tremblait au loin.
+Le {chateau|château} dominait la vallée.
+Elle n'avait {peut-etre|peut-être} pas tort.
+La {soiree|soirée} s'achevait dans le calme.
+Il faisait {grâçe|grâce} à ses ennemis.
+Le {garcon|garçon} baissa les yeux.
+Elle prit une {lecon|leçon} de piano.
+Cela {commencait|commençait} à devenir inquiétant.
+Il avait {recu|reçu} un coup au visage.
+Son {coeur|cœur} battait trop vite.
+Sa {soeur|sœur} dormait encore.
+Il ferma un {oeil|œil} et visa.
+Un {noeud|nœud} lui serrait la gorge.
+Le {boeuf|bœuf} traversa le pré d'un pas lent.
+Elle admirait cette {oeuvre|œuvre} depuis l'enfance.
+Les deux {voeux|vœux} furent exaucés.
+Le {controle|contrôle} des billets prit du temps.
+Il poussa un cri {etouffé|étouffé}.
+La {poussiere|poussière} dansait dans le soleil.
+Elle gardait le {numero|numéro} dans sa poche.
+Le {diner|dîner} était froid.
+Il {bailla|bâilla} longuement avant de se lever.
+Cette {gène|gêne} entre eux ne passait pas.
+Une {tache|tâche} difficile l'attendait au bureau.
+Le {cotè|côté} gauche du visage était brûlé.
+{Bientot|Bientôt}, la nuit tomberait.
+Il l'a vue {derriere|derrière} la vitre.
+Elle était {sure|sûre} de l'avoir fermée.
+Un {mur|mur} de pierre bordait le {cimetiere|cimetière}.
+Les {memes|mêmes} visages revenaient chaque soir.
+== homophones
+Elle {à|a} posé son sac sur la chaise.
+Il n'avait plus rien {a|à} perdre.
+Le vieux {à|a} toujours refusé de vendre.
+Elle pensa {a|à} son frère toute la nuit.
+Il commença {a|à} pleuvoir vers midi.
+Personne n'{à|a} rien vu.
+Il ne savait plus {ou|où} aller.
+La maison {ou|où} elle était née avait brûlé.
+Le jour {ou|où} il partit, elle ne pleura pas.
+Tu prendras le bus {où|ou} le métro ?
+Dis-moi {ou|où} tu as mal.
+Il enfila {ces|ses} gants avant de sortir.
+Elle retira {ces|ses} chaussures et s'allongea.
+{Ses|Ces} gens-là ne savent pas attendre.
+{Ces|C'est} toi qui as fermé la porte ?
+Il {c'est|s'est} assis au bord du lit.
+Elle {c'est|s'est} endormie tout habillée.
+{S'est|C'est} un secret entre nous.
+{Ses|C'est} la dernière fois que je t'aide.
+La porte {et|est} restée ouverte toute la nuit.
+Il {et|est} trop tard pour reculer.
+Le ciel {est|et} la mer se confondaient.
+Il prit son chapeau {est|et} sortit.
+Les volets {son|sont} fermés depuis l'été.
+Ils {son|sont} partis avant l'aube.
+Elle caressa {sont|son} chat d'un air absent.
+Il oublia {sont|son} parapluie chez elle.
+{Ont|On} aurait dit une statue.
+Les soldats {on|ont} pris la route du nord.
+Ils {on|ont} toujours vécu ici.
+{On a|On n'a} jamais retrouvé le corps.
+{On est|On n'est} pas sortis de la nuit.
+Elle {ce|se} leva d'un bond.
+Il {ce|se} demanda si elle mentait.
+{Se|Ce} matin-là, la neige avait tout recouvert.
+{Se|Ce} n'était pas la première fois.
+Elle ne savait pas {se|ce} qu'il voulait.
+Il posa {là|la} lettre sur le bureau.
+Il resta {la|là}, immobile, les bras ballants.
+Cette lettre, il {la|l'a} brûlée hier.
+Personne ne {la|l'a} revu depuis.
+Elle {là|l'a} regardé partir sans un geste.
+Il {leurs|leur} donna la clé.
+Les voisins avaient vendu {leur|leurs} meubles.
+Je {leurs|leur} ai tout raconté.
+Ils rangèrent {leur|leurs} affaires en silence.
+Il savait {quel|qu'elle} mentait.
+Je crois {quel|qu'elle} ne viendra pas.
+{Qu'elle|Quelle} heure est-il ?
+{Qu'elle|Quelle} étrange idée, murmura-t-il.
+Il ne {peu|peut} pas comprendre.
+On ne {peu|peut} rien y faire.
+Elle mangeait {peut|peu} depuis l'accident.
+Un {peut|peu} de vent soulevait les feuilles.
+Il partit {s'en|sans} dire un mot.
+Elle sortit {s'en|sans} manteau.
+Il {sans|s'en} moquait complètement.
+Elle ne {sans|s'en} remettrait jamais.
+Il n'avait {n'y|ni} argent ni amis.
+Ce n'était {n'y|ni} l'heure ni l'endroit.
+Elle {ni|n'y} comprenait rien.
+Je {ni|n'y} peux rien.
+Il entra {d'en|dans} la chambre.
+Elle chercha {d'en|dans} ses poches.
+Il venait {dans|d'en} bas, essoufflé.
+{Quand|Quant} à lui, il ne disait rien.
+{Quand|Quant} aux enfants, ils dormaient déjà.
+{Quant|Quand} elle entra, tout le monde se tut.
+Je me demande {quant|quand} il reviendra.
+{Quand|Qu'en} penses-tu ?
+Il voulait en savoir {d'avantage|davantage}.
+Elle ne dit rien {d'avantage|davantage}.
+Il pleuvait {d'avantage|davantage} que la veille.
+Elle avait {près|prêt} à peine de quoi payer.
+Il était {près|prêt} à tout pour elle.
+{Sa|Ça} ne change rien.
+Elle rangea {ça|sa} valise sous le lit.
+{Tous|Tout} ce qu'il disait sonnait faux.
+Il faut que tu {est|aies} confiance.
+Je {m'est|mets} la table.
+{Mets|Mais} personne ne répondit.
+Le soleil se couchait {plutôt|plus tôt} que d'habitude en hiver.
+Il viendra {quelque soit|quel que soit} le prix.
+== accord sujet-verbe
+Les enfants {joue|jouent} dans le jardin.
+Les arbres de la grande avenue {perdait|perdaient} leurs feuilles.
+Le bruit des vagues {couvraient|couvrait} sa voix.
+La liste des invités {étaient|était} posée sur la table.
+Les lumières de la ville {brillait|brillaient} au loin.
+Dans la cour {jouait|jouaient} trois enfants.
+Au fond du couloir {apparut|apparurent} deux silhouettes.
+C'est moi qui {a|ai} fermé la porte.
+C'est toi qui {a|as} menti.
+C'est nous qui {ont|avons} gagné.
+Les hommes qui {marchait|marchaient} devant se retournèrent.
+Ceux qui {savait|savaient} se taisaient.
+Tu {mange|manges} trop vite.
+Tu {pense|penses} qu'il reviendra ?
+Je {sait|sais} ce que tu as fait.
+Je {prend|prends} le premier train.
+Il {prends|prend} son manteau et sort.
+On {voyaient|voyait} la mer depuis la terrasse.
+Ils {marchait|marchaient} depuis des heures.
+Elles {riait|riaient} aux éclats.
+Nous {étiont|étions} seuls au monde.
+Vous {faites|faites} semblant, mais vous {savait|savez} tout.
+Marie et Paul {arriva|arrivèrent} ensemble.
+Le chat et le chien {dormait|dormaient} devant le feu.
+Chacun des soldats {portaient|portait} une lanterne.
+Les mains de son père {tremblait|tremblaient}.
+Les rumeurs sur cette affaire {circulait|circulaient} depuis des mois.
+Ses yeux {brillait|brillaient} dans le noir.
+Les cris de la foule {monta|montèrent} jusqu'à nous.
+Personne ne {bougeaient|bougeait}.
+Les portes du château {s'ouvrit|s'ouvrirent} lentement.
+Ses parents l'{attendait|attendaient} sur le quai.
+Les nuages {cachait|cachaient} la lune.
+Les vieux du village {racontait|racontaient} une autre histoire.
+Où {était|étaient} passés les autres ?
+Les clés que tu cherches {est|sont} sur la table.
+Tu {va|vas} le regretter.
+Tu ne {peut|peux} pas rester ici.
+Il {peux|peut} attendre encore.
+Je {veut|veux} savoir la vérité.
+== participe passé
+Elle est {parti|partie} sans se retourner.
+Ils sont {arrivé|arrivés} en avance.
+Les lettres étaient {caché|cachées} sous le plancher.
+La porte avait été {forcé|forcée} pendant la nuit.
+Elles étaient {assise|assises} côte à côte.
+Les fleurs qu'il avait {cueilli|cueillies} fanaient déjà.
+La lettre qu'elle avait {écrit|écrite} restait sur la table.
+Les mots qu'il avait {prononcé|prononcés} résonnaient encore.
+Quelle erreur j'ai {fait|faite} !
+Ces photos, je les ai {brûlé|brûlées} l'an dernier.
+Elle avait {mangée|mangé} toute la tarte.
+Ils ont {marchés|marché} jusqu'au village.
+Elles ont {parlées|parlé} toute la nuit.
+Elle s'est {assis|assise} près du feu.
+Ils se sont {regardé|regardés} longtemps.
+Elles se sont {parlées|parlé} à voix basse.
+Elle s'est {lavée|lavé} les mains.
+Ils se sont {souri|souri} puis se sont {éloigné|éloignés}.
+La clé, il l'avait {perdu|perdue} la veille.
+Les soldats furent {surpris|surpris} et {désarmé|désarmés}.
+Marie était {tombé|tombée} dans l'escalier.
+Les rues étaient {désert|désertes} et {mouillé|mouillées}.
+Nous avons {dormis|dormi} à la belle étoile.
+Elle a {prise|pris} son sac et elle est sortie.
+Les murs, {couvert|couverts} de lierre, menaçaient de tomber.
+La maison semblait {abandonné|abandonnée}.
+Les enfants, {effrayé|effrayés}, se serraient contre elle.
+Combien de fois l'ai-je {répétée|répété} ?
+Les hommes que j'ai {vu|vus} portaient des masques.
+La chambre qu'on lui avait {donné|donnée} sentait la cire.
+Elle est {resté|restée} debout toute la nuit.
+Mes sœurs sont {venu|venues} me voir.
+Les bougies {allumé|allumées} sur la table tremblaient.
+Toutes les fenêtres étaient {ouverte|ouvertes}.
+Sa robe était {déchiré|déchirée} à l'épaule.
+Les verres ont été {cassé|cassés}.
+La nuit était {tombé|tombée} depuis longtemps.
+Elles sont {née|nées} le même jour.
+Les années qu'ils avaient {passé|passées} ensemble ne comptaient plus.
+Elle s'était {endormi|endormie} sur le canapé.
+La voiture qu'ils ont {volé|volée} était garée derrière l'église.
+== adjectif
+Elle portait une robe {bleu|bleue}.
+Il avait de {grand|grands} yeux tristes.
+Ses cheveux {noir|noirs} tombaient sur ses épaules.
+Une {petit|petite} fille attendait sous la pluie.
+Les rues {étroite|étroites} sentaient la pierre mouillée.
+Des nuages {sombre|sombres} roulaient vers la côte.
+Sa voix était {doux|douce}.
+Les pièces étaient {froide|froides} et vides.
+Elle avait les mains {glacé|glacées}.
+Il gardait un souvenir {précise|précis} de cette nuit.
+Les {vieux|vieilles} maisons du port penchaient.
+Une lueur {étrangé|étrange} filtrait sous la porte.
+Les hommes semblaient {fatigué|fatigués}.
+La soupe était trop {salé|salée}.
+De {long|longs} cils bordaient ses paupières.
+Une odeur {âcres|âcre} le prit à la gorge.
+Elle paraissait {heureux|heureuse}.
+Les volets {vert|verts} claquaient au vent.
+Il aimait les histoires {triste|tristes}.
+Ils étaient {seul|seuls} dans la salle.
+Ces {ancien|anciens} murs avaient tout vu.
+La mer était {calmes|calme}.
+Les yeux {grand|grands} ouverts, il fixait le plafond.
+{Tout|Toute} la famille dormait.
+{Tous|Toutes} les portes étaient fermées.
+{Toute|Tous} les hommes levèrent la tête.
+{Cet|Cette} histoire n'avait aucun sens.
+{Ce|Cet} homme ne lui disait rien.
+{Cette|Ce} garçon lui rappelait son frère.
+Elle garda les lèvres {serré|serrées}.
+Des {cri|cris} montaient de la rue.
+Il avait trois {frère|frères} et une sœur.
+Les {cheval|chevaux} galopaient dans la plaine.
+== conjugaison
+Il a {manger|mangé} toute la soupe.
+Elle avait {oublier|oublié} ses clés.
+Il faut {partit|partir} avant la nuit.
+Elle voulait {parlé|parler} à son père.
+Il allait {tombé|tomber} quand elle le rattrapa.
+Pour {trouvé|trouver} la sortie, il suivit le mur.
+Elle est {monter|montée} dans sa chambre.
+Il {marché|marchait} le long du quai.
+Sans {hésité|hésiter}, elle ouvrit la porte.
+Ils viennent d'{arrivé|arriver}.
+Il commençait à {comprit|comprendre}.
+Elle se mit à {criait|crier}.
+Je {viendrez|viendrai} demain matin.
+Demain, je te {dirais|dirai} tout.
+Si j'{aurais|avais} su, je serais resté.
+Si tu {voudrais|voulais}, tu pourrais partir.
+Il {voya|vit} une ombre passer.
+Elle {prena|prit} la lampe et descendit.
+Ils {prendèrent|prirent} la fuite.
+Il {courra|courut} vers la sortie et disparut.
+Elle {ouvra|ouvrit} la fenêtre.
+Il {disa|dit} quelques mots et sortit.
+Bien qu'il {est|soit} malade, il se leva.
+Bien qu'elle {sait|sache} la vérité, elle se tut.
+Avant qu'il {vient|vienne}, range la chambre.
+Avant que le jour se {lève|lève}, il faut que nous {partons|partions}.
+Il faut que je {vais|aille} le voir.
+Il faut que tu {fais|fasses} attention.
+Pour qu'elle {peut|puisse} dormir, il éteignit la lampe.
+Je veux que tu me {dis|dises} la vérité.
+Nous {croivons|croyons} à cette histoire.
+Ils {croivent|croient} tout ce qu'on leur dit.
+Vous {disez|dites} n'importe quoi.
+Vous {faisez|faites} trop de bruit.
+Il {faudrais|faudrait} partir maintenant.
+Je {voulait|voulais} te prévenir.
+Tu {avait|avais} promis.
+Elle {regardais|regardait} la mer.
+Ils {aurait|auraient} pu mourir.
+Elle pouvait l'{entendu|entendre} respirer.
+Laisse-moi t'{expliqué|expliquer}.
+Ne {bouges|bouge} pas !
+{Regardes|Regarde} cette lumière !
+{Vas|Va} chercher ton frère.
+Elle {résolva|résolut} l'énigme en une nuit.
+Il {conclua|conclut} son discours.
+J'ai {prit|pris} la mauvaise route.
+Il a {mit|mis} son chapeau.
+Elle a {finit|fini} par céder.
+Il {sortis|sortit} de la pièce.
+Je {partit|partis} sans me retourner.
+Il s'est {faire|fait} mal en tombant.
+Tu devrais {essayé|essayer} encore.
+== concordance des temps
+Elle savait qu'il {viendra|viendrait} le lendemain.
+Il pensait que tout {ira|irait} mieux après la guerre.
+Elle croyait qu'il {reviendra|reviendrait} un jour.
+Il promit qu'il {écrira|écrirait} chaque semaine.
+Elle espérait que la pluie {cessera|cesserait} bientôt.
+Il se disait qu'elle {finira|finirait} par comprendre.
+Si tu {viendrais|venais}, nous pourrions parler.
+S'il {aurait|avait} plu, nous serions restés.
+Je pensais que tu {sera|serais} là.
+Elle espérait qu'il {aura|aurait} le temps.
+Il affirma qu'il {sera|serait} là avant la nuit.
+Elle était sûre qu'ils {arriveront|arriveraient} trop tard.
+Si elle {saurait|savait} la vérité, elle partirait.
+Il jura qu'on ne le {reprendra|reprendrait} plus.
+On racontait que le roi {mourra|mourrait} avant l'hiver.
+== négation
+Il {voulait|ne voulait} pas rentrer chez lui.
+Elle {répondit|ne répondit} rien.
+Je {savais|ne savais} pas quoi dire.
+Il {regarda|ne regarda} jamais en arrière.
+Elle {avait|n'avait} plus envie de se battre.
+Ils {avaient|n'avaient} pas mangé depuis la veille.
+Je {peux|ne peux} pas oublier cette nuit.
+Il {était|n'était} pas seul dans la maison.
+Nous {étions|n'étions} plus des enfants.
+Elle {dormait|ne dormait} plus depuis des semaines.
+Il {comprenait|ne comprenait} rien à ce silence.
+La porte {s'ouvrit|ne s'ouvrit} pas.
+Tu {sais|ne sais} pas ce que tu dis.
+Les chiens {aboyaient|n'aboyaient} plus.
+Elle {pleura|ne pleura} pas ce jour-là.
+Il faut {pas|ne pas} le réveiller.
+Personne {bougeait|ne bougeait}.
+Rien {avait|n'avait} changé.
+== impropriété
+{Malgré qu'il|Bien qu'il} soit tard, elle sortit.
+Il {se rappelait de|se rappelait} cette nuit.
+Elle {se rappelle de|se rappelle} son enfance.
+{Au jour d'aujourd'hui|Aujourd'hui}, plus personne n'y croit.
+Il fallait {pallier à|pallier} ce manque.
+Rien ne pouvait {pallier à|pallier} son absence.
+Elle {s'avéra vraie|se révéla vraie}, cette rumeur.
+Ils se sont {réunis ensemble|réunis} dans la grange.
+Il {monta en haut|monta} sans faire de bruit.
+Elle {descendit en bas|descendit} chercher du bois.
+Il avait {comme même|quand même} peur.
+Elle fit cela {soi-disante|soi-disant} pour l'aider.
+Il était {sensé|censé} revenir avant midi.
+Elle est {sensée|censée} dormir.
+Le directeur fit {éruption|irruption} dans le bureau.
+Le voleur fit {éruption|irruption} dans la pièce.
+Il vivait de la {rénumération|rémunération} de ses vers.
+Elle a {amener|amené} un livre à sa sœur.
+Je vous {serais|saurais} gré de partir.
+Il a {recouvert|recouvré} la vue.
+Il était {aussi grand que|aussi grand que} son père, {voire même|voire} plus.
+C'est de cela {dont|que} je parle.
+C'est de lui {dont|que} je rêvais.
+Il cherchait {après son|son} chien depuis des heures.
+Le chien {à|de} mon frère aboyait.
+Elle est partie {au coiffeur|chez le coiffeur}.
+Il a agi {en temps que|en tant que} capitaine.
+Il a été {induit en erreur|induit en erreur} par un {pécunier|pécuniaire} intérêt.
+{Si il|S'il} revenait, elle partirait.
+Elle faillit {tomber par terre|tomber}.
+Il le savait {d'ors et déjà|d'ores et déjà}.
+Il refusa, {faute à|faute de} temps.
+Elle agit {à l'encontre|à l'encontre} de son père et {au dépend|au dépens} de sa santé.
+== trait d'union
+{Peut être|Peut-être} viendra-t-il demain.
+Il avait {peut être|peut-être} raison.
+Où {va t-il|va-t-il} à cette heure ?
+Que {pense t-elle|pense-t-elle} de tout cela ?
+Que {va-t'il|va-t-il} se passer ?
+{Est ce|Est-ce} que tu m'entends ?
+Qu'{est ce|est-ce} que tu fais ici ?
+{Celui ci|Celui-ci} ne répondit rien.
+{Celle là|Celle-là} était vide.
+Ce {jour là|jour-là}, il neigeait.
+Cette {nuit là|nuit-là}, elle ne dormit pas.
+{Dis moi|Dis-moi} la vérité.
+{Laisse la|Laisse-la} tranquille.
+{Donne moi|Donne-moi} ta main.
+{As tu|As-tu} peur du noir ?
+{Viens tu|Viens-tu} avec nous ?
+Il posa son sac {au dessus|au-dessus} de l'armoire.
+Le chat dormait {au dessous|au-dessous} de l'escalier.
+Son {grand père|grand-père} fumait la pipe.
+Sa {grand mère|grand-mère} cousait près du feu.
+L'{après midi|après-midi} s'étirait sans fin.
+{Là bas|Là-bas}, tout était différent.
+Il l'a fait {lui même|lui-même}.
+Elle parlait d'{elle même|elle-même}.
+Il avait {vingt deux|vingt-deux} ans.
+Un {demi tour|demi-tour} et il disparut.
+{Parce-que|Parce que} tu me l'as demandé.
+Il y avait un {arc en ciel|arc-en-ciel} au-dessus des toits.
+{Murmura t-elle|Murmura-t-elle} quelque chose ?
+Qui {est il|est-il} vraiment ?
+== majuscules
+Il ferma la porte. {elle|Elle} ne bougea pas.
+Le silence revint. {puis|Puis} un cri retentit.
+Tu viens ? {il|Il} fait froid.
+Ils partirent vers {paris|Paris} le lendemain.
+Elle avait vécu dix ans en {italie|Italie}.
+Un vieux {Français|Français} parlait avec un {anglais|Anglais}.
+Il parlait {Anglais|anglais} avec un fort accent.
+Nous nous verrons {Lundi|lundi} soir.
+Il neigeait en {Décembre|décembre}, cette année-là.
+{Etait|Était}-ce vraiment lui ?
+{A|À} l'aube, le camp était désert.
+{Ecoute|Écoute}-moi bien.
+Elle remonta la {Rue|rue} des Lilas.
+{Etrange|Étrange}, pensa-t-elle.
+{les|Les} volets étaient clos.
+{Eteins|Éteins} cette lampe.
+== typographie
+Tu viens{ |_}?
+Attention{ |_}!
+Il hésita{ |_}; elle attendit.
+Il n'avait qu'un mot à dire{ |~}: pardon.
+Tu viens{|_}?
+Sors d'ici{|_}!
+Il avait tout prévu{|~}: la corde, la lampe, le couteau.
+Il recula{|_}; elle avança.
+{"Bonsoir"|«~Bonsoir~»}, dit-elle.
+Elle cria {"non"|«~non~»} et s'enfuit.
+«{ |~}Entrez, dit-il. ~»
+« Entrez, dit-il.{|~}»
+«{|~}Reste~», murmura-t-elle.
+{-|—} Tu m'as menti, dit-il.
+{- |— }Pas du tout.
+Il attendit{...|…} puis s'en alla.
+Je ne sais pas{...|…}
+Peut-être{....|…}
+Il{ ,|,} pourtant, savait tout.
+Elle se tut{ .|.}
+Il entra{,|, }salua et sortit.
+Il faisait nuit{.|. }Personne ne parlait.
+L{'|’}homme ne bougeait plus.
+Elle n{'|’}avait pas peur.
+Il marchait{  | }lentement.
+Elle attendit{  | }sous le porche.
+Tu es fou{ !!!|_!}
+Il resta là, {ect...|etc.}
+{<<~Viens~>>|«~Viens~»}, souffla-t-il.
+Il prit la lampe,{  | }la posa et sortit.
+Elle chuchota{ |~}: «~Reste.~»

@@ -1,0 +1,27 @@
+// Fait tourner le correcteur de l'app dans Node, sans navigateur : le vrai gl-worker.js, le vrai gl.js, le vrai nlp.js.
+const fs=require('fs'),path=require('path'),vm=require('vm');const RACINE=path.join(__dirname,'../../..'),SRC=path.join(RACINE,'dev/src');
+const lit=f=>fs.readFileSync(f,'utf8');
+/* faux Web Worker : exécute gl-worker.js dans un contexte séparé, avec les fichiers du disque à la place du réseau */
+class Worker{constructor(f){const moi=this,blobs=new Map();
+  const ctx=vm.createContext({console,setTimeout,clearTimeout,performance,Map,
+    URL:class extends URL{static createObjectURL(b){const u='blob:'+blobs.size;blobs.set(u,b.t);return u}},
+    Blob:class{constructor(p){this.t=p.join('')}},
+    location:{href:'http://atelier/gl-worker.js'},
+    fetch:async u=>{const p=path.join(RACINE,new URL(u).pathname);return{ok:fs.existsSync(p),text:async()=>lit(p)}},
+    postMessage:d=>setImmediate(()=>moi.onmessage&&moi.onmessage({data:d}))});
+  ctx.self=ctx;ctx.importScripts=(...l)=>l.forEach(u=>vm.runInContext(blobs.get(u)??lit(path.join(RACINE,u)),ctx,{filename:u}));
+  this.ctx=ctx;vm.runInContext(lit(path.join(RACINE,f)),ctx,{filename:f})}
+  postMessage(d){this.ctx.onmessage({data:d})}}
+module.exports=async function(){
+  const ctx=vm.createContext({console,setTimeout,clearTimeout,Worker,location:{protocol:'https:'},document:{createElement:()=>({})},
+    clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),wc:t=>(t.match(/[\p{L}\p{N}]+(?:[’'\-][\p{L}\p{N}]+)*/gu)||[]).length,
+    P:{settings:{},characters:[],world:[],dict:[]}});ctx.window=ctx;
+  vm.runInContext(lit(path.join(SRC,'nlp.js'))+'\n;'+lit(path.join(SRC,'gl.js'))+'\n;this.NLP=NLP;this.GL=GL;',ctx);
+  const{NLP,GL}=ctx;
+  return{NLP,GL,
+    /* renvoie, pour chaque texte, les remarques de correction telles que l'app les affiche (le style est écarté) */
+    async remarques(textes){const res=await GL.check(textes);if(GL.state==='error')throw new Error('Grammalecte ne démarre pas');const out=[];
+      for(let k=0;k<textes.length;k++){const R=NLP.analyze([{id:'x',paras:[textes[k]]}],{names:[]});
+        GL.merge(R,GL.toIssues('x',[textes[k]],[res[k]],GL.lexicon()));
+        out.push(R.issues.filter(i=>/^(gram|spell|err|typo)$/.test(i.t)||(i.t==='cli'&&/tournure fautive/.test(i.msg))))}
+      return out}}};

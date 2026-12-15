@@ -12,6 +12,13 @@ Application web d'écriture de roman (PWA, hors ligne, gratuite, sans serveur), 
   - Captures et exports vont dans `dev/tests/sortie/` (ignoré par git).
   - Contenu : `run.js` et `perf.js` (analyse maison), `synonymes.py`, `s1.py` (Grammalecte, gros livre), `s3.py` (iPhone simulé), `s4.py` (notes, marge, voix, PDF), `v3h.py` (parcours général, exports), `tour.py` (visite guidée), `sync_test.py` (faux Dropbox), `off.py` (hors ligne).
 
+## Banc d'essai du correcteur (`dev/tests/correction/`)
+- `fautes.txt` (phrases annotées `{faux|juste}`) et `correctes.txt` (pièges) sont les fichiers à compléter ; `fautes.json` et `correctes.json` en sont générés.
+- `node dev/tests/correction/banc.js` affiche détection, bonne correction et fausses alertes par catégorie, puis les fautes ratées.
+- Lot **contrôle** (une phrase sur trois) : ne jamais regarder le détail de ses ratés pour écrire une règle, sinon la mesure ne vaut plus rien.
+- `scores.json` est le plancher : le test échoue si un score baisse. `--fige` le relève après un progrès.
+- `moteur.js` fait tourner les vrais `gl-worker.js`, `gl.js` et `nlp.js` dans Node.
+
 ## Ordre de concaténation
 util, store, nlp (dans `<script id="nlp-src">`, exécuté ensuite dans un Web Worker), glossary, gl, export, sync, ui-ms, ui-views, project, tour, main, demo.
 
