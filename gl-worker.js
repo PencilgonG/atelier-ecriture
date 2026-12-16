@@ -16,6 +16,7 @@ const RG=creeRegles({MOR:w=>SP.getMorph(w),BON:w=>SP.isValid(w),CONJ:(v,t,p)=>co
   SUGG:w=>{const out=[];try{for(const grp of SP.suggest(w,8))for(const x of grp||[])if(typeof x==='string')out.push(x)}catch(e){}return out}});
 const AN=creeAnalyse(RG.outils);
 const CX=creeContexte({MOR:w=>SP.getMorph(w),poids:self.__poids});self.__poids=null;
+const ACCORD=/_gn_|ppas|conj_|^m_(?:epithete|adj_|pp_|attribut|rue|qui|sujet|etait)|^c_(?:genre|nombre|verbe)/;
 /* ajoute les règles maison aux remarques de Grammalecte ; la règle maison l'emporte sur les alertes qu'elle touche */
 function maison(t,g){let l=[];try{l=RG.verifie(t)}catch(e){console.error('règles maison',e)}
   const o=[...g.filter(x=>!RG.aRetirer(t,x)&&!l.some(y=>y.s<x.e&&x.s<y.e||x.s-y.e>=0&&x.s-y.e<2||y.s-x.e>=0&&y.s-x.e<2)),...l];
@@ -25,6 +26,11 @@ function maison(t,g){let l=[];try{l=RG.verifie(t)}catch(e){console.error('règle
   try{const an=AN.verifie(t);
     /* « la chapelle des Sablonnières qu'on n'a pas abattue » : un antécédent admet la forme écrite, pas de faute */
     if(an.justes)for(let k=o.length-1;k>=0;k--)if(/COD_que_avoir/.test(o[k].rule||'')&&an.justes.includes(o[k].s))o.splice(k,1);
+    for(const L of[o,c])for(let k=L.length-1;k>=0;k--){let z=0;try{z=RG.tolere(t,L[k])}catch(e){console.error('tolérance',e)}if(z===1)L.splice(k,1);else if(z===2&&((L[k].sug||[]).length||!L.some(y=>y!==L[k]&&Math.abs(y.s-L[k].e)<3||y!==L[k]&&Math.abs(L[k].s-y.e)<3)))L[k].doute=true}
+    if(an.est)for(const L of[o,c])for(let k=L.length-1;k>=0;k--)if(/^(?:et|on)$/i.test((L[k].sug||[])[0]||'')&&an.est.has(L[k].s))L.splice(k,1);
+    /* veto : accord juste ou impossible à prouver faux → rien ; un candidat l'admet → « À vérifier » */
+    const ote=[];for(const L of[o,c])for(let k=L.length-1;k>=0;k--){const x=L[k],r=x.rule||'';if(L===c&&ote.some(y=>y.s<x.e&&x.s<y.e)){L.splice(k,1);continue}if(!ACCORD.test(r)||/^o_|^a_/.test(x.cas||r)||!(x.sug||[]).length&&!/_gn_|ppas|conj/.test(r))continue;/* règle de sujet et modèle de contexte du même avis contre l'analyseur : on ne retire rien */
+      if(/^m_(?:qui|sujet|etait)/.test(r)&&CX.marge(t,x)>0)continue;if(an.vrai.has(x.s)){ote.push(x);L.splice(k,1)}else if(an.peut.has(x.s))x.doute=true}
     /* « elle sentit ses joues brûler et fit semblant » : « fit » a « elle » pour sujet, aucune règle ne le corrige d'après « joues » */
     if(an.libres){const faux=x=>an.libres.includes(x.s)&&!/^a_/.test(x.rule||'')&&(x.rule==='c_verbe s|p'||/conj|m_sujet|m_qui/.test(x.rule||''));for(const L of[o,c])for(let k=L.length-1;k>=0;k--)if(faux(L[k]))L.splice(k,1)}
     for(const x of an){if(x.cas.startsWith('o_')){for(const L of[o,c])for(let k=L.length-1;k>=0;k--)if(L[k].s<x.e&&x.s<L[k].e&&(L[k].doute||x.rule==='a_infinitif'))L.splice(k,1)}const y=o.find(y=>y.s<x.e&&x.s<y.e);if(y||x.rule==='a_verbe'&&c.some(z=>z.s===x.s&&z.cat==='homophones')){if(y&&y.s===x.s&&y.e===x.e&&(y.sug||[])[0]===x.sug[0]&&AN.avis(x.cas,CX.marge(t,x))===2){/* un doute voulu par une règle maison de sujet reste un doute */if(!(y.doute&&x.rule==='a_verbe'))y.doute=false}

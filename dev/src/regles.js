@@ -935,6 +935,65 @@ function hesite(t,x){
   const va=(y,f)=>(!y.n||f[y.n])&&(!y.g||f[y.g]);
   return L.some(y=>y.k.lw!=='peine'&&(y.g||A.s!==B.s)&&va(y,A)&&!va(y,B))}
 
+/* ---------- tournures où la forme écrite se défend : 1 = aucune remarque, 2 = simple « À vérifier » ---------- */
+function tolere(t,x){
+  const r=x.rule||'',mot=t.slice(x.s,x.e),lw=mot.toLowerCase().replace(/’/g,"'"),av=t.slice(0,x.s),ap=t.slice(x.e),s0=((x.sug||[])[0]||'').toLowerCase().replace(/’/g,"'"),prop=av.slice(Math.max(av.lastIndexOf('.'),av.lastIndexOf('!'),av.lastIndexOf('?'),av.lastIndexOf('…'),av.lastIndexOf(';'))+1),fam=/_(?:gn|ppas|infi|conf|conj|vmode|imp|inte)_|^[cm]_/.test(r);if(!fam&&!/eleu|num_grand/.test(r))return 0;
+  /* mot à majuscule au milieu d'une phrase : un nom, jamais une faute d'accord ou de conjugaison */
+  if(/^\p{Lu}/u.test(mot)&&s0!==lw&&!/maj|jour_min|accent|négation|negation/i.test(r)&&/[\p{L}\d,’'»)]\s*$/u.test(av)&&!/[.!?…:]\s*[»”"]\s*$/.test(av))return 1;
+  if(/jour_minuscule/.test(r)&&/(?:révolution|monarchie|gouvernement|colonne|champs?|dieu|temple|prêtres?|planète|fils|filles?|serviteur|mme|m\.)\s+(?:de\s+)?$/iu.test(av))return 1;
+  /* la bonne correction d'abord */
+  const devant=v=>{if(v&&v!==mot)x.sug=[v,...(x.sug||[]).filter(y=>y&&y!==v)]},suiv=((ap.match(/^\s*(\p{L}+[’']?)/u)||[])[1]||'').toLowerCase().replace('’',"'"),prec=((av.match(/(\p{L}+[’']?)\s*$/u)||[])[1]||'').toLowerCase().replace('’',"'");
+  if(/^mira$|^vira$/.test(s0)&&/^[mv]irent$/.test(lw))devant(lw[0]+'it');
+  {const m=/^est (il|elle|on)$/.exec(lw);if(m&&(/^(?:n'|ne|en|y|l'|le|la|les|lui|se|s'|me|m'|a|avait|était|fut|eut)$/.test(suiv)||mor(suiv).some(y=>FINI.test(y))&&!mor(suiv).some(y=>/:[ADQ]\b/.test(y))))devant(mot[0]==='E'?'Et '+m[1]:'et '+m[1])}
+  if(lw==='peut'&&/^(?:le|du|un|son|ce|à|aussi|si|trop|très|de|malgré|bien|fort)$/.test(prec))devant('peu');
+  if(lw==='a'&&s0==='ont'&&suiv&&!mor(suiv).some(y=>/:Q\b/.test(y))&&!/^(?:pas|été|eu|toujours|jamais|déjà|encore|bien|un|une|des|du|de|plus|beaucoup|peu)$/.test(suiv))devant('à');
+  if(lw==='est'&&s0==='sont'&&/^(?:de|d'|les|des|ses|leurs|ces)$/.test(suiv)&&(ap.split(/[.;:!?…]/)[0].match(/(?<!\p{L})(?:(?:qui|que|dont|où)\s+)?\p{L}+/gu)||[]).some(w=>!/\s/.test(w)&&/(?:aient|èrent|irent|urent)$/.test(w)))devant('et');
+  if(lw==='son'&&/^(?:sons|sa)$/.test(s0)&&/^(?:le|la|les|vos|nos|mes|ses|tes|leurs|des)$/.test(suiv))devant('sont');
+  if(/non_verbe_après_préverbes/.test(r)&&/é$/.test(lw)){const b=((av.match(/(\p{L}+)\s+(?:(?:me|te|se|nous|vous|le|la|les|lui|leur|y|en)\s+|[mtsl][’'](?:en\s+|y\s+)?)+$/iu)||[])[1]||'').toLowerCase(),v=lw.replace(/é$/,'er');if(b&&mor(v).some(y=>/:Y\b/.test(y))&&!mor(b).some(y=>/:N\b/.test(y))||/^(?:de|pour|à|sans|peut|va|vais|viens|vient|doit|veut|faut|pouvait|voulait|devait|allait)$/.test(b))devant(v)}
+  /* « aisé de les interrogé » : l'infinitif passe devant l'accord */
+  if(/_gn_les/.test(r)&&/é$/.test(lw)&&/(?<!\p{L})(?:de|pour|à|sans)\s+les\s+$/iu.test(av)){const v=lw.replace(/é$/,'er');if(mor(v).some(y=>/:Y\b/.test(y)))x.sug=[v,...(x.sug||[]).filter(y=>y!==v)]}
+  /* infinitif proposé à la place d'un participe accordé, ou après « de », « par lui » : « rien de cassé », « les réformes par lui tentées » */
+  if(/(?:er|ir|re)$/.test(s0)&&mor(lw).some(y=>/:Q\b/.test(y))){if(/(?:ées?|és)$/.test(lw))return 1;if(/(?<!\p{L})(?:rien|quoi|personne|quelqu[’']un|quelque chose|ceci|cela|(?:apercevait|voyait|restait|avait|a))\s+(?:de|d[’'])\s*(?:bien |mal |très |plus |trop |non |si )?$/iu.test(av))return 1;if(/(?<!\p{L})par\s+(?:lui|elle|eux|elles|moi|nous|vous|toi)\s+$/iu.test(av))return 1}
+  if(/participe_structure/.test(r)&&(/(?<!\p{L})(?:c[’']|ce\s+)(?:est|était|eût été|serait|sera|fut|aurait été)\s+$/iu.test(av)||/(?<!\p{L})(?:mis|mit|mirent|mettre|mets|met|mettait|mîmes|mettant)(?:\s+(?!que|qui|et|ou)\p{L}+[’']?){1,5}\s*$/iu.test(av)))return 1;
+  /* « sans même s'en douter » : pronominal avec « en » */
+  if(/s_en_sans/.test(r)&&(/(?<!\p{L})(?:sans|pour|de|à|ni|et|ou|même|bon|plus|pas|jamais|peut|put|pouvait|voulut|voulait|doit|dut|devait|parut|semble|semblait|fallait|faut|va|allait|vint|sembla|chose|,)\s*$/iu.test(av)||/^\s+(?:douter|apercevoir|soucier|occuper|aller|prendre|tenir|vouloir|servir|charger|contenter|passer|sortir|tirer|remettre|souvenir|moquer|plaindre|réjouir|étonner|excuser|éloigner|approcher|emparer|débarrasser|délivrer|défaire|détacher|détourner|écarter|faire|trouver|rendre|retourner|venir|accommoder|inquiéter|lasser|priver|repentir|rapporter|assurer|convaincre|rappeler|méfier|défendre|échapper|enorgueillir|vanter|nourrir|inspirer)(?!\p{L})/iu.test(ap)))return 1;
+  if(/rappeler_de/.test(r)&&/(?:^|\s)des$/i.test(lw)&&!/^\s+(?:détails|paroles)(?!\p{L})/u.test(ap))return 1;
+  /* expressions toutes faites */
+  if(/^ce$/.test(lw)&&/(?:^|[.!?…,;:—–«]\s*|(?<!\p{L})(?:et|mais|tout)\s+)$/iu.test(av)&&/^\s+(?:faisant|disant|nonobstant)(?!\p{L})/iu.test(ap))return 1;if(/incohérences/.test(r)&&/(?<!\p{L})ce\s+(?:me|nous)\s*$/iu.test(av))return 1;if(/^(?:nous|me)$/.test(lw)&&/(?<!\p{L})ce\s+$/iu.test(av)&&/^\s+semble/.test(ap))return 1;
+  if(/foi_fois/.test(r)&&/(?<!\p{L})(?:une|cette)\s+bonne\s+$/iu.test(av)&&lw==='fois')return 1;if(/tous|tout/.test(r)&&/(?<!\p{L})(?:avant|par-dessus|en|après|malgré|surtout)\s+$/iu.test(av)&&lw==='tout')return 1;
+  if(/cents/.test(r)&&/^\s+(?:\p{L}+-?)*ième/u.test(ap)||/ième$/.test(lw))return 1;if(lw==='demi'&&/(?<!\p{L})(?:ans|mois|jours|siècles|kilomètres|mètres|francs|litres|sous|kilos)\s+et\s+$/iu.test(av))return 1;
+  if(lw==='est'&&/(?<!\p{L})(?:vents?|d|côte|l|brise|mousson)(?:\s+d)?[’']$/iu.test(av))return 1;if(lw==='est'&&/(?<!\p{L})force\s+$/iu.test(av))return 1;
+  if(/est-y|est-y|’est-y|'est-y/.test(lw)||/(?<!\p{L})c[’']$/i.test(av)&&/^est-y/i.test(mot+ap))return 1;
+  if(/foi|conf_a_à|conf_à/.test(r)&&/(?:^|\s)à\s+(?:poignées?|flots?|brassées?|tâtons|foison|pleines)$/iu.test(av+mot))return 1;if(/(?:^|\s)à\s+$/iu.test(av)&&/s$/.test(lw)&&mor(lw).some(y=>/:N\b.*:p\b/.test(y))&&/(?:er|é)$/.test(s0))return 1;
+  if(/union/.test(r)&&/[\p{L},]\s+\p{Lu}\p{Ll}+\s+(?:la|le|les)?\s*$/u.test(av))return 1;
+  /* « moi qui fais », « toi qui rappelles » même de loin */
+  if(/conj_(?:1s|2s|1s_2s|toi|je)/.test(r)&&/(?<!\p{L})(?:moi|toi)(?!\p{L})[^.;!?]*(?<!\p{L})qui(?:\s+(?:ne|n[’']|me|m[’']|te|t[’']|nous|vous|les?|la|l[’']|y|en|lui|leur))*\s*$/iu.test(av)&&mor(lw).some(y=>/:1s/.test(y)&&/(?<!\p{L})moi(?!\p{L})/iu.test(prop)||/:2s/.test(y)&&/(?<!\p{L})toi(?!\p{L})/iu.test(prop)))return 1;
+  /* « une lance plus haute que les autres se détacha », « ses cheveux blancs comme la neige étaient… » : le nom voisin est dans une comparaison */
+  if(/^m_sujet|_conj_/.test(r)&&/(?<!\p{L})(?:comme|(?:plus|moins|aussi)\s+\p{L}+\s+que)\s+(?:le|la|les|l[’']|un|une|des)\s*\p{L}+\s+(?:(?:se|s[’']|le|la|les|lui|leur|y|en|ne|n[’'])\s*)*$/iu.test(av))return 1;
+  if(/^m_qui/.test(r)&&/ons$/.test(lw)&&/(?<!\p{L})(?:et\s+moi|nous)\s+qui(?!\p{L})/iu.test(av))return 1;
+  /* télégramme : « Arriverai demain. » */
+  if(/conj_(?:1s|1p|2s|2p|1s_2s)_sans_sujet/.test(r)&&/(?:^|[.!?:…;«—–]\s*)$/.test(av)&&/_1[sp]_/.test(r)&&/^(?:\s+\p{L}+){0,4}\s*[.!]/u.test(ap))return 2;
+  if(/imp_verbe_groupe|conj_/.test(r)&&/(?<!\p{L})(?:ainsi|alors|là|ici|avec\s+\p{L}+)\s+$/iu.test(av)&&/^\s+(?:le|la|l[’']|les|cet|cette|ce|ces|un|une|quelque|son|sa|ses|notre|mon|ma|des)(?!\p{L})/iu.test(ap)&&/it$|et$|a$|ut$|aient$|ent$/.test(lw))return 1;
+  /* fût, eût suivis d'un participe : conditionnel passé littéraire */
+  if(/fut\|fût|eut\|eût/.test(r)&&/^[fe]ût$/.test(lw)&&/^\s+(?:pas |point |plus |jamais |bien |sans doute |peut-être )?\p{L}+(?:é|ée|és|ées|i|is|it|u|ue|us|ues)(?!\p{L})/u.test(ap))return 1;if(/fut\|fût|eut\|eût/.test(r)&&/^[fe]ût$/.test(lw)&&/(?<!\p{L})(?:quoiqu|bien qu|pour qu|afin qu|avant qu|sans qu|jusqu[’']à ce qu|encore qu)(?:e\s|[’'])[^.;!?]*$/iu.test(av))return 1;
+  if(/vmode/.test(r)){if(/prendre_garde|il_arrive/.test(r))return 2;if(/encore/.test(r)&&/(?<!\p{L})(?:plus|moins|mieux)(?!\p{L})[^,;.]*encore\s+qu/iu.test(av))return 1;if(/(?<!\p{L})dire\s+qu(?:e\s|[’'])[^,;.!?]*$/iu.test(prop)&&/^\s*(?:—\s*|«\s*)?(?:et\s+)?dire\s/iu.test(prop))return 1}
+  /* négation : « s'il avait jamais su », « croire qu'on arriverait jamais » */
+  if(/negation/.test(r)&&/(?:jamais|rien|personne|aucune?)$/iu.test(lw)&&/(?<!\p{L})(?:si|s[’']|que|qu[’']|sans|avant)[^,;.!?]*$/iu.test(av))return 2;
+  if(/futur_recit/.test(r)&&!/(?<!\p{L})(?:avait|avaient|avais|eut|a|ont|ai|as|était|étaient|fut|étais)\s+(?:\p{L}+\s+)?dit\s/iu.test(av)&&/(?<!\p{L})(?:dit|dis|écrit|sait|crois|croit|pense|promet|espère|comprend|comprendra|verra)(?!\p{L})[^.;!?]*$/iu.test(av)&&!(prop.toLowerCase().match(/\p{L}+/gu)||[]).some(w=>/(?:èrent|irent|ait|aient)$/.test(w)||w.length>3&&/a$/.test(w)&&mor(w).some(y=>/:Is\b/.test(y))))return 2;
+  /* homophones */
+  if(lw==='où'&&s0==='ou'&&!/(?:er|ir|re)\s*$/.test(av)){const L=(ap.match(/^\s+[^.;:!?…]*/)||[''])[0].match(/\p{L}+[’']?|,/gu)||[],p=(L[0]||'').toLowerCase().replace('’',"'");
+    if(/^(?:je|j'|tu|il|elle|on|nous|vous|ils|elles|le|la|l'|les|un|une|des|son|sa|ses|leurs?|mon|ma|mes|ce|cet|cette|ces)$/.test(p)||/^\p{Lu}\p{Ll}/u.test(L[0]||''))for(let k=1;k<Math.min(9,L.length);k++){const w=L[k].toLowerCase();if(/^(?:et|qui|que|qu[’']|,|ou|de|d[’'])$/.test(w)&&!(w===','&&/^\p{Lu}/u.test(L[0])))break;const m=mor(w);if(/^(?:a|est|avait|était|étaient|avaient|ont|sont|fut|furent)$/.test(w)||m.some(y=>FINI.test(y))&&!m.some(y=>/:[NGADQ]\b/.test(y)))return 2}}
+  if(lw==='là'&&/^la$/.test(s0)&&/^\s*(?:[,.;:!?…»—–]|$|(?:dans|sur|sous|devant|derrière|depuis|pour|avec|sans|près|debout|comme|où|encore|aussi|qui|que|parmi)(?!\p{L}))/iu.test(ap)&&!/(?<!\p{L})(?:de|dans|par|sur|à|avec|pour)\s+$/iu.test(av))return 1;
+  if(/^quell?es?$/.test(lw)&&/^qu'/.test(s0)&&(/^\s+(?:belle|grande|petite|jolie|étrange|drôle|triste|bonne|mauvaise|longue|folle)(?!\p{L})/iu.test(ap)||(w=>w&&mor(w.toLowerCase()).some(y=>/:N\b/.test(y))&&!mor(w.toLowerCase()).some(y=>FINI.test(y)))((ap.match(/^\s+(\p{L}+)/u)||[])[1])))return 1;
+  if(/^une?$/.test(lw)&&/_gn_/.test(r)&&(/^\s+\p{Lu}(?!\p{L})/u.test(ap)||/^\s+(?:rose|orange|violet|marron|mauve|rouge|bleu|vert|jaune|gris|brun|noir|blanc|ocre|pourpre|turquoise)(?!\p{L})/iu.test(ap)))return 1;
+  if(/élisions_superflues/.test(r)&&/^\s*hy[èe]n/i.test(ap))return 1;
+  /* nom attribut, au singulier : « elles sont cause de », « ils sont matière à », « bord à bord » */
+  if(/ppas/.test(r)){const m=mor(lw);if(/être|état/.test(r)&&m.some(y=>/:N\b/.test(y))&&!m.some(y=>/:(?:[AQ]\b|V)/.test(y)))return 1;if(/nous_verbe|vous_verbe/.test(r)&&/(?<!\p{L})(?:rend|rendit|rendait|rendra|fait|fit|semble|parut|laissa|croit|juge)\p{L}*\s+$/iu.test(av)&&/^\s+(?:le|la|l[’']|les|un|une|de|d[’']|que)/iu.test(ap))return 1;if(/(?<!\p{L})tous\s+et\s+toutes(?!\p{L})/iu.test(prop)&&/s$/.test(lw))return 1}
+  if(/(?<!\p{L})(?:sa|votre|leurs?|vos)\s+(?:majesté|altesse|excellence|éminence|sainteté|seigneurie|grandeur)s?(?!\p{L})/iu.test(prop)&&/_gn_|ppas|^[am]_|genre/.test(r))return 1;
+  /* correction absente ou réduite à rien : on ne peut pas annoncer une faute */
+  if(!s0.trim()&&/_gn_/.test(r))return 2;
+  return 0}
+
 /* ---------- fausses alertes connues de Grammalecte : true = à retirer ---------- */
 function aRetirer(t,g){
   const mot=t.slice(g.s,g.e),avant=t.slice(0,g.s),apres=t.slice(g.e),r=g.rule||'';
@@ -1025,4 +1084,4 @@ function suggere(mot,ctx){
   return out.slice(0,8)}
 
 const outils={decoupe,nom,adj,ppas,inf,gram,estFini,finiSeul,pers,lemmes,gn,accorde,conjugue,tempsDe,coll,estAdv,ADV2,NEG,SUJ,CLIT,TEMPSN,COMPLETIVE,mor,comme};
-return{verifie,aRetirer,hesite,arbitre,rang,propose,suggere,REGLES,outils}}
+return{verifie,aRetirer,tolere,hesite,arbitre,rang,propose,suggere,REGLES,outils}}

@@ -1240,11 +1240,14 @@ const CATS={homophones:['Homophones','Deux mots se prononcent pareil mais ne s�
  impropriete:['Mot impropre','Le mot ou la tournure ne veut pas dire cela, ou ne se construit pas ainsi.'],
  majuscules:['Majuscules','Majuscule manquante ou en trop.'],
  trait:['Traits d’union','Le mot composé ou l’inversion prend un trait d’union, ou n’en prend pas.'],
- typographie:['Typographie','Espaces, guillemets et ponctuation à la française.']};
-const CATFINE={'homophones':'homophones','accord sujet-verbe':'accords','adjectif':'accords','participe passé':'participes','pronominaux':'participes','conjugaison':'conjugaison','concordance des temps':'conjugaison','orthographe':'orthographe','accents':'orthographe','négation':'negation','impropriété':'impropriete','majuscules':'majuscules',"trait d'union":'trait','typographie':'typographie'};
+ typographie:['Typographie','Espaces, guillemets et ponctuation à la française.'],
+ variante:['Orthographe ancienne ou variante','Cette graphie a existé ou reste admise ; la forme moderne est proposée à côté. Ce n’est pas forcément une faute.']};
+/* graphies anciennes ou variantes admises : rangées à part, elles ne comptent pas comme des fautes */
+const VARIANTE=i=>{const r=i.rule||'';return/anciennes_graphies|maj_(?:Moyen|État|Église|minist|Assembl|Voie|Dieu|accents|gentil|jours)|tu_lorsque|eleu_(?:quelque|presque)|num_grand_nombre/.test(r)||/tu_(?:mots_grammaticaux|locutions|pas_de_trait)/.test(r)&&/(?:^|-)(?:delà|dehors|dedans|devant|derrière|fait|coup)$|^(?:tout à|à peu|peu à|vis-à|là-|au-delà|par-derr)/i.test((i.fix||[])[0]||'')||/conf_à_a|a_accent|a\|à/.test(r)&&/^À$/.test((i.fix||[])[0]||'')};
+const CATFINE={'homophones':'homophones','accord sujet-verbe':'accords','adjectif':'accords','participe passé':'participes','pronominaux':'participes','conjugaison':'conjugaison','concordance des temps':'conjugaison','orthographe':'orthographe','accents':'orthographe','négation':'negation','impropriété':'impropriete','majuscules':'majuscules',"trait d'union":'trait','typographie':'typographie','variante':'variante'};
 /* catégorie précise : donnée par les règles maison, déduite du nom de la règle ou du message pour les autres */
 function catFine(i){
-  if(i.cat)return i.cat;if(i.t==='spell')return'orthographe';if(i.t==='cli')return'impropriété';
+  if(i.t==='gram'&&VARIANTE(i))return'variante';if(i.cat)return i.cat;if(i.t==='spell')return'orthographe';if(i.t==='cli')return'impropriété';
   if(i.t==='typo')return/majuscule/i.test(i.msg)&&!/minuscule/i.test(i.msg)||/Minuscule après/.test(i.msg)?'majuscules':/ligature/i.test(i.msg)?'accents':'typographie';
   const r=i.rule||'',m=i.msg||'';
   if(i.t==='err')return/Conjugaison|participe|infinitif/i.test(m)?'conjugaison':/Élision|Orthographe/.test(m)?'orthographe':/«/.test(m)?'homophones':'orthographe';

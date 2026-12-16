@@ -34,7 +34,7 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   for(const c of cats.values()){for(const l of['essai','controle'])for(const j of[0,1])T[l][j]+=c[l][j];for(const k of['juste','liste','n','pieges','fausses'])T[k]+=c[k]}
   // vrais romans du domaine public (Wikisource) : toute alerte de grammaire y est comptée comme fausse
   const textes=require('./romans.json').flatMap(x=>x.paragraphes),phrases=textes.reduce((a,t)=>a+M.NLP.sentences(t).length,0);
-  const G=(await M.remarques(textes)).flatMap((l,k)=>l.filter(i=>i.t==='gram'&&!i.minor).map(i=>[textes[k],i])),roman={phrases,fausses:G.length};
+  const vari=i=>/^(?:variante|typographie)$/.test(M.catOf(i)),comptes={v:0},faute=i=>i.t==='gram'&&!i.minor&&(!vari(i)||(comptes.v++,false)),G=(await M.remarques(textes)).flatMap((l,k)=>l.filter(faute).map(i=>[textes[k],i])),roman={phrases,fausses:G.length};
   // accents retirés des mots de ces romans : le bon mot doit revenir en première suggestion
   const acc={n:0,premiere:0,trois:0},vus=new Map();
   for(const t of textes)for(const m of t.matchAll(/(?<![\p{L}-])\p{Ll}{3,}(?![\p{L}-])/gu)){const w=m[0],d=w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe');if(d!==w&&!vus.has(w))vus.set(w,[d,t,m.index])}
@@ -51,9 +51,9 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   const inj=(await require('./injection.js')(M)).cas,compte=l=>{const C=l.filter(c=>!c.ambigu),A=l.filter(c=>c.ambigu);return{fautes:C.length,detectees:C.filter(c=>c.vu).length,premiere:C.filter(c=>c.vu&&c.premiere).length,pieges:A.length,fausses:A.filter(c=>c.vu).length}};
   const I={essai:compte(inj.filter(c=>c.lot==='essai')),ancien:compte(inj.filter(c=>c.lot==='ancien')),controle:compte(inj.filter(c=>c.lot==='controle'))};
   // contrôle à l'aveugle : textes publiés laissés tels quels, on ne donne que le nombre d'alertes
-  const av=require('./controle.json').flatMap(x=>x.paragraphes),aveugle={phrases:av.reduce((a,t)=>a+M.NLP.sentences(t).length,0),fausses:(await M.remarques(av,true)).reduce((a,l)=>a+l.filter(i=>i.t==='gram'&&!i.minor).length,0)};
+  const av=require('./controle.json').flatMap(x=>x.paragraphes),aveugle={phrases:av.reduce((a,t)=>a+M.NLP.sentences(t).length,0),fausses:(comptes.v=0,await M.remarques(av,true)).reduce((a,l)=>a+l.filter(faute).length,0)},avVar=comptes.v;
   for(const[n,c]of[['essai',I.essai],['ancien contrôle',I.ancien],['CONTRÔLE',I.controle]])console.log(`  ${n.padEnd(16)} ${pct(c.detectees,c.fautes).toFixed(2)} % vues (${c.detectees}/${c.fautes}) ; 1re correction juste ${pct(c.premiere,c.detectees).toFixed(2)} % ; ambiguës annoncées ${c.fausses}/${c.pieges}`);
-  console.log(`  CONTRÔLE, textes publiés : ${aveugle.fausses} alertes pour ${aveugle.phrases} phrases, soit ${pct(aveugle.fausses,aveugle.phrases).toFixed(2)} %`);
+  console.log(`  CONTRÔLE, textes publiés : ${aveugle.fausses} alertes pour ${aveugle.phrases} phrases, soit ${pct(aveugle.fausses,aveugle.phrases).toFixed(2)} % ; à part, graphies anciennes et typographie : ${avVar}`);
   if(!opt('bref')){
     const e=ratees.filter(([f])=>f.lot==='essai');console.log(`\nFautes ratées du lot essai (${e.length}) ; lot contrôle : ${ratees.length-e.length}, non détaillées`);
     for(const[f,x]of e)console.log('  '+f.id.padEnd(24)+x.texte.slice(0,f.debut)+'['+f.faux+'→'+f.juste+']'+x.texte.slice(f.fin));

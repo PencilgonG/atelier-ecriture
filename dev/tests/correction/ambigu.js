@@ -4,6 +4,7 @@
 const FINI=/:(?:Ip|Iq|Is|If|K|Sp|Sq)\b/,MOT=/\p{L}+[’'](?=\p{L}|$)|\p{L}+(?:-\p{L}+)*|[^\s]/gu;
 const LIEU=/^(?:moments?|instants?|endroits?|heures?|jours?|époques?|temps|cas|points?|lieux?|nuits?|soirs?|matins?|années?|minutes?|là|partout|mesure|état|âge)$/;
 const PREP=/^(?:de|d'|du|des|en|à|au|aux|sans|avec|pour|dans|sur|par)$/;
+const PLACE=/^(?:maison|salle|chambre|rue|ville|village|pays|café|restaurant|école|plage|jardin|forêt|bois|cour|couloir|pièce|cuisine|grenier|cave|église|hôtel|gare|quai|place|pont|route|chemin|parc|île|château|appartement|bureau|magasin|boutique|hôpital|prison|quartier|vallée|montagne|port|auberge|cabane|grotte|lit|coin|endroit|ferme|atelier|théâtre|escalier|salon|vestibule|galerie)$/;
 const COLL=/^(?:foule|moitié|nombre|majorité|multitude|troupe|bande|groupe|sorte|espèce|dizaine|douzaine|quinzaine|vingtaine|trentaine|centaine|millier|partie|reste|équipe|file|ensemble|série|quantité|tas|flot|couple|un|une)$/;
 const PERCEP=/^(?:voir|entendre|sentir|laisser|regarder|croire|écouter|faire)$/;
 module.exports=function(mor){
@@ -15,7 +16,10 @@ module.exports=function(mor){
     const prop=[];for(let i=G.length-1;i>=0&&!/^[.;:!?…—–«»()]$/.test(G[i]);i--)prop.unshift(G[i]);const suite=[];for(const x of D){if(/^[.;:!?…—–«»(),]$/.test(x))break;suite.push(x)}
     switch(c.n){
       case'ou → où':return L(g(1))!=='plus'&&/^(?:je|j'|tu|il|elle|on|nous|vous|ils|elles|c'|ce|cela|ça)$/.test(L(d(1)))&&suite.some(fini)||/^(?:veux|voulez|veut|est|vas|allez)-/.test(L(d(1))+c.s.slice(c.fin).trim().slice(d(1).length,d(1).length+1));   // il faut une proposition entière : « une clef, où voulez-vous… »
-      case'où → ou':{let k=1;while(k<4&&(a1(g(k),/:[AQ]\b/)&&!LIEU.test(L(g(k)))||/^(?:même|précis)$/.test(L(g(k)))))k++;
+      case'où → ou':{
+        /* accord de l'utilisateur (16/12/2026) : nom de lieu + « ou » + sujet + imparfait, dans un récit qui n'est pas à l'imparfait : « il rentra dans la maison ou son père l'attendait » est une faute certaine */
+        const ap=suite.slice(0,8).find(fini),av=prop.filter(fini).pop(),im=w=>a1(w,/:Iq\b/),dt=x=>/^(?:le|la|l'|un|une|ce|cet|cette|du|au|son|sa|leur|mon|ma|notre)$/.test(L(x));if(PLACE.test(L(g(1)))&&(dt(g(2))||a1(g(2),/:A\b/)&&dt(g(3)))&&ap&&im(ap)&&av&&!im(av)&&!a1(av,/:K\b/)&&!fini(d(1)))return false;
+        let k=1;while(k<4&&(a1(g(k),/:[AQ]\b/)&&!LIEU.test(L(g(k)))||/^(?:même|précis)$/.test(L(g(k)))))k++;
         return!(LIEU.test(L(g(1)))||LIEU.test(L(g(k)))||/^(?:d'|jusqu'|par|vers|ni|sais|sait|savait|savais|savoir|sachant|demanda|demandait)$/.test(L(g(1)))||!suite.length||a1(d(1),/:Y\b/)||!suite.some(fini)||!prop.some(fini)||suite.filter(fini).length>1)}                                              // « la maison où elle entrerait ressemblât » : deux verbes, il faut la relative
       case'et → est':return!prop.some(fini)&&(a1(d(1),/:[QA]\b.*:[si]\b/))&&nom(g(1));
       case'est → et':return g(1)===','&&a1(d(1),/:[QA]\b/)&&prop.some(fini);

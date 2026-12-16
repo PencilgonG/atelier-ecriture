@@ -119,24 +119,24 @@
   "fausses": 0
  },
  "(fautes certaines, essai)": {
-  "fautes": 2433,
+  "fautes": 2434,
   "detectees": 2232,
-  "premiere": 2184,
-  "pieges": 300,
+  "premiere": 2185,
+  "pieges": 299,
   "fausses": 3
  },
  "(fautes certaines, contrôle)": {
-  "fautes": 2422,
+  "fautes": 2423,
   "detectees": 2202,
   "premiere": 2171,
-  "pieges": 294,
+  "pieges": 293,
   "fausses": 7
  },
  "(contrôle à l’aveugle, fautes)": {
-  "fautes": 5768,
-  "detectees": 5239,
-  "premiere": 5164,
-  "pieges": 823,
+  "fautes": 5770,
+  "detectees": 5241,
+  "premiere": 5166,
+  "pieges": 821,
   "fausses": 27
  },
  "(contrôle à l’aveugle, textes publiés)": {
