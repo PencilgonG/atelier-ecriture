@@ -1,5 +1,5 @@
 /* Service worker de l'Atelier d'écriture : fonctionnement hors ligne et mises à jour. */
-const VERSION='202612161552';
+const VERSION='202612161605';
 const SHELL='atelier-shell-'+VERSION, GL='atelier-grammalecte-v1';
 const CORE=['./','index.html','manifest.webmanifest','gl-worker.js','regles.js','contexte.js','analyse.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon.png','fonts/dm-sans-latin-400-normal.woff2','fonts/dm-sans-latin-500-normal.woff2','fonts/dm-sans-latin-600-normal.woff2','fonts/dm-sans-latin-700-normal.woff2','fonts/dm-sans-latin-800-normal.woff2','fonts/eb-garamond-latin-400-italic.woff2','fonts/eb-garamond-latin-400-normal.woff2','fonts/eb-garamond-latin-600-normal.woff2','fonts/literata-latin-400-italic.woff2','fonts/literata-latin-400-normal.woff2','fonts/literata-latin-600-normal.woff2','fonts/literata-latin-700-normal.woff2','fonts/lora-latin-400-italic.woff2','fonts/lora-latin-400-normal.woff2','fonts/lora-latin-600-normal.woff2'];
 /* cache:'reload' : toujours les fichiers du site, jamais une copie gardée par le navigateur (sinon : nouvelle page, anciennes règles) */

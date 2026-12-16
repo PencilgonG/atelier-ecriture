@@ -25,7 +25,9 @@ function maison(t,g){let l=[];try{l=RG.verifie(t)}catch(e){console.error('règle
   try{const an=AN.verifie(t);
     /* « la chapelle des Sablonnières qu'on n'a pas abattue » : un antécédent admet la forme écrite, pas de faute */
     if(an.justes)for(let k=o.length-1;k>=0;k--)if(/COD_que_avoir/.test(o[k].rule||'')&&an.justes.includes(o[k].s))o.splice(k,1);
-    for(const x of an){const y=o.find(y=>y.s<x.e&&x.s<y.e);if(y||x.rule==='a_verbe'&&c.some(z=>z.s===x.s&&z.cat==='homophones')){if(y&&y.s===x.s&&y.e===x.e&&(y.sug||[])[0]===x.sug[0]&&AN.avis(x.cas,CX.marge(t,x))===2){/* un doute voulu par une règle maison de sujet reste un doute */if(!(y.doute&&x.rule==='a_verbe'))y.doute=false}
+    /* « elle sentit ses joues brûler et fit semblant » : « fit » a « elle » pour sujet, aucune règle ne le corrige d'après « joues » */
+    if(an.libres){const faux=x=>an.libres.includes(x.s)&&!/^a_/.test(x.rule||'')&&(x.rule==='c_verbe s|p'||/conj|m_sujet|m_qui/.test(x.rule||''));for(const L of[o,c])for(let k=L.length-1;k>=0;k--)if(faux(L[k]))L.splice(k,1)}
+    for(const x of an){if(x.cas.startsWith('o_')){for(const L of[o,c])for(let k=L.length-1;k>=0;k--)if(L[k].s<x.e&&x.s<L[k].e&&(L[k].doute||x.rule==='a_infinitif'))L.splice(k,1)}const y=o.find(y=>y.s<x.e&&x.s<y.e);if(y||x.rule==='a_verbe'&&c.some(z=>z.s===x.s&&z.cat==='homophones')){if(y&&y.s===x.s&&y.e===x.e&&(y.sug||[])[0]===x.sug[0]&&AN.avis(x.cas,CX.marge(t,x))===2){/* un doute voulu par une règle maison de sujet reste un doute */if(!(y.doute&&x.rule==='a_verbe'))y.doute=false}
       /* même endroit, autre correction : l'analyseur sait de quel mot il s'agit, donc son genre (« les divergences sont liquidées ») */
       else if(y&&y.s===x.s&&y.e===x.e&&x.rule!=='a_verbe'&&y.cat!=='homophones'&&x.rule!=='a_epithete'&&/ppas|m_pp|m_epithete/.test(y.rule||'')&&AN.avis(x.cas,CX.marge(t,x))===2){x.doute=!!y.doute||RG.hesite(t,y);x.sug=[...new Set([...x.sug,...(y.sug||[])])];o[o.indexOf(y)]=x}
       continue}

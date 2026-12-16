@@ -40,6 +40,8 @@ function natures(T){const N=[];
     else if(nom(k)&&/^(?:sous|personne|vers|contre|avant|rien|point|pas|bien|mal|devant|derrière|entre)$/.test(lw)&&(N[i-1]==='DET'||N[i-1]==='NUM'||N[i-1]==='A'&&N[i-2]==='DET'))c='N';
     else if(/^(?:ailleurs|abord|accord|ordinaire|habitude|emblée|avance|ores)$/.test(lw)&&p.lw==="d'"){N[i-1]='ADV';c='ADV'}
     else if(k.maj&&p.lw==='.'&&ABR(at(T,i-2)))c='NP';
+    else if(k.maj&&(i===0||at(T,i-1).ponct)&&(SUJ.has(n.lw)?false:fini3(n)||/^(?:ne|n'|se|s'|le|la|l'|les|lui|leur|y|en)$/.test(n.lw))&&mor(k.w).some(x=>/:M1:/.test(x)))c='NP';
+    else if(lw==="l'"&&/^(?:a|ont|avait|avaient|eut|eurent|aura|auront|aurait|auraient|ai|as|avais)$/.test(n.lw))c='CLI';
     else if(lw==='fort'&&N[i-1]!=='DET'&&(adj(n)||ppas(n)||estAdv(n)||/^(?:peu|mal|bien|longtemps|loin|tard|tôt)$/.test(n.lw)))c='ADV';
     else if(lw==='peine'&&p.lw==='à'||/^(?:demi|moitié|part|nouveau|coup)$/.test(lw)&&/^(?:à|de|tout-à)$/.test(p.lw)&&!/^(?:de|d')$/.test(n.lw)){N[i-1]='ADV';c='ADV'}
     else if(/^(?:être|avoir)$/.test(lw)&&(!/^(?:un|l'|cet|son|mon|ton|d')$/.test(p.lw)||p.lw==="l'"&&lw==='avoir'&&ppas(n)))c='Y';
@@ -85,7 +87,22 @@ function natures(T){const N=[];
     N.push(c)}
   return N}
 
+/* « elle sentit ses joues rougirent » : après un verbe de perception et son complément, un verbe conjugué est un infinitif manqué.
+   On le lit comme un infinitif, pour que la suite de la phrase garde son vrai sujet (« et fit semblant » : elle) */
+const PERCOIT=/^(?:sentir|voir|entendre|regarder|écouter|apercevoir|laisser|faire|ressentir)$/;
+function infinitifs(T,N){const R=[];for(let i=0;i<T.length-1;i++){if(!/^(?:V|Q)$/.test(N[i])||!lemmes(T[i]).some(y=>PERCOIT.test(y))||T[i].suf||N[i]==='Q'&&N[i-1]!=='V')continue;
+    /* le verbe de perception doit être celui de la phrase : ni relative, ni subordonnée, ni pronom complément devant */
+    let d=i-1,bon=true;while(d>=0&&!FORT.test(T[d].lw)){if(N[d]==='QUI'||N[d]==='REL'||N[d]==='SUB'){bon=false;break}d--}if(!bon)continue;
+    let p=i-1;while(N[p]==='ADV'||N[p]==='V'&&N[i]==='Q')p--;if(N[p]==='CLI'&&!/^(?:y|en)$/.test(T[p].lw))continue;
+    let j=i+1,n=0,tete=-1;while(N[j]==='ADV')j++;const cause=/^(?:laisser|faire)$/.test(lemmes(T[i]).find(y=>PERCOIT.test(y)));
+    for(;j<T.length;j++){const c=N[j];if(/^(?:DET|NUM|A|N|N\?|NP|PRO)$/.test(c)){n++;if(/^(?:N|N\?|NP|PRO)$/.test(c))tete=j;continue}if(tete>=0&&c==='PREP'&&/^(?:DET|N|NP|A)$/.test(N[j+1]||''))continue;break}
+    if(tete<0&&!(cause&&j===i+1))continue;let v=j;while(N[v]==='CLI'&&/^(?:se|s'|y|en|le|la|les|l')$/.test(T[v].lw))v++;const k=at(T,v);
+    if(!/^V\??$/.test(N[v]||'')||!fini3(k)||ETAV.test(k.lw)||nom(k)&&!a1(k,/:(?:Is|Iq)\b/)||N[v-1]==='CLI'&&T[v-1].lw==='en'&&nom(k)||T.slice(i+1,v).some(y=>/^quel/.test(y.lw))||N[v]==='V?'&&(nom(k)&&/^(?:DET|PREP)$/.test(N[v-1]||'')||adj(k)))continue;if(cause&&tete<0&&!finiSeul(k))continue;
+    const L=[...new Set(lemmes(k))].filter(y=>/(?:er|ir|re)$/.test(y)&&!/^(?:être|avoir|pouvoir|devoir|vouloir|falloir|savoir|valoir)$/.test(y));if(L.length!==1||(T[v-1]||{}).lw===L[0])continue;R.push({i:v,inf:L[0]});N[v]='Y'}
+  return R}
+
 /* ---------- 2. groupes nominaux ---------- */
+const prenom=k=>{const M=mor(k.w),P=M.filter(x=>/:M1:/.test(x));return P.length&&P.length===M.filter(x=>/:M[P12]/.test(x)).length?(P.every(x=>/:M1:f/.test(x))?'f':P.every(x=>/:M1:m/.test(x))?'m':''):''};
 const TITRE=/^(?:m|mm|mme|mlle|dr|me|mgr|mrs|mr|st|monsieur|madame|mademoiselle|maître|docteur|miss|lady|lord|sir|don|père|mère|frère|sœur|oncle|tante|capitaine|colonel|général|comte|comtesse|duc|duchesse|prince|princesse|roi|reine|abbé|baron|baronne|marquis|marquise)$/;
 const dans0=(T,N,j)=>N[j]==='A'||/^autres?$/.test(at(T,j).lw);
 function groupes(T,N){const G=[],dans=new Array(T.length).fill(null);
@@ -114,7 +131,7 @@ function groupes(T,N){const G=[],dans=new Array(T.length).fill(null);
       if(!g.g&&!g.np)for(const q of[...adjs,...(N[h+1]==='A'?[h+1]:[])]){const y=gn(T[q],/:[AQ]\b/);if(y.m!==y.f&&(y.m||y.f)&&q<h){g.g=y.f?'f':'m';break}}
       if(/-d$/.test(H.lw)&&/^['’]$/.test(at(T,h+1).w)&&/^N/.test(N[h+2]||'')){g.b=e=h+3}if(coll(H)||/^(?:commun|reste|gros|plupart|majorité|moitié|totalité|ensemble|nombre|quantité)$/.test(H.lw))g.coll=true;if(TEMPSN.test(H.lw))g.temps=true;pose(g);i=e;continue}
     if(c==='NP'||TITRE.test(k.lw)&&k.lw.length<6&&N[i+1]==='NP'||TITRE.test(k.lw)&&at(T,i+1).lw==='.'&&N[i+2]==='NP'){let e=i+1;while(N[e]==='NP'||at(T,e).lw==='.'&&TITRE.test(at(T,e-1).lw)&&N[e+1]==='NP'||/^(?:de|d'|du|la|le|des|von|van)$/.test(at(T,e).lw)&&(N[e+1]==='NP'||N[e+2]==='NP'&&/^(?:la|le|l')$/.test(at(T,e+1).lw)))e++;
-      pose({a:i,h:i,b:e,n:/^mm$/.test(k.lw)?'p':'s',g:/^(?:mme|mlle|madame|mademoiselle|miss|lady|mrs)$/.test(k.lw)?'f':/^(?:monsieur|mr|sir|lord|dr)$/.test(k.lw)||k.lw==='m'&&at(T,i+1).lw==='.'?'m':'',np:true,adjs:[]});i=e;continue}
+      pose({a:i,h:i,b:e,n:/^mm$/.test(k.lw)?'p':'s',g:/^(?:mme|mlle|madame|mademoiselle|miss|lady|mrs)$/.test(k.lw)?'f':/^(?:monsieur|mr|sir|lord|dr)$/.test(k.lw)||k.lw==='m'&&at(T,i+1).lw==='.'?'m':c==='NP'?prenom(k):'',np:true,adjs:[]});i=e;continue}
     if(c==='PRO'||c==='TON'){const w=k.lw,s=w in PROSG;pose({a:i,h:i,b:i+1,n:c==='TON'?(/^(?:eux|elles|nous|vous)$/.test(w)?'p':'s'):s?'s':'p',g:c==='TON'?{elle:'f',elles:'f',lui:'m',eux:'m'}[w]||'':(s?PROSG:PROPL)[w],pro:true,ton:c==='TON',adjs:[]});i++;continue}
     if(/^N\??$/.test(c)){const x=gn(k,/:N\b/);let a0=i;while(N[a0-1]==='A'&&!dans[a0-1]&&(PREA.test(T[a0-1].lw)||/^(?:tels|telles|nombreux|nombreuses)$/.test(T[a0-1].lw)))a0--;pose({a:a0,h:i,b:i+1,n:x.p&&!x.s?'p':x.s&&!x.p?'s':'',g:x.m&&!x.f?'m':x.f&&!x.m?'f':'',nu:true,adjs:[],coll:coll(k),temps:TEMPSN.test(k.lw),inconnu:!k.m.length})}
     i++}
@@ -212,8 +229,19 @@ function cheminNet(T,N,G,V,a,d){let prof=0,verbeRel=false;for(let j=a;j<d;j++){c
 /* ---------- 4. fautes d'accord ---------- */
 const MSG={verbe:'Le verbe s’accorde avec son sujet, même éloigné.',attribut:'Le mot s’accorde avec le sujet du verbe.',epithete:'Le mot s’accorde avec le nom qu’il décrit.',avoir:'Avec « avoir », le participe s’accorde avec le complément placé avant (« les pièces qu’elle a sorties »).',etre:'Avec « être », le participe s’accorde avec le sujet.'};
 const admet=(a,g)=>(!g.n||a[g.n])&&(!g.g||a[g.g]);
-function verifie(t){const T=decoupe(t),out=[];if(T.length<3)return out;const N=natures(T),{G,dans}=groupes(T,N);G.forEach(g=>g.w=T[g.h].lw);const V=propositions(T,N,G,dans);
+function verifie(t){const T=decoupe(t),out=[];if(T.length<3)return out;const N=natures(T),INF=infinitifs(T,N),{G,dans}=groupes(T,N);G.forEach(g=>g.w=T[g.h].lw);const V=propositions(T,N,G,dans);
   const c=(i,fx,r,sur,cas)=>{const k=T[i];if(!fx||fx===k.lw||k.maj&&i>0&&!at(T,i-1).ponct)return;out.push({s:k.s,e:k.e,msg:MSG[r],sug:[comme(k.w,fx)],rule:'a_'+r,cat:r==='verbe'?'accord sujet-verbe':ppas(k)&&r!=='epithete'?'participe passé':'adjectif',doute:!sur,cas:r[0]+'_'+(cas||(sur?'sur':'doute'))})};
+  const pose=(i,fx,msg,rule,cat)=>out.push({s:T[i].s,e:T[i].e,msg,sug:[comme(T[i].w,fx)],rule,cat,doute:false,cas:'o_'+rule});
+  for(const{i,inf:y}of INF)pose(i,y,'Après « sentir », « voir », « entendre »…, le second verbe est à l’infinitif (« elle sentit ses joues rougir »).','a_infinitif','conjugaison');
+  /* « ou » et « où » que la construction tranche */
+  for(let i=1;i<T.length-1;i++){const w=T[i].lw;
+    if(w==='où'&&N[i-1]==='Y'&&!lemmes(T[i-1]).some(y=>CHERCHE.test(y))){let j=i+1;while(N[j]==='CLI'||/^(?:ne|n'|pas|le|la|les|l')$/.test(at(T,j).lw))j++;if(N[j]==='Y'&&!(nom(T[i-1])&&N[i-2]==='DET'))pose(i,'ou','Entre deux infinitifs, « ou » veut dire « ou bien » : il ne prend pas d’accent.','a_ou_infinitifs','homophones')}
+    if(OU_LIEU&&w==='ou'){let h=i-1;while(N[h]==='A')h--;const g=dans[h];if(!g||g.h!==h||!PLACE.test(T[h].lw)||!g.det||g.b<h)continue;let j=i+1,q=-1;for(;j<T.length&&!T[j].ponct&&j-i<9;j++)if(N[j]==='V'){q=j;break}if(q<0)continue;
+      if(!(N[i+1]==='SUJ'||dans[i+1]&&dans[i+1].a===i+1&&!dans[i+1].gov))continue;let v=-1;for(let z=h;z>=0&&!FORT.test(T[z].lw);z--)if(N[z]==='V'&&v<0)v=z;
+      if(v>=0&&imparf(T[q])&&!imparf(T[v])&&!a1(T[v],/:K\b/))pose(i,'où','« où » indique le lieu (« la maison où son père l’attendait »).','a_ou_lieu','homophones')}}
+  /* verbe coordonné dont le vrai sujet est plus haut dans la phrase : les autres règles ne doivent pas le corriger d'après un nom voisin */
+  for(const[i,x]of V){const v=T[i];if(!fini3(v)||!/^(?:et|ou|ni|puis|mais)$/.test(at(T,x.d-1).lw))continue;let q=i;while(q>0&&!FORT.test(T[q-1].lw))q--;
+    for(const[j,y]of V){if(j<q||j>=i||!y.sujet||y.sujet.inverse||y.cl.t==='qui'||y.cl.t==='que'||y.cl.t==='sub')continue;if(pers(v,y.sujet.p)&&(y.sujet.sur||y.sujet.pron)){(out.libres=out.libres||[]).push(v.s);break}}}
   /* 4a. verbe et sujet */
   for(const[i,x]of V){const v=T[i],s=x.sujet;if(!s||!s.n||s.on&&false)continue;if(N[i]==='V?'&&!(s.sur&&s.tete&&s.tete.b===x.d&&!/^(?:N|N\?|A|Q)$/.test(N[i+1]||'.')))continue;if(lemmes(v).some(y=>/^(?:falloir|agir|voici|voilà)$/.test(y)))continue;
     if(pers(v,s.p)||s.vous&&(pers(v,'2p')||pers(v,'2s')))continue;const ec=['3s','3p','1s','2s','1p','2p'].find(p=>pers(v,p));if(!ec)continue;
@@ -252,6 +280,14 @@ function verifie(t){const T=decoupe(t),out=[];if(T.length<3)return out;const N=n
     const g0=G.find(g=>g.a===j+1&&!g.gov);if(g0&&!(x.sujet&&x.sujet.inverse)&&!/^(?:comme|à|en)$/.test(n1.lw))continue;if(T.slice(x.d,i).some(y=>/^(?:le|la|l'|les|en)$/.test(y.lw)))continue;
     const a=gn(k,/:Q\b/);if(A.L.some(g=>admet(a,g))){(out.justes=out.justes||[]).push(k.s);continue}if(A.co&&a.p||A.virg&&G.some(g=>g.b<=z.i&&!T.slice(g.b,z.i).some(y=>FORT.test(y.lw))&&admet(a,g)))continue;let g=A.L.find(g=>g.g&&g.n&&!g.nu)||A.L.find(g=>g.g&&g.n)||null;if(!g)continue;
     if(A.co&&A.L.length>1&&A.L[0].co==='et'&&!A.L[0].sousGov)g={n:'p',g:A.L.slice(0,2).some(y=>y.g!=='f')?'m':'f'};c(j,accorde(k,g.g,g.n),'avoir',!A.virg&&(A.L.every(y=>y.g===g.g&&y.n===g.n)||A.L.every(y=>y.g&&y.n))&&at(T,A.L[A.L.length-1].a-(A.L[A.L.length-1].gov&&!A.L[A.L.length-1].contr?2:1)).lw!==',')}
+  /* « Inès entra. Le professeur l'a regardée » : « l' » reprend la personne dont on vient de parler, si rien d'autre ne peut l'être */
+  for(const[i,x]of V){const v=T[i];if(!avoirK(v)||at(T,i-1).lw!=="l'"||N[i-1]!=='CLI'||!x.sujet||x.cl.t==='que')continue;let j=i+1;while(N[j]==='ADV'||NEG.has(at(T,j).lw))j++;const k=at(T,j);if(!/^Q\??$/.test(N[j])||!ppas(k)||out.some(y=>y.s===k.s))continue;const a=gn(k,/:Q\b/);if(!(a.m&&a.s)||a.f||PROPO.test(lemmes(k)[0]||'')||!k.m.some(y=>/:Q\b/.test(y)&&/:V\d[_a-z]*t/.test(y)))continue;
+    const n1=at(T,j+1);if(inf(n1)&&!nom(n1)||/^(?:que|qu'|comme)$/.test(n1.lw)||dans[j+1]&&dans[j+1].a===j+1&&!dans[j+1].gov)continue;
+    let q=x.d,f=0;while(q>0){if(FORT.test(T[q-1].lw)&&T[q-1].lw!==':'&&!ABR(at(T,q-2))&&f++)break;q--}const S=x.sujet.cands||[];let pers_=null,non=false,nF=0;
+    for(const g of G){if(g.a<q||g.b>x.d||S.includes(g)||g.temps||LOCN.test(g.w))continue;if(g.np&&g.g==='f'){if(pers_&&pers_!==g.w)non=true;pers_=g.w;nF++}else if(g.n!=='p'&&(g.g!=='f'||g.np)&&!(g.gov&&/^(?:dans|sur|sous|vers|à|au|du|de|d'|en|contre|devant|derrière|par)$/.test(g.gov)&&!g.np&&INERTE(g)))non=true}
+    if(!pers_||non)continue;if(T.slice(q,x.d).some((y,z)=>N[q+z]==='SUJ'&&/^(?:il|je|j'|tu|on)$/.test(y.lw)))continue;
+    /* le verbe de la phrase d'avant a bien cette personne pour sujet */
+    if(![...V].some(([z,y])=>z>=q&&z<x.d&&y.sujet&&(y.sujet.cands||[]).some(g=>g.np&&g.w===pers_)))continue;c(j,accorde(k,'f','s'),'avoir',true,'pronom')}
   /* 4d. adjectif ou participe sans auxiliaire : aucun nom possible ne l'admet */
   for(let i=0;i<T.length;i++){const k=T[i];if(!/^(?:A|Q|Q\?)$/.test(N[i])||!qualif(k)||a1(k,/:W\b/)&&N[i-1]!=='N'||/^(?:traits?|amantes?|autres?|même|mêmes|tel|telle|tels|telles|seul|seuls|seule|seules|demi|nu|plein|possible|mi|semi|feu|tout|tous|toute|toutes|quelques?|autre|autres|certain|certains|certaine|certaines)$/.test(k.lw)&&!/^(?:même|plein|possible)$/.test(k.lw))continue;
     if(/^(?:miens?|miennes?|tiens?|tiennes?|siens?|siennes?|nôtres?|vôtres?|leurs?)$/.test(k.lw)||COULN.test(k.lw)||fini3(k)&&!(adj(k)&&/ent$/.test(k.lw))&&!(k.lw==='subit'&&/^(?:CLI|NE|V)$/.test(N[i+1]||''))&&!/(?:ées?|és|ies|ues|is|us)$/.test(k.lw)||nom(k)&&!PREA.test(k.lw)&&!/^(?:N|N\?|A|CO)$/.test(N[i-1]||'')||a1(k,/:P\b/)&&/ant$/.test(k.lw)&&!(/^(?:\.|CO|QUI|REL)$/.test(N[i+1]||'.')&&!/^qu[e']$/.test(at(T,i+1).lw))&&!(/^(?:et|ou)$/.test(at(T,i-1).lw)&&N[i-2]==='A'))continue;
@@ -272,6 +308,14 @@ function verifie(t){const T=decoupe(t),out=[];if(T.length<3)return out;const N=n
     if(at(T,j).lw===','&&!R.seul||/^(?:et|ou|ni)$/.test(at(T,j).lw)&&ppas(k)!==ppas(at(T,j-1))||R.loin_){let d=j;while(d>0&&!FORT.test(T[d-1].lw))d--;if(G.some(g=>g.a>=d&&g.b<=j&&(admet(a,g)||a.p&&!a.s&&g.co))||T.slice(d,j).some((y,q)=>N[d+q]==='SUJ'&&/^(?:je|j'|tu|nous|vous|on)$/.test(y.lw)||y.lw==='il'&&a.m&&a.s||y.lw==='elle'&&a.f&&a.s||y.lw==='ils'&&a.m&&a.p||y.lw==='elles'&&a.f&&a.p))continue}const g=ppas(k)&&R.L[0].nu&&R.L[0].gov&&R.L.find(y=>!y.nu&&y.g&&y.n)||R.L[0];if(!g.n&&!g.g)continue;
     const fx=accorde(k,g.g||(a.f&&!a.m?'f':'m'),g.n||(a.p&&!a.s?'p':'s'));c(i,fx,'epithete',R.sur&&!!(g.g||a[g.n]===undefined),R.sur&&!!(g.g||a[g.n]===undefined)?undefined:'doute_'+(at(T,j).lw===','?'virg':/^(?:et|ou|ni)$/.test(at(T,j).lw)?'et':dans[i]?'dans':'colle')+(ppas(k)?'_q':'_a'))}
   return out}
+/* « il rentra dans la maison ou son père l'attendait » en faute certaine : prêt, éteint tant que la mesure classe ce cas parmi les ambigus */
+const OU_LIEU=false;
+const CHERCHE=/^(?:savoir|chercher|demander|trouver|dire|deviner|comprendre|imaginer|apprendre|ignorer|indiquer|montrer|expliquer|décider|voir|choisir|découvrir|oublier|rappeler|apercevoir|prévoir|avoir|être)$/,imparf=k=>a1(k,/:Iq\b/);
+const PLACE=/^(?:maison|salle|chambre|rue|ruelle|avenue|ville|village|bourg|pays|café|restaurant|école|plage|jardin|forêt|bois|cour|couloir|pièce|cuisine|grenier|cave|église|chapelle|hôtel|gare|quai|place|pont|route|chemin|sentier|parc|champ|pré|prairie|île|château|immeuble|appartement|studio|bureau|magasin|boutique|hôpital|prison|cellule|lycée|collège|université|quartier|région|vallée|montagne|colline|désert|port|bar|auberge|cabane|grotte|tente|wagon|lit|coin|endroit|lieu|camp|ferme|atelier|usine|théâtre|cinéma|musée|bibliothèque|cimetière|clairière|escalier|hall|salon|vestibule|galerie|stade|gymnase|vestiaire|piscine|garage|grange|écurie|étable|tour|rivière|lac|ravin|carrefour|square|banlieue|province|royaume|palais)s?$/;
+/* verbes dont « l' » peut reprendre toute une idée (« tout le monde l'a compris ») */
+const PROPO=/^(?:comprendre|dire|savoir|deviner|annoncer|croire|penser|avouer|voir|entendre|expliquer|remarquer|promettre|écrire|faire|vouloir|prouver|confirmer|raconter|répéter|jurer|oublier|apprendre|sentir|constater|reconnaître|admettre|montrer|noter|demander|permettre|craindre|espérer|prévoir|décider|avoir|être|pouvoir|devoir|prendre|mettre|trouver|lire|imaginer|soupçonner|révéler|signaler|affirmer|supposer|découvrir|pressentir|redouter|regretter|souhaiter|désirer|préférer|accepter|refuser|tenter|essayer|obtenir|donner|rendre|acheter|payer|perdre|gagner|jouer|chanter|manger|boire|ouvrir|fermer|finir|commencer|terminer)$/;
+/* complément de lieu ou d'objet : « l' » reprend la personne, pas « l'escalier » */
+const INERTE=g=>PLACE.test(g.w)||/^(?:sol|mur|fauteuil|canapé|banc|lit|air|soir|matin|vent|froid|silence|bras|dos|visage|regard|bord|fond|milieu|bout|seuil|trottoir|parquet|plancher|plafond|ciel|soleil|brouillard|noir|feu)$/.test(g.w);
 const finGroupe=(T,N,j)=>{const c=N[j];return c===undefined||c==='.'||/^(?:PREP|CO|QUI|REL|SUB|ADV|V|V\?|CLI|NE)$/.test(c)||T[j]&&CONTR.has(T[j].lw)};
 /* tous les groupes auxquels l'adjectif i peut se rapporter ; j : mot plein précédent */
 function candidats(T,N,G,dans,V,i,j,a){
@@ -306,5 +350,5 @@ const adjPur=k=>tous(k,/:A\b/),finNom=(T,N,i)=>{const p=N[i-1];return p==='A'};
 /* selon la construction : marge du modèle de contexte (m, −9 = sans avis) à partir de laquelle l'alerte est certaine, puis seulement douteuse.
    Réglé sur le lot de travail (textes jamais appris) : au moins quatre vraies fautes pour une fausse alerte */
 const SEUILS=[[/^v_ce/,-99,0,1],[/^e_refl/,1.2,0],[/^v_sur_partage/,99,3],[/^v_sur_(?:qui_s|virg_s)/,3,1.2],[/^v_sur_(?:coord_)?virg_p/,1.2,-3],[/^v_sur_colle_p/,0,0,1],[/^v_sur_(?:coord_)?compl_p/,-3,-3],[/^v_sur/,-3,1.2,1],[/^._sur$/,0,1.2,1],[/^e_doute_colle_a/,0,0],[/^e_doute_dans_a/,-3,0],[/^e_doute_et_/,1.2,0],[/^e_fin_/,99,1.2],[/^e_tete_pron|^._etant/,1.2,0],[/^e_tete/,99,3],[/^e_loin_[ap]_(?:le|un|poss|du)$/,99,0],[/^e_loin_a_(?:un|poss)_x/,99,1.2],[/^e_loin_[ap]_nu/,99,3],[/^e_loin_/,99,99],[/^e_doute/,3,1.2],[/^a_doute/,5,1.2],[/^v_loin_p/,5,2],[/^v_loin_s|^v_qui/,99,3],[/^v_/,99,2]];
-const avis=(cas,m)=>{const s=SEUILS.find(x=>x[0].test(cas));if(m<=-9)return s[3]?2:0;return m>=s[1]?2:m>=s[2]?1:0};
+const avis=(cas,m)=>{if(cas.startsWith('o_')||cas==='a_pronom')return 2;const s=SEUILS.find(x=>x[0].test(cas));if(m<=-9)return s[3]?2:0;return m>=s[1]?2:m>=s[2]?1:0};
 return{verifie,avis,natures,groupes,propositions,_T:decoupe}}
