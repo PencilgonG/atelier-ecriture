@@ -1,0 +1,10 @@
+neurone-1.onnx et neurone-mots-1.gz : poids et vocabulaire du petit modèle neuronal de l'Atelier d'écriture.
+
+Calculés par dev/outils/neuronal/ à partir de textes de :
+- Wikisource en français, https://fr.wikisource.org (textes du domaine public, pages corrigées par les contributeurs) ;
+- Wikipédia en français, https://fr.wikipedia.org (articles écrits par les contributeurs de Wikipédia).
+Archives : https://dumps.wikimedia.org (décembre 2026).
+
+Textes et fichier de poids : licence Creative Commons Attribution, Partage dans les mêmes conditions 4.0
+(CC BY-SA 4.0) : https://creativecommons.org/licenses/by-sa/4.0/deed.fr
+Modifications : les textes ne sont pas repris ; seuls des poids numériques calculés à partir d'eux sont distribués.

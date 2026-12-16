@@ -2,6 +2,7 @@
 //   node banc.js             tableau par catégorie, fautes ratées (lot « essai ») et fausses alertes
 //   node banc.js --bref      tableau seul
 //   node banc.js --romans    ajoute les alertes levées sur de vrais romans (romans.json)
+//   node banc.js --regles    règles seules, sans le petit modèle (aucun plancher)
 //   node banc.js --fige      enregistre les scores comme plancher (scores.json) : refusé si l'un d'eux baisse
 // Sans option, le test échoue si un score passe sous le plancher enregistré.
 const fs=require('fs'),path=require('path');const F=path.join(__dirname,'scores.json');
@@ -10,7 +11,7 @@ const touche=(i,f)=>i.s===i.e||f.debut===f.fin?i.s<=f.fin&&i.e>=f.debut:i.s<f.fi
 const pct=(a,b)=>b?a/b*100:100,aff=(a,b)=>b?pct(a,b).toFixed(0).padStart(3)+' %':'  –  ';
 const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
 (async()=>{
-  const{fautes,correctes}=require('./construire.js')();const M=await require('./moteur.js')();
+  const{fautes,correctes}=require('./construire.js')();const M=await require('./moteur.js')();M.modele=!opt('regles'); // l'app d'un ordinateur : règles, puis petit modèle ; --regles : règles seules (téléphone, ou avant la relecture du modèle)
   const cats=new Map();const C=c=>cats.get(c)||cats.set(c,{essai:[0,0],controle:[0,0],juste:0,liste:0,n:0,pieges:0,fausses:0}).get(c);
   const texte={n:0,vues:0,juste:0,cats:{}};const ratees=[],sansCorr=[],fausses=[];let aCote=0;
   const R=await M.remarques(fautes.map(x=>x.texte)),RD=await M.remarques(fautes.map(x=>x.texte),true);
@@ -72,6 +73,6 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   const A=fs.existsSync(F)?JSON.parse(fs.readFileSync(F,'utf8')):null,pertes=[];
   for(const n in A||{}){const a=A[n],s=S[n]||{};const moins=k=>pct(s[k]||0,s.fautes)<pct(a[k],a.fautes)-1e-9;
     if(moins('detectees'))pertes.push(n+' : détection');if(moins('premiere'))pertes.push(n+' : 1re correction');if(a.detectees&&s.detectees&&pct(s.premiere,s.detectees)<pct(a.premiere,a.detectees)-.5)pertes.push(n+' : part de 1res corrections justes');if(pct(s.fausses,s.pieges||1)>pct(a.fausses,a.pieges||1)+1e-9)pertes.push(n+' : fausses alertes')}
-  console.log('');if(pertes.length){console.log('  ÉCHEC score en baisse : '+pertes.join(', '));process.exitCode=1}else console.log('  ok    aucun score sous le plancher');
+  console.log('');if(opt('regles'))console.log('  (règles seules : planchers non comparés)');else if(pertes.length){console.log('  ÉCHEC score en baisse : '+pertes.join(', '));process.exitCode=1}else console.log('  ok    aucun score sous le plancher');
   if(opt('fige')&&!pertes.length){fs.writeFileSync(F,JSON.stringify(S,null,1)+'\n');console.log('  plancher enregistré')}
 })().catch(e=>{console.error(e);process.exit(1)});

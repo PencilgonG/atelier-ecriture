@@ -38,12 +38,27 @@ const GL=(()=>{
   const call=(m,data)=>new Promise((res,rej)=>{start();if(!w)return rej(new Error('indisponible'));const id=++seq;cb.set(id,{res,rej});w.postMessage({id,m,...data})});
   /* vérifie une liste de paragraphes (avec cache par paragraphe) */
   async function check(paras,progress){
+    paras.forEach((t,k)=>{if(k<400&&t&&cache.has(t)&&cache.size>6000){const v=cache.get(t);cache.delete(t);cache.set(t,v)}}); // les paragraphes relus récemment restent en mémoire
     const todo=[...new Set(paras.filter(t=>t&&t.trim()&&!cache.has(t)))];
     for(let i=0;i<todo.length;i+=40){const part=todo.slice(i,i+40);const r=await call('check',{paras:part});part.forEach((t,j)=>cache.set(t,r[j]));progress&&progress(Math.min(1,(i+40)/todo.length))}
     const res=paras.map(t=>cache.get(t)||{g:[],sp:[]}); // avant d'alléger le cache : sinon un très long livre perdrait les remarques de son début
     if(cache.size>8000){let n=cache.size-6000;for(const k of cache.keys()){cache.delete(k);if(!--n)break}}
-    return res;
+    approfondit(paras);return res;
   }
+  /* ---------- petit modèle neuronal : ordinateur seulement, en arrière-plan ----------
+     Le résultat des règles s'affiche tout de suite ; le modèle relit ensuite les paragraphes qu'il n'a pas encore vus, le plus récent d'abord. */
+  const ordinateur=()=>!/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)&&(navigator.hardwareConcurrency||4)>=4&&typeof DecompressionStream!=='undefined';
+  let nr=null,nrEtat='off',nrSeq=0,nrT=null,tourne=false;const ncb=new Map(),attente=new Map();
+  const demande=paras=>new Promise((res,rej)=>{if(!nr){nr=new Worker('neurone.js');nrEtat='loading';nr.onmessage=e=>{const f=ncb.get(e.data.id);ncb.delete(e.data.id);if(e.data.err)f&&f.rej(new Error(e.data.err));else{nrEtat='ready';f&&f.res(e.data.r)}};nr.onerror=e=>{ncb.forEach(f=>f.rej(new Error(e.message||'modèle neuronal')));ncb.clear()}}const id=++nrSeq;ncb.set(id,{res,rej});nr.postMessage({id,paras})});
+  function approfondit(paras){if(nrEtat==='error'||typeof navigator==='undefined'||!navigator.userAgent||!ordinateur())return;let n=0;for(const t of paras){const r=t&&cache.get(t);if(r&&!r.nr){attente.delete(t);attente.set(t,1);n++}}if(n&&!tourne){clearTimeout(nrT);nrT=setTimeout(fond,nrEtat==='off'?2500:120)}}
+  async function fond(){if(tourne)return;tourne=true;try{
+    while(attente.size&&on()){const part=[...attente.keys()].slice(-8);part.forEach(t=>attente.delete(t));const l=part.filter(t=>cache.has(t)&&!cache.get(t).nr);if(!l.length)continue;
+      const avis=await demande(l),res=l.map(t=>cache.get(t)).map(r=>r||{g:[],sp:[]}),r=await call('neurone',{paras:l,res,avis}),change=[];
+      l.forEach((t,k)=>{const a=res[k].g,b=r[k].g;cache.set(t,{...r[k],nr:true});if(a.length!==b.length||a.some((x,i)=>!!x.doute!==!!b[i].doute||x.s!==b[i].s||(x.sug||[])[0]!==(b[i].sug||[])[0]))change.push(t)});
+      if(change.length&&window.onNeurone)onNeurone(change,attente.size);await new Promise(r=>setTimeout(r,0))}
+    if(window.onNeurone)onNeurone([],0)}
+    catch(e){nrEtat='error';attente.clear();console.warn('Modèle neuronal indisponible, les règles continuent seules :',e.message||e)}
+    finally{tourne=false}}
   const suggest=(word,texte,pos)=>call('suggest',{w:word,avant:texte?texte.slice(Math.max(0,pos-60),pos):''}).catch(()=>[]);
   /* suggestions pour une remarque surlignée : le début de la phrase aide à choisir la nature du mot */
   const suggestAt=h=>{const n=h.r.startContainer,av=n.nodeType===3?n.data.slice(0,h.r.startOffset):'';return suggest(h.i.w,av,av.length)};
@@ -61,7 +76,7 @@ const GL=(()=>{
     R.issues=R.issues.filter(i=>{if(i.t!=='err'&&!(i.t==='cli'&&/tournure fautive/.test(i.msg))&&!(i.t==='typo'&&/doublé/.test(i.msg)))return true;const l=by.get(key(i));return!l||!l.some(g=>g.s<i.e&&i.s<g.e)});
     R.issues.push(...issues);['gram','spell','err','doute'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
     const k=1000/Math.max(1,R.words);R.score.parts.err=100-clamp(((R.cats.err||0)+(R.cats.gram||0)+(R.cats.spell||0)*.5)*k*30,0,100);const v=Object.values(R.score.parts);R.score.total=Math.round(v.reduce((a,b)=>a+b,0)/v.length);return R}
-  return{avail,on,start,check,suggest,suggestAt,lemma,morph,lexicon,toIssues,merge,get state(){return state}};
+  return{avail,on,start,check,suggest,suggestAt,lemma,morph,lexicon,toIssues,merge,get state(){return state},get neurone(){return{etat:nrEtat,reste:attente.size,tourne}}};
 })();
 /* menu de correction au clic sur un mot surligné */
 async function issueMenu(x,y,hit){

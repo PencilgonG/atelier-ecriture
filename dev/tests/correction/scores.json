@@ -2,7 +2,7 @@
  "orthographe": {
   "fautes": 52,
   "detectees": 52,
-  "premiere": 47,
+  "premiere": 48,
   "pieges": 20,
   "fausses": 0
  },
@@ -44,7 +44,7 @@
  "conjugaison": {
   "fautes": 53,
   "detectees": 52,
-  "premiere": 51,
+  "premiere": 52,
   "pieges": 40,
   "fausses": 0
  },
@@ -109,7 +109,7 @@
   "detectees": 0,
   "premiere": 0,
   "pieges": 4483,
-  "fausses": 41
+  "fausses": 18
  },
  "(accents oubliés)": {
   "fautes": 2423,
@@ -120,30 +120,30 @@
  },
  "(fautes certaines, essai)": {
   "fautes": 2434,
-  "detectees": 2232,
-  "premiere": 2185,
+  "detectees": 2263,
+  "premiere": 2234,
   "pieges": 299,
-  "fausses": 3
+  "fausses": 6
  },
  "(fautes certaines, contrôle)": {
   "fautes": 2423,
-  "detectees": 2202,
-  "premiere": 2171,
+  "detectees": 2231,
+  "premiere": 2205,
   "pieges": 293,
   "fausses": 7
  },
  "(contrôle à l’aveugle, fautes)": {
   "fautes": 5770,
-  "detectees": 5241,
-  "premiere": 5166,
+  "detectees": 5320,
+  "premiere": 5262,
   "pieges": 821,
-  "fausses": 27
+  "fausses": 26
  },
  "(contrôle à l’aveugle, textes publiés)": {
   "fautes": 0,
   "detectees": 0,
   "premiere": 0,
   "pieges": 7974,
-  "fausses": 216
+  "fausses": 113
  }
 }

@@ -20,6 +20,7 @@ TESTS = [  # (fichier, arguments)
     ('longlivre.js', []),
     ('familles.js', []),
     ('fausses.js', ['--bref']),
+    ('naturelles.js', []),
     ('correction/banc.js', ['--bref']),
     ('coherence.js', []),
     ('parite.py', []),
@@ -35,6 +36,7 @@ TESTS = [  # (fichier, arguments)
     ('v3h.py', []),
     ('tour.py', []),
     ('sync_test.py', []),
+    ('neurone.py', []),
     ('off.py', []),
 ]
 DELAI = 300  # secondes par test

@@ -10,8 +10,7 @@ class Worker{constructor(f){const moi=this,blobs=new Map();
     fetch:async u=>{const p=path.join(RACINE,new URL(u).pathname);return{ok:fs.existsSync(p),text:async()=>lit(p),arrayBuffer:async()=>{const b=fs.readFileSync(p);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}}},
     postMessage:d=>setImmediate(()=>moi.onmessage&&moi.onmessage({data:d}))});
   ctx.self=ctx;ctx.importScripts=(...l)=>l.forEach(u=>vm.runInContext(blobs.get(u)??lit(path.join(RACINE,u)),ctx,{filename:u}));
-  if(process.env.AVIS)ctx.__avis=JSON.parse(lit(process.env.AVIS)); // avis du modèle neuronal calculés d'avance (essais)
-  this.ctx=ctx;vm.runInContext(lit(path.join(RACINE,f)),ctx,{filename:f})}
+  this.ctx=ctx;Worker.dernier=this;vm.runInContext(lit(path.join(RACINE,f)),ctx,{filename:f})}
   postMessage(d){this.ctx.onmessage({data:d})}}
 module.exports=async function(){
   const ctx=vm.createContext({console,setTimeout,clearTimeout,Worker,location:{protocol:'https:'},document:{createElement:()=>({})},
@@ -21,7 +20,9 @@ module.exports=async function(){
   const{NLP,GL}=ctx;
   return{NLP,GL,catOf:ctx.catOf,catFine:ctx.catFine,P:ctx.P,
     /* renvoie, pour chaque texte, les remarques de correction telles que l'app les affiche (le style est écarté) */
-    async remarques(textes,doutes){const res=await GL.check(textes);if(GL.state==='error')throw new Error('Grammalecte ne démarre pas');const out=[];
+    async remarques(textes,doutes){let res=await GL.check(textes);if(GL.state==='error')throw new Error('Grammalecte ne démarre pas');
+      if(this.modele||process.env.NEURONE)res=Worker.dernier.ctx.__gl.neurone(textes,res.map(r=>({g:r.g,sp:r.sp})),await require('./neurone-node.js')(textes)); // comme sur un ordinateur : les règles, puis le petit modèle
+      const out=[];
       for(let k=0;k<textes.length;k++){const R=NLP.analyze([{id:'x',paras:[textes[k]]}],{names:[]});
         GL.merge(R,GL.toIssues('x',[textes[k]],[res[k]],GL.lexicon()));
         out.push(R.issues.filter(i=>/^(gram|spell|err|typo)$/.test(i.t)||doutes&&i.t==='doute'||(i.t==='cli'&&/tournure fautive/.test(i.msg))))}

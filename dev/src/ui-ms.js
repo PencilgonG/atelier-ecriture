@@ -227,6 +227,13 @@ async function runHL(){
   if(my!==_hlSeq||curS()!==s)return;paintHL(R,sig);
   if(GL.on()){try{const res=await GL.check(paras);if(my!==_hlSeq||curS()!==s)return;R=GL.merge(R,GL.toIssues(s.id,paras,res,GL.lexicon()));paintHL(R,sig)}catch(e){}}
 }
+/* le modèle neuronal a relu des paragraphes : on rafraîchit la scène ouverte si elle est concernée, sans gêner la frappe, et l'analyse à la fin du passage */
+let _nrT=null,_nrA=false;
+window.onNeurone=(textes,reste)=>{
+  const ed=$('#ed');if(ed&&textes.length){const l=new Set(edBlocks(ed).map(b=>b.textContent));if(textes.some(t=>l.has(t)))scheduleHL(250)}
+  if(textes.length)_nrA=true;
+  if(!reste&&_nrA&&typeof AN!=='undefined'&&AN.gl&&AN.R){_nrA=false;clearTimeout(_nrT);_nrT=setTimeout(anRafraichit,300)}
+};
 function paintHL(R,sig){
   const ed=$('#ed'),s=curS();if(!ed||!s)return;const blocks=edBlocks(ed);const paras=blocks.map(bl=>bl.textContent);
   if(paras.join('\n')!==sig){scheduleHL(250);return}

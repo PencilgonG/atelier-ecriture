@@ -19,6 +19,7 @@ cp "$OUT" $SITE/index.html
 cp src/regles.js $SITE/regles.js
 cp src/contexte.js $SITE/contexte.js
 cp src/analyse.js $SITE/analyse.js
+cp src/neurone.js $SITE/neurone.js
 FONTS=$(cd $SITE && ls fonts/*.woff2 | sed "s/.*/'&'/" | paste -sd, -)
 sed -e "s/__VERSION__/$V/" -e "s|__FONTS__|$FONTS|" src/sw.js > $SITE/sw.js
 echo "site prêt : version $V"
