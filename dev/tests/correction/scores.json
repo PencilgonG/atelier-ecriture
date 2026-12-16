@@ -120,16 +120,16 @@
  },
  "(fautes certaines, essai)": {
   "fautes": 2433,
-  "detectees": 2190,
-  "premiere": 2143,
+  "detectees": 2232,
+  "premiere": 2184,
   "pieges": 300,
-  "fausses": 4
+  "fausses": 3
  },
  "(fautes certaines, contrôle)": {
   "fautes": 2422,
-  "detectees": 2174,
-  "premiere": 2142,
+  "detectees": 2202,
+  "premiere": 2171,
   "pieges": 294,
-  "fausses": 6
+  "fausses": 7
  }
 }
