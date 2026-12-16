@@ -924,8 +924,9 @@ function hesite(t,x){
   const s=((x.sug||[])[0]||'').toLowerCase(),ecrit=t.slice(x.s,x.e);if(!s||/\s/.test(ecrit+s))return false;const T=decoupe(t),i=T.findIndex(k=>k.s===x.s);if(i<0)return false;const k=T[i],S={...VIDE,w:s,lw:s,m:mor(s)};
   const memeV=lemmes(k).some(v=>lemmes(S).includes(v)&&estFini(k)&&estFini(S))&&(pers(k,'3s')&&pers(S,'3p')||pers(k,'3p')&&pers(S,'3s'));
   if(memeV&&!ppas(S)){const n=pers(k,'3p')&&!pers(k,'3s')?'p':'s';let b=i;while(b>0&&(CLIT.has(T[b-1].lw)||NE.has(T[b-1].lw)||estAdv(T[b-1])&&!nom(T[b-1])))b--;
+    if(n==='s'&&(/^(?:ce|c')$/.test(at0(T,b-1).lw)||/^(?:ce|c')$/.test(at0(T,i-1).lw))&&/^(?:être)$/.test(lemmes(k).find(v=>v==='être')||''))return true; // « ce fut les canotiers » : toléré
     if(at0(T,b-1).lw==='qui'){const L=nomsAvant(T,b-1);if(/^(?:ceux|celles|celui|celle|eux|lui|moi|toi)$/.test(at0(T,b-2).lw))return false;return!!L&&(L.some(y=>!y.nu&&(y.n||'s')===n||coll(y.k))||!!L.coord&&n==='s')}
-    for(let j=b-1;j>=0&&!T[j].ponct&&!REL.test(T[j].lw)&&!verbe(T[j]);j--)if(coll(T[j])&&/^(?:une?|la|le|cette|ce|sa|son)$/.test(at0(T,j-1).lw)&&/^(?:de|d'|des)$/.test(at0(T,j+1).lw)&&!/^(?:plupart|peu)$/.test(T[j].lw))return true;return false}
+    for(let j=b-1;j>=0&&!T[j].ponct&&!REL.test(T[j].lw)&&!verbe(T[j]);j--)if(coll(T[j])&&/^(?:une?|la|le|cette|ce|sa|son)$/.test(at0(T,j-1).lw)&&/^(?:de|d'|des)$/.test(at0(T,j+1).lw)&&!/^(?:plupart|peu)$/.test(T[j].lw)&&at0(T,j-2).lw!=='et')return true;return false}
   if(/^leurs?$/.test(k.lw)&&/^leurs?$/.test(s)){const N=at0(T,i+1),G=gn(N,/:N/),q=gn(at0(T,i+2),/:[AQ]\b/);return nom(N)&&!estFini(N)&&G.s&&G.p&&!(adj(at0(T,i+2))&&(q.s!==q.p))}
   const A=gn(k,/:[AQ]\b/),B=gn(S,/:[AQ]\b/);if(!(adj(k)||ppas(k))||!(B.s||B.p))return false;
   for(let j=i-1,n=0;j>=0&&n<5;j--,n++){if(lemmes(T[j]).some(v=>/^(?:être|avoir|sembler|paraître|devenir|rester)$/.test(v))&&!nomSeul(T[j]))return false;if(nom(T[j])&&!estAdv(T[j])||T[j].ponct)break}
@@ -946,6 +947,7 @@ function aRetirer(t,g){
   if(/conj_sujet_verbe_interrogat/.test(r)&&/[,?!…»]\s*$/.test(avant))return true;                            // incise : « …, répondit-il »
   if(/_gn_/.test(r)&&/^\p{Lu}/u.test(mot)&&/[^.!?…\s—–«]\s*$/.test(avant))return true;                        // prénom : « Cette semaine-là, Chéri fit… »
   if(/_gn_.*virg/.test(r)&&/,\s*$/.test(avant)&&M.some(x=>FINI.test(x)||/:E\b/.test(x))&&!M.some(x=>/:A\b|:Q\b/.test(x)&&!/:V/.test(x)))return true; // « Au besoin, dites… »
+  if(/_gn_/.test(r)&&/^(?:droit|court|ras|net|fin|menu|haut|bas)$/i.test(mot)&&/(?:coupé|taillé|tondu|rasé|planté|dressé|haché|tranché|cassé)e?s\s+$/iu.test(avant))return true; // « les cheveux coupés droit »
   if(accord&&/«\s*$/.test(avant)&&/^\s*[…»]/.test(apres))return true;                                          // mot cité
   if(/conj_1p_sans_sujet/.test(r)&&/\bnous\s+$/i.test(avant)||/conj_2p_sans_sujet/.test(r)&&/\bvous\s+$/i.test(avant))return true;
   if(/ppas/.test(r)&&/ant$/.test(mot)&&M.some(x=>/:P\b/.test(x)))return true;                                  // « ma mère apparut tenant… »
@@ -1022,4 +1024,5 @@ function suggere(mot,ctx){
   tri(proches(w)).forEach(put);
   return out.slice(0,8)}
 
-return{verifie,aRetirer,hesite,arbitre,rang,propose,suggere,REGLES}}
+const outils={decoupe,nom,adj,ppas,inf,gram,estFini,finiSeul,pers,lemmes,gn,accorde,conjugue,tempsDe,coll,estAdv,ADV2,NEG,SUJ,CLIT,TEMPSN,COMPLETIVE,mor,comme};
+return{verifie,aRetirer,hesite,arbitre,rang,propose,suggere,REGLES,outils}}

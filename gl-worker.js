@@ -14,12 +14,24 @@ const SP=gc_engine.getSpellChecker();
 for(const [k,v] of [["typo",false],["apos",false],["html",false],["md",false],["esp",false],["nbsp",false],["redon1",false],["redon2",false],["idrule",false]])gc_engine.setOption(k,v);
 const RG=creeRegles({MOR:w=>SP.getMorph(w),BON:w=>SP.isValid(w),CONJ:(v,t,p)=>conj.getConj(v,t,p),
   SUGG:w=>{const out=[];try{for(const grp of SP.suggest(w,8))for(const x of grp||[])if(typeof x==='string')out.push(x)}catch(e){}return out}});
+const AN=creeAnalyse(RG.outils);
 const CX=creeContexte({MOR:w=>SP.getMorph(w),poids:self.__poids});self.__poids=null;
 /* ajoute les règles maison aux remarques de Grammalecte ; la règle maison l'emporte sur les alertes qu'elle touche */
 function maison(t,g){let l=[];try{l=RG.verifie(t)}catch(e){console.error('règles maison',e)}
   const o=[...g.filter(x=>!RG.aRetirer(t,x)&&!l.some(y=>y.s<x.e&&x.s<y.e||x.s-y.e>=0&&x.s-y.e<2||y.s-x.e>=0&&y.s-x.e<2)),...l];
   /* le modèle de contexte ne parle que là où personne n'a rien vu */
-  let c=[],non=[];try{c=CX.verifie(t);non=CX.confirme(t,o)}catch(e){console.error('modèle de contexte',e)}
+  let c=[],non=[];try{c=CX.verifie(t)}catch(e){console.error('modèle de contexte',e)}
+  /* analyse de la phrase : accords que les règles précédentes n'ont pas vus */
+  try{const an=AN.verifie(t);
+    /* « la chapelle des Sablonnières qu'on n'a pas abattue » : un antécédent admet la forme écrite, pas de faute */
+    if(an.justes)for(let k=o.length-1;k>=0;k--)if(/COD_que_avoir/.test(o[k].rule||'')&&an.justes.includes(o[k].s))o.splice(k,1);
+    for(const x of an){const y=o.find(y=>y.s<x.e&&x.s<y.e);if(y||x.rule==='a_verbe'&&c.some(z=>z.s===x.s&&z.cat==='homophones')){if(y&&y.s===x.s&&y.e===x.e&&(y.sug||[])[0]===x.sug[0]&&AN.avis(x.cas,CX.marge(t,x))===2){/* un doute voulu par une règle maison de sujet reste un doute */if(!(y.doute&&x.rule==='a_verbe'))y.doute=false}
+      /* même endroit, autre correction : l'analyseur sait de quel mot il s'agit, donc son genre (« les divergences sont liquidées ») */
+      else if(y&&y.s===x.s&&y.e===x.e&&x.rule!=='a_verbe'&&y.cat!=='homophones'&&x.rule!=='a_epithete'&&/ppas|m_pp|m_epithete/.test(y.rule||'')&&AN.avis(x.cas,CX.marge(t,x))===2){x.doute=!!y.doute||RG.hesite(t,y);x.sug=[...new Set([...x.sug,...(y.sug||[])])];o[o.indexOf(y)]=x}
+      continue}
+    /* il faut que le contexte ne soit pas d'un autre avis ; un simple doute n'est gardé que si le contexte le partage */
+    const v=AN.avis(x.cas,CX.marge(t,x));if(!v)continue;x.doute=v<2;o.push(x)}}catch(e){console.error('analyse de phrase',e)}
+  try{non=CX.confirme(t,o)}catch(e){}
   /* fausse alerte démentie par le contexte ; simple doute des règles gardé seulement si le contexte est du même avis */
   for(let k=o.length-1;k>=0;k--)if(non.includes(o[k])||o[k].doute&&CX.actif()&&o[k].rule==='m_ou_lieu_general')o.splice(k,1);
   /* à côté d'une autre alerte, le contexte ne parle que s'il est très sûr (« songé à télégraphié » : Grammalecte n'accuse que « à ») */
@@ -63,9 +75,9 @@ async function boot(){
   const txt=async f=>{const r=await fetch(BASE+f);if(!r.ok)throw new Error('Téléchargement impossible : '+f);return r.text()};
   /* poids du modèle de contexte : sans eux, le reste du correcteur marche quand même */
   const bin=async f=>{try{const r=await fetch(BASE+f);return r.ok?await r.arrayBuffer():null}catch(e){return null}};
-  const [scripts,data,regles,contexte,poids]=await Promise.all([Promise.all(SCRIPTS.map(txt)),Promise.all(DATA.map(txt)),txt('../regles.js'),txt('../contexte.js'),bin('../data/contexte-2.bin')]);
+  const [scripts,data,regles,contexte,analyse,poids]=await Promise.all([Promise.all(SCRIPTS.map(txt)),Promise.all(DATA.map(txt)),txt('../regles.js'),txt('../contexte.js'),txt('../analyse.js'),bin('../data/contexte-2.bin')]);
   self.__poids=poids;
-  const src=`"use strict";(()=>{const process=undefined,require=undefined,exports=undefined,module=undefined;const __A=new Map(${JSON.stringify(DATA.map((d,i)=>[d,data[i]]))});\n`+SCRIPTS.map((n,i)=>`var __dirname="gl-asset:/${n.includes('/')?n.slice(0,n.lastIndexOf('/')):''}";\n${scripts[i]}`).join('\n')+'\n'+regles+'\n'+contexte+'\n'+RUNTIME+'\n})();';
+  const src=`"use strict";(()=>{const process=undefined,require=undefined,exports=undefined,module=undefined;const __A=new Map(${JSON.stringify(DATA.map((d,i)=>[d,data[i]]))});\n`+SCRIPTS.map((n,i)=>`var __dirname="gl-asset:/${n.includes('/')?n.slice(0,n.lastIndexOf('/')):''}";\n${scripts[i]}`).join('\n')+'\n'+regles+'\n'+contexte+'\n'+analyse+'\n'+RUNTIME+'\n})();';
   importScripts(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
 }
 self.onmessage=async({data:d})=>{

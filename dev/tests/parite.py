@@ -18,7 +18,7 @@ async def principal(p, b):
     await pg.goto(URL)
     await pg.wait_for_timeout(2500)
     cache = await pg.evaluate("""async()=>{const n=(await caches.keys()).find(k=>k.startsWith('atelier-shell-')),c=await caches.open(n),o={};
-      for(const f of ['index.html','gl-worker.js','regles.js','contexte.js'])o[f]=await(await c.match(f)).text();return o}""")
+      for(const f of ['index.html','gl-worker.js','regles.js','contexte.js','analyse.js'])o[f]=await(await c.match(f)).text();return o}""")
     for f, t in cache.items():
         verifie(f'cache hors ligne à jour : {f}', t == (RACINE / f).read_bytes().decode('utf8'))
     await ouvre_demo(pg, 'manuscrit')

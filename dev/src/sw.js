@@ -1,7 +1,7 @@
 /* Service worker de l'Atelier d'écriture : fonctionnement hors ligne et mises à jour. */
 const VERSION='__VERSION__';
 const SHELL='atelier-shell-'+VERSION, GL='atelier-grammalecte-v1';
-const CORE=['./','index.html','manifest.webmanifest','gl-worker.js','regles.js','contexte.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon.png',__FONTS__];
+const CORE=['./','index.html','manifest.webmanifest','gl-worker.js','regles.js','contexte.js','analyse.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon.png',__FONTS__];
 /* cache:'reload' : toujours les fichiers du site, jamais une copie gardée par le navigateur (sinon : nouvelle page, anciennes règles) */
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('atelier-shell-')&&k!==SHELL)await caches.delete(k);await self.clients.claim()})())});
