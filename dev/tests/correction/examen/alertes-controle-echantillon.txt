@@ -1,0 +1,602 @@
+100 alertes tirées au hasard parmi 216, sur 7974 phrases.
+Pour chacune : la phrase, le mot signalé entre [[ ]], la correction proposée. À trier : erreur de l'app, coquille du texte, orthographe ancienne.
+
+1.
+   Phrase     : Raphaël Crouzat fit face à l’enseignement du lycée dont les cent mille petites piqûres ne percent que les peaux fines, fut [[refusé]] au bachot malgré les leçons particulières, puis se dirigea du côté de l’École Centrale où l’on n’exige pas de diplôme.
+   Signalé    : refusé
+   Proposition: refusées
+   Verdict    : 
+
+2.
+   Phrase     : à supposer que vous [[avez]] l’intention de revenir ici ce soir ?
+   Signalé    : avez
+   Proposition: ayez / eussiez
+   Verdict    : 
+
+3.
+   Phrase     : Anne, [[aidé]] de Mahaut, redonna un lustre à l’hôtel d’Orgel, où naguère l’on s’était bien ennuyé.
+   Signalé    : aidé
+   Proposition: aidée
+   Verdict    : 
+
+4.
+   Phrase     : Ils s’attardaient dans les [[bas côtés]] devant leurs autels favoris et priaient çà et là, à genoux sur les dalles, tandis que le frère portier qui attendait pour fermer l’abbaye remuait ses clefs, donnait aux visiteurs le signal du départ.
+   Signalé    : bas côtés
+   Proposition: bas-côtés / bas-côté
+   Verdict    : 
+
+5.
+   Phrase     : Comme j’ai recommandé à Philippe de me prévenir, il me télégraphie : [[Tuerai]] cochon samedi.
+   Signalé    : Tuerai
+   Proposition: Tuera / Tuerait
+   Verdict    : 
+
+6.
+   Phrase     : Ensuite, après s’être lavé et pendant qu’il se [[rhabillaient]], les deux hommes convinrent à mi-voix d’une prochaine rencontre pour deux jours plus tard, le jeune homme promettant même d’apporter un peu plus d’argent.
+   Signalé    : rhabillaient
+   Proposition: rhabillait
+   Verdict    : 
+
+7.
+   Phrase     : Alors qu’elles picoraient dans les arbres, il les a [[comptées]] et n’en a trouvé que sept.
+   Signalé    : comptées
+   Proposition: comptés
+   Verdict    : 
+
+8.
+   Phrase     : L’évêque de Digne, sous cet air doux et candide qui ne se démentait jamais, faisait parfois des choses grandes, hardies et magnifiques, sans paraître même [[s’en]] douter.
+   Signalé    : s’en
+   Proposition: sans
+   Verdict    : 
+
+9.
+   Phrase     : À l’époque il y avait encore les [[turcs]].
+   Signalé    : turcs
+   Proposition: Turcs
+   Verdict    : 
+
+10.
+   Phrase     : [[Au dehors]], leur recueillement persista.
+   Signalé    : Au dehors
+   Proposition: Au-dehors
+   Verdict    : 
+
+11.
+   Phrase     : C’était une petite fille blonde, maigre et charmante, aux fins cheveux [[ondulant]] comme de petits flots autour du front étroit et limpide, de fins sourcils sur des paupières un peu lourdes, les yeux d’un bleu de pervenche, un nez délicat aux narines palpitantes, les tempes légèrement creusées, le menton capricieux, une bouche mobile, spirituelle et voluptueuse, aux coins un peu relevés, le sourire « Parmigianninesque » d’un petit faune très pur.
+   Signalé    : ondulant
+   Proposition: ondulants
+   Verdict    : 
+
+12.
+   Phrase     : Puis-je dire à celle que j’aime qu’elle [[doit]] être la femme d’autrui ?
+   Signalé    : doit
+   Proposition: doive / dût
+   Verdict    : 
+
+13.
+   Phrase     : « Quand le général nous eut [[interdit]] de dépenser la poudre à fusiller les Chinois, on les empilait dans les fosses des rizières et on cassait les têtes à coups de crosse de peur de fausser les baïonnettes…
+   Signalé    : interdit
+   Proposition: interdits / interdites
+   Verdict    : 
+
+14.
+   Phrase     : C’était une abomination que [[sa]] sans cœur de mère ne s’en souciât pas davantage.
+   Signalé    : sa
+   Proposition: ça
+   Verdict    : 
+
+15.
+   Phrase     : Jacqueline et Simone se confiaient tout : preuve évidente qu’elles ne sentaient pas [[grand’chose]] ; c’était même le meilleur moyen pour n’avoir jamais un sentiment profond.
+   Signalé    : grand’chose
+   Proposition: grand-chose
+   Verdict    : 
+
+16.
+   Phrase     : Désormais, j’avais une raison de plus de m’accrocher, de toutes mes forces, à cette tâche où se [[concrétisait]] maintenant non seulement mes propres espérances, mes encore celles du compagnon qui n’était plus là pour m’encourager et qui avait su, si bravement, me tracer ma route…
+   Signalé    : concrétisait
+   Proposition: concrétisaient
+   Verdict    : 
+
+17.
+   Phrase     : » dit Georges qui [[été]] chargé de s’occuper des poules le lendemain.
+   Signalé    : été
+   Proposition: était / étaient
+   Verdict    : 
+
+18.
+   Phrase     : Le bon Dieu bénit le ménage des jeunes époux[[ car]] ils eurent de nombreux enfants, beaux et bons comme leur mère et braves comme leur père.
+   Signalé    :  car
+   Proposition: , car
+   Verdict    : 
+
+19.
+   Phrase     : Et [[puis après]], bernique !
+   Signalé    : puis après
+   Proposition: puis / après / ensuite
+   Verdict    : 
+
+20.
+   Phrase     : supplia-t-elle, sa tête [[roulant]] de droite et de gauche sur l’oreiller.
+   Signalé    : roulant
+   Proposition: roulante
+   Verdict    : 
+
+21.
+   Phrase     : Les Anglais et les Écossais soutenaient que c’était un devoir pour tout Canadien de prêter main forte aux armées de la [[Grande Bretagne]] ; les Français et Métis rétorquaient que le Canada n’avait rien à voir dans les démêlés de l’Angleterre.
+   Signalé    : Grande Bretagne
+   Proposition: Grande-Bretagne
+   Verdict    : 
+
+22.
+   Phrase     : Je craignais que M. Fauvet revint au Beffroi avant elle ; [[quelle]] aurait été son inquiétude alors !
+   Signalé    : quelle
+   Proposition: qu’elle
+   Verdict    : 
+
+23.
+   Phrase     : — Si vous aviez pas été la, mongsieur Bâbette, ainsi que d’autres Français dans [[le]] salle, je crois je serais été obéi…
+   Signalé    : le
+   Proposition: la
+   Verdict    : 
+
+24.
+   Phrase     : « Jamais par la pensée, jamais par la parole, jamais, ô dieux, je n’ai [[abandonne]] mon maître.
+   Signalé    : abandonne
+   Proposition: abandonné
+   Verdict    : 
+
+25.
+   Phrase     : Elle s’appelait la M. [[24365]], et comme Barbet remarquait :
+   Signalé    : 24365
+   Proposition: 24 365
+   Verdict    : 
+
+26.
+   Phrase     : Mais ayant été ingénieur, j’ai conduit le train, avec plaisir même, comme le chose ancienne que on retrouve, et je [[ai]] arrivé à l’heure, les chevaux ayant bu et tout étant bien.
+   Signalé    : ai
+   Proposition: suis
+   Verdict    : 
+
+27.
+   Phrase     : Non contente de ce que Richelieu avait fait, elle ajouta encore au luxe des ornements qu’il avait prodigués, et confia le soin de ces embellissements intérieurs à Jacques Le Mercier, son architecte, et à Vouet, qui se [[pro]]- clamait lui-même le premier peintre de l’Europe.
+   Signalé    : pro
+   Proposition: (aucune)
+   Verdict    : 
+
+28.
+   Phrase     : On se sent un renégat à ne plus les avoir, et toute parole contre elles [[semble]] un blasphème.
+   Signalé    : semble
+   Proposition: semblent
+   Verdict    : 
+
+29.
+   Phrase     : V’[[la]] un chien qui vous causera jamais d’embêtements en prenant froid.
+   Signalé    : la
+   Proposition: là
+   Verdict    : 
+
+30.
+   Phrase     : j’ai des romains, des [[romaines]] (ici un mot illisible), et toute la suite.
+   Signalé    : romaines
+   Proposition: Romaines
+   Verdict    : 
+
+31.
+   Phrase     : Ils ont, sans doute, succombé dans la lutte[[ car]] je ne les ai plus revus.
+   Signalé    :  car
+   Proposition: , car
+   Verdict    : 
+
+32.
+   Phrase     : qui [[entrez]] dans les yeux des oiseaux, dans le cœur confit de la pervenche, dans les mille petites fenêtres du bonheur…
+   Signalé    : entrez
+   Proposition: entrent
+   Verdict    : 
+
+33.
+   Phrase     : — Mais, dit-il, le conducteur du machine il accourut à son camarade ; il dit ce était sauvage, et pour me punir, il conduirait plus le train du tout, car le liberté, [[le ]]égalité, le fraternité, et enfin vive le France !…
+   Signalé    : le 
+   Proposition: l’
+   Verdict    : 
+
+34.
+   Phrase     : Aussi, comment avait-il osé espérer qu’une jeune fille si gentille, si belle, si parfaite, [[eut]] été libre de tout engagement ?…
+   Signalé    : eut
+   Proposition: eût
+   Verdict    : 
+
+35.
+   Phrase     : C’[[est-y]] possible !
+   Signalé    : est-y
+   Proposition: sois-y / soyons-y / soyez-y
+   Verdict    : 
+
+36.
+   Phrase     : vous savez, son collier avec [[une]] L et un P en argent ?
+   Signalé    : une
+   Proposition: un
+   Verdict    : 
+
+37.
+   Phrase     : Marie avait un mouvement singulier, la tête un peu basse, la poitrine serrée et, cueillant à [[poignées]] les fruits gonflés de l’arbre, les amassait sous son manteau, n’en parlait pas et les apportait le soir au couvent.
+   Signalé    : poignées
+   Proposition: poigner
+   Verdict    : 
+
+38.
+   Phrase     : [[Marie la]] frisée, qui avait pris le Rappel, cherchait des assassinats et des suicides au milieu de la prose des derniers romantiques.
+   Signalé    : Marie la
+   Proposition: Marie-la
+   Verdict    : 
+
+39.
+   Phrase     : J’eus honte des signes de faiblesse que je donnais, et je forçai mon visage au sourire [[d’]]hyène que je voyais sur le visage de mes proches.
+   Signalé    : d’
+   Proposition: de 
+   Verdict    : 
+
+40.
+   Phrase     : On dit qu’elle a quatre-vingt-dix ans[[ mais]] elle-même ne sait plus bien son âge.
+   Signalé    :  mais
+   Proposition: , mais
+   Verdict    : 
+
+41.
+   Phrase     : car [[je ]]aurais fait ficeler…
+   Signalé    : je 
+   Proposition: j’
+   Verdict    : 
+
+42.
+   Phrase     : — Mais, dit-il, le conducteur du machine il accourut à son camarade ; il dit ce [[était]] sauvage, et pour me punir, il conduirait plus le train du tout, car le liberté, le égalité, le fraternité, et enfin vive le France !…
+   Signalé    : était
+   Proposition: étai / été
+   Verdict    : 
+
+43.
+   Phrase     : la Métisse n’avait pu, avec la reconnaissance naturelle qui enveloppait tant d’autres qualités exquises, oublier les soins [[dévouées]], si touchants dont l’avaient presque gâtée les Lorrain.
+   Signalé    : dévouées
+   Proposition: dévoués
+   Verdict    : 
+
+44.
+   Phrase     : — Tu vas voir, m’[[amour]], nous allons bien jouir, attends, je vais mettre un oreiller, tiens, là, puis les couvertures encore, sous tes reins, écarte bien tes jolies jambes, ma chérie.
+   Signalé    : amour
+   Proposition: (aucune)
+   Verdict    : 
+
+45.
+   Phrase     : [[Par ci, par là]], il pouvait peut-être avoir une sorte d’inclination à la tendresse paternelle ; mais c’était passager.
+   Signalé    : Par ci, par là
+   Proposition: Par-ci par-là / Par-ci, par-là
+   Verdict    : 
+
+46.
+   Phrase     : — Tu vas voir, m’amour, nous allons bien jouir, attends, je vais mettre un oreiller, tiens, là, puis les couvertures encore, sous tes reins, [[écarte]] bien tes jolies jambes, ma chérie.
+   Signalé    : écarte
+   Proposition: écartent
+   Verdict    : 
+
+47.
+   Phrase     : Je vous l’ai déjà dit, on ne parlait même plus de lui, lorsqu’un beau jour des paysans effarés [[arrivèrent]] en courant au village :
+   Signalé    : arrivèrent
+   Proposition: arriva
+   Verdict    : 
+
+48.
+   Phrase     : Il y eut plus de trois [[cent]] invités.
+   Signalé    : cent
+   Proposition: cents
+   Verdict    : 
+
+49.
+   Phrase     : Sa robe, son chapeau très [[simples]], prouvaient son peu d’estime pour l’opinion des inconnus.
+   Signalé    : simples
+   Proposition: simple
+   Verdict    : 
+
+50.
+   Phrase     : Elle s’appelait [[la]] M. 24365, et comme Barbet remarquait :
+   Signalé    : la
+   Proposition: le
+   Verdict    : 
+
+51.
+   Phrase     : pine de maître, si l’on peut dire, et au contact de ses longues parties pendantes, je me mis à jouir, mais à jouir me [[une]] possédée !
+   Signalé    : une
+   Proposition: (aucune)
+   Verdict    : 
+
+52.
+   Phrase     : « Dire à [[grand’mère]] pour la Norinière » ?…
+   Signalé    : grand’mère
+   Proposition: grand-mère
+   Verdict    : 
+
+53.
+   Phrase     : À part la Gazette de France, qui enregistrait les faits et gestes officiels du jeune roi, les premiers renseignements que nous avons sur lui nous sont donnés par Louis-Henri de Loménie, fils de ce comte de Brienne qui avait succédé à Chavigny dans sa charge de secrétaire d’[[état]].
+   Signalé    : état
+   Proposition: État
+   Verdict    : 
+
+54.
+   Phrase     : Un roi dit un jour : « Je veux faire fabriquer un grand tambour dont les sons puissent ébranler les airs au point de s’entendre jusqu’à la distance de cent [[li]] (dix lieues).
+   Signalé    : li
+   Proposition: lis
+   Verdict    : 
+
+55.
+   Phrase     : [[Marie la]] frisée, qui venait de passer l’index sur le palissandre d’un meuble, montra son doigt blanc de poussière avec un sourire qui signifiait : « Il y a bien quinze jours qu’on n’a plus nettoyé ici !
+   Signalé    : Marie la
+   Proposition: Marie-la
+   Verdict    : 
+
+56.
+   Phrase     : — Ainsi, dit le major, le maître de station, il vint et fièrement, me fit le déclaratione [[que ]]il opposait aux chevaux qu’ils boivent.
+   Signalé    : que 
+   Proposition: qu’
+   Verdict    : 
+
+57.
+   Phrase     : Ressentant de l’amour pour Marthe, j’en ôtais à [[René]], à mes parents, à mes sœurs.
+   Signalé    : René
+   Proposition: Renaître
+   Verdict    : 
+
+58.
+   Phrase     : [[et]] Philippe le bouche avec un peu de paille tortillée.
+   Signalé    : et
+   Proposition: Et
+   Verdict    : 
+
+59.
+   Phrase     : Il l’a [[ravie]] aux dieux.
+   Signalé    : ravie
+   Proposition: ravi
+   Verdict    : 
+
+60.
+   Phrase     : Sais-tu ce qu’il y a, ma douce, tu [[est]] fatiguée…
+   Signalé    : est
+   Proposition: es
+   Verdict    : 
+
+61.
+   Phrase     : Un rayon de lune éclairait le portrait d’Erminia : on eût dit qu’elle était [[là]] vivante, entourée d’un nimbe argenté, devant son assassin qu’elle accablait sous le poids du remords.
+   Signalé    : là
+   Proposition: la
+   Verdict    : 
+
+62.
+   Phrase     : Et voici qu’elle s’arrête ; de surprise, ses yeux s’agrandissent ; ses regards ne quittent point un côté de la salle : elle y voit de nombreux princes qui, tous, [[ont]] la figure de Nala.
+   Signalé    : ont
+   Proposition: on
+   Verdict    : 
+
+63.
+   Phrase     : Nous liquidâmes joyeusement les « [[piqué]] machine » et les « cousu main »…
+   Signalé    : piqué
+   Proposition: piqués
+   Verdict    : 
+
+64.
+   Phrase     : Vous vous étonnerez par surcroît, que, n’éprouvant à l’égard des femmes que deur, il me [[fût]] possible, au contact de celle-ci, tout affreuse qu’elle fût, d’aboutir à cette érection que ne suscitait en moi que l’approche du mâle.
+   Signalé    : fût
+   Proposition: fut
+   Verdict    : 
+
+65.
+   Phrase     : [[Au dehors]], les grandes routes se remplirent d’enfants et de mères qui mendiaient.
+   Signalé    : Au dehors
+   Proposition: Au-dehors
+   Verdict    : 
+
+66.
+   Phrase     : elle ne souffre pas[[,…]]
+   Signalé    : ,…
+   Proposition: …
+   Verdict    : 
+
+67.
+   Phrase     : Regardant l’heure à sa montre ensuite, il constata qu’il était huit [[heures]] moins quart.
+   Signalé    : heures
+   Proposition: (aucune)
+   Verdict    : 
+
+68.
+   Phrase     : Front, joues, nez, menton, oreilles, tout était badigeonné d’[[un]] rose acre que décrépissaient d’innombrables bourgeons à duvet pâle, vernis de sève comme ceux d’une jeune vigne en avril.
+   Signalé    : un
+   Proposition: une
+   Verdict    : 
+
+69.
+   Phrase     : [[Dés]] que l’auto fut en route, Barbet, médusé par la ténacité de ce serviteur roublard autant que par la riposte flegmatique du major, Barbet ne pensa même pas à regarder Amiens qu’on traversait.
+   Signalé    : Dés
+   Proposition: Dès
+   Verdict    : 
+
+70.
+   Phrase     : — Les hommes l’affirment[[, »]] répondit Narada.
+   Signalé    : , »
+   Proposition:  », /  »
+   Verdict    : 
+
+71.
+   Phrase     : Puis le coupable a été mis à la porte avec défense de se réfugier à la cuisine, [[où]] Fine, pitoyable éducatrice, ne manquerait pas de le cajoler et de le bourrer de confitures.
+   Signalé    : où
+   Proposition: ou
+   Verdict    : 
+
+72.
+   Phrase     : j’ai des [[romains]], des romaines (ici un mot illisible), et toute la suite.
+   Signalé    : romains
+   Proposition: Romains
+   Verdict    : 
+
+73.
+   Phrase     : Mais ayant été ingénieur, j’ai conduit le train, avec plaisir même, comme le chose ancienne [[que ]]on retrouve, et je ai arrivé à l’heure, les chevaux ayant bu et tout étant bien.
+   Signalé    : que 
+   Proposition: qu’
+   Verdict    : 
+
+74.
+   Phrase     : Je vécus des heures très dures où je [[man]]- quai souvent du nécessaire.
+   Signalé    : man
+   Proposition: (aucune)
+   Verdict    : 
+
+75.
+   Phrase     : Couchée sur le dos et cuisses largement [[écartée]], elle se faisait baiser avec un plaisir évident, bien que la queue de leur invité soit d’un calibre bien plus modeste que celle dont son mari la régalait d’habitude.
+   Signalé    : écartée
+   Proposition: écartées
+   Verdict    : 
+
+76.
+   Phrase     : Ils ont commencé sur le champ à lui donner un nom, à l’appeler Pisto, Skopo, Flox, comme s’il était [[là devant]] eux.
+   Signalé    : là devant
+   Proposition: là-devant
+   Verdict    : 
+
+77.
+   Phrase     : que d’autres, plus « costauds », n’auraient peut-être pu fournir, pour que je ne [[crois]] pas trop m’avancer en l’affirmant !…
+   Signalé    : crois
+   Proposition: croie
+   Verdict    : 
+
+78.
+   Phrase     : Elle s’estime beaucoup[[ mais]] elle ne s’aime pas.
+   Signalé    :  mais
+   Proposition: , mais
+   Verdict    : 
+
+79.
+   Phrase     : — Mais, dit-il, le conducteur du machine il accourut à son camarade ; il dit ce était sauvage, et pour me punir, il conduirait plus le train du tout, car [[le]] liberté, le égalité, le fraternité, et enfin vive le France !…
+   Signalé    : le
+   Proposition: la
+   Verdict    : 
+
+80.
+   Phrase     : — Quand l’homme vient au monde, repartit le laboureur, il fait un premier pas vers la mort ; la force de l’âge [[est]] le signal du déclin.
+   Signalé    : est
+   Proposition: et
+   Verdict    : 
+
+81.
+   Phrase     : J’enverrai des messagers à travers le monde, et ils appelleront tous les rois à l’assemblée [[où]] Damayanti, fille de Bhima, choisira elle-même un glorieux époux.
+   Signalé    : où
+   Proposition: ou
+   Verdict    : 
+
+82.
+   Phrase     : [[Ce]] faisant ils sont arrivés aux cabanes des enfants.
+   Signalé    : Ce
+   Proposition: Se
+   Verdict    : 
+
+83.
+   Phrase     : Une balle vous frappera [[par derrière]] et vous tomberez sans voir votre assassin.
+   Signalé    : par derrière
+   Proposition: par-derrière
+   Verdict    : 
+
+84.
+   Phrase     : Au cas contraire, mes vers étaient condamnés à rester [[a]] jamais enfouis dans mes cartons.
+   Signalé    : a
+   Proposition: à
+   Verdict    : 
+
+85.
+   Phrase     : — Mais si, mais si, [[grand’mère]] !…
+   Signalé    : grand’mère
+   Proposition: grand-mère
+   Verdict    : 
+
+86.
+   Phrase     : » Affreux mensonge, dont il reste toute la soirée [[consterné]], tant il craint qu’on ne le répète à Germaine.
+   Signalé    : consterné
+   Proposition: consternée
+   Verdict    : 
+
+87.
+   Phrase     : « Ça c’est le [[a]] minuscule.
+   Signalé    : a
+   Proposition: à
+   Verdict    : 
+
+88.
+   Phrase     : Il avait une sœur, marquée comme lui et qui, sur le tard, s’était assagie en épousant un employé de compagnie [[rances]] .
+   Signalé    : rances
+   Proposition: rance
+   Verdict    : 
+
+89.
+   Phrase     : « Environ cent mots par volume[[, »]] écrivait le rédacteur de la partie littéraire ; « et renvoyez-les-moi avec les notices pour lundi à midi au plus tard.
+   Signalé    : , »
+   Proposition:  », /  »
+   Verdict    : 
+
+90.
+   Phrase     : Il cherchait des mots qui eussent l’air [[médités]].
+   Signalé    : médités
+   Proposition: médité
+   Verdict    : 
+
+91.
+   Phrase     : À présent que tous et toutes étaient bien [[convaincus]] qu’ils avaient un génie parmi eux, suivant leur habitude, ils s’évertuaient à l’étouffer.
+   Signalé    : convaincus
+   Proposition: convaincues
+   Verdict    : 
+
+92.
+   Phrase     : Elle jette [[au dehors]] d’elle ce qui lui reste de vapeur, de force, et puis elle est contente.
+   Signalé    : au dehors
+   Proposition: au-dehors
+   Verdict    : 
+
+93.
+   Phrase     : — Eh bien, dit-elle à demi [[voix]], où est-il ?
+   Signalé    : voix
+   Proposition: (aucune)
+   Verdict    : 
+
+94.
+   Phrase     : Un peu [[lasses]], tu penses, nous quittâmes nos positions et, l’une sur l’autre, cuisses contre cuisses, nous nous endormîmes.
+   Signalé    : lasses
+   Proposition: lasse
+   Verdict    : 
+
+95.
+   Phrase     : Là, en buvant du même vin âpre et clair, à la lueur confuse d’un âtre qui achevait de mourir, tantôt sur plusieurs chaises alignées, tantôt sur une table où n’importe quoi de [[roulé]] leur faisait un inconfortable oreiller, tantôt par terre, sur un mauvais manteau à travers lequel le froid du carreau dérougi le faisait frissonner autant que de volupté, une brute splendide se donnait à lui de toutes façons, sous l’étage même où le sommeil de la femme et de l’enfant les contraignait l’un et l’autre à des pas de velours, à des gestes de voleurs, et, tout à coup, à de ces silences convulsifs dont ils s’acharnaient à éteindre le moindre frémissement, bien moins par peur du péril, d’ailleurs toujours possible, que pour mieux tisser autour d’eux une volontaire atmosphère de danger qui donnait plus de prix à leurs diverses jouissances.
+   Signalé    : roulé
+   Proposition: rouler
+   Verdict    : 
+
+96.
+   Phrase     : — J’en ai entendu parler à la [[grand’mère]] de ma nourrice, repris-je ; elle le tenait pour sorcier.
+   Signalé    : grand’mère
+   Proposition: grand-mère
+   Verdict    : 
+
+97.
+   Phrase     : Quand j’eus donné ma leçon à mon élève, je le ramenai dîner avec ses parents ; il y avait plusieurs étrangers qui parurent surpris, à ma jeunesse, qu’on m’eût [[choisi]] pour instituteur.
+   Signalé    : choisi
+   Proposition: choisie
+   Verdict    : 
+
+98.
+   Phrase     : Lucette baissait les yeux[[ car]] elle se sentait être aux prises de ce séducteur.
+   Signalé    :  car
+   Proposition: , car
+   Verdict    : 
+
+99.
+   Phrase     : Ceci sera le plus important[[ car]] c’est chez les Valaques qu’ils s’approvisionnent.
+   Signalé    :  car
+   Proposition: , car
+   Verdict    : 
+
+100.
+   Phrase     : Il se [[rappelait des]] nuits pareilles, les nuits studieuses de sa vingtième année où, quand il préparait d’arides examens, de si beaux rêves veillaient avec lui, voletant autour de la lampe comme des papillons enivrés.
+   Signalé    : rappelait des
+   Proposition: rappelait les
+   Verdict    : 

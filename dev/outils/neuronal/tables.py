@@ -73,6 +73,12 @@ for (o, lem, t), F in list(flex.items()):
         for w in set(v for v in G.values() if v) | Q:
             for c, v in G.items():
                 if v and v != w and not (c == 8 and w in Q): alt[w].setdefault(c, v)
+# verbes en -ir, -re, -oir : infinitif, participe et passé simple (« rougir / rougi / rougit / rougirent »)
+for (o, lem, t), F in list(flex.items()):
+    if t == 'x' and re.search('(?:ir|re)$', lem) and 'Y' in F and lem in ident and lem not in ('être', 'avoir'):
+        I = flex.get(('V', lem, 'Is'), {}); pp_ = seul(flex.get(('Q', lem, ''), {}).get('ms', ()), ''); s3 = seul(I.get('3s', ()), ''); p3 = seul(I.get('3p', ()), '')
+        for w, c, v in [(x, 7, lem) for x in (pp_, s3, p3)] + [(lem, 8, pp_), (lem, 1, s3), (lem, 2, p3), (s3, 8, pp_), (pp_, 1, s3)]:
+            if w and v and w != v and w in ident and not (c == 8 and w in {x for S in flex.get(('Q', lem, ''), {}).values() for x in S}): alt[w].setdefault(c, v)
 for f in HOMO:
     for w in f:
         if w in ident:
