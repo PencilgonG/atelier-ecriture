@@ -70,9 +70,33 @@ function coherent(t,R){
         const sur=neuf.filter(y=>y.s<s+v.length&&s<y.e).length;if(!sur&&(!bon||neuf.length<bon.nb))bon={v,txt,ap,n,nb:neuf.length};if(bon&&!bon.nb)break}
       if(bon){if(bon.v!==x.sug[0])x.sug=[bon.v,...x.sug.filter(y=>y!==bon.v)];cur=bon.txt;av=bon.ap;dec.push([x.s,bon.n])}else x.doute=true}}
   return R.filter(x=>!sortis.has(x))}
+/* petit modèle neuronal : il propose, les règles et l'analyseur valident. avis : [début, fin, [[forme, marge], …]] par mot à formes voisines.
+   – une alerte douteuse que le modèle propose aussi devient certaine ;
+   – une faute que lui seul voit n'est certaine que si l'analyseur ou le modèle de contexte est du même avis, sinon « À vérifier » ;
+   – une alerte certaine qu'il juge très improbable redevient un doute */
+const LOIN=+(self.__loin??3.5);
+const NR={sur:1,seul:3.5,seulAN:2,doute:2,contexte:-1,veto:-7};
+function neurone(t,R,avis){if(!avis)return R;const N=s=>(s||'').toLowerCase().replace(/’/g,"'"),maj=(w,f)=>/^\p{Lu}/u.test(w)?f[0].toUpperCase()+f.slice(1):f;let an=null;
+  for(const[s,e,L]of avis){if(!L||!L.length)continue;let[f,m]=L[0];const w=t.slice(s,e),av0=t.slice(0,s);
+    /* mot détaché après une virgule, ou « qui » loin de son nom : plusieurs lectures possibles, il faut être bien plus sûr */
+    if(/,\s*(?:\p{L}+ment\s+|très\s+|plus\s+|si\s+)?$/u.test(av0)||/(?:,|(?<!\p{L})et\s[^,.;]*)\s+qui\s+(?:(?:ne|se|me|te|le|la|les|lui|leur|y|en)\s+|[nsmtl][’']\s*)*$/iu.test(av0)||/r$/.test(w)&&/é$/.test(f)&&/(?<!\p{L})(?:le|la|l[’']|un|une)\s*\p{L}+\s+$/iu.test(av0))m-=LOIN;
+    const x=R.find(y=>y.s<e&&s<y.e&&!MINEUR.test(y.rule||''));
+    if(x){if(x.s!==s||x.e!==e)continue;const meme=N((x.sug||[])[0])===N(f),p={...x,sug:[maj(w,f)]};
+      if(x.doute&&meme&&m>=(DEUX.test(N(w))?5:NR.sur)&&!RG.hesite(t,p)&&!RG.tolere(t,{...p})&&!((an=an||AN.verifie(t)).peut&&an.peut.has(s))){x.doute=false;x.nr=m}
+      else if(!x.doute&&m<NR.veto&&FAMNR.test(x.rule||'')&&L.some(([g])=>N(g)===N((x.sug||[])[0]))&&!(an=an||AN.verifie(t)).some(y=>y.s===s&&N(y.sug[0])===N((x.sug||[])[0])))x.doute=true;
+      else if(!x.doute&&!meme&&m>=3&&!((SP.getMorph((x.sug||[])[0]||'')||[]).some(r=>/:3p/.test(r))&&(SP.getMorph(f)||[]).some(r=>/:3p/.test(r)))&&(x.sug||[]).slice(1,4).some(g=>N(g)===N(f)))x.sug=[maj(w,f),...x.sug.filter(g=>N(g)!==N(f))];
+      continue}
+    if(m<NR.doute||/^\p{Lu}/u.test(w)&&!/(?:^|[.!?…:«—–]\s*)$/.test(t.slice(0,s)))continue;const p={s,e,sug:[maj(w,f)],rule:'n_modele'};if(RG.hesite(t,p))continue;let tol=0;try{tol=RG.tolere(t,{...p,rule:'c_modele'})}catch(z){}if(tol===1)continue;
+    const v=CX.marge(t,p);if(!an)try{an=AN.verifie(t)}catch(z){an=[]}if(an.vrai&&an.vrai.has(s))continue;const a=an.some(y=>y.s===s&&y.e===e&&N(y.sug[0])===N(f)),ok=v>-9&&v>=NR.contexte;if(!ok&&!a)continue;
+    const sur=!tol&&!(DEUX.test(N(w))&&m<5)&&!(an.peut&&an.peut.has(s))&&(ok&&m>=NR.seul||a&&m>=NR.seulAN);const msg=/[êéè]|er$|é$/.test(f)&&/(?:er|é|ait|ez)$/.test(w)?'Ici, c’est une autre forme du verbe qui convient.':'Dans cette phrase, « '+f+' » convient mieux que « '+w.toLowerCase()+' ».';R.push({...p,msg,cat:catNR(w,f),doute:!sur,nr:m})}
+  return R.sort((a,b)=>a.s-b.s)}
+/* mots dont les deux écritures se tiennent souvent : il faut être bien plus sûr */
+const DEUX=/^(?:ou|où|ces|ses|leurs?|la|là|et|est|.*r(?:a|ont|ait|aient))$/;
+const FAMNR=/_gn_|ppas|conj_|conf_|infi_|^[ca]_|^m_(?:epithete|adj_|sujet|qui|etait|attribut)/;
+const catNR=(w,f)=>{const k=SP.getMorph(w.toLowerCase())||[],g=SP.getMorph(f)||[],t=(l,r)=>l.some(x=>r.test(x));return t(k,/:[AQ]\b/)&&t(g,/:[AQ]\b/)&&!t(g,/:Y\b/)?t(k,/:Q\b/)?'participe passé':'adjectif':t(k,/:3s|:3p/)&&t(g,/:3s|:3p/)&&t(k,/:V/)&&t(g,/:V/)&&w.slice(0,2).toLowerCase()===f.slice(0,2)?'accord sujet-verbe':t(g,/:Y\b|:Q\b|:Iq/)?'conjugaison':'homophones'};
 const sansVoisins=R=>R.filter(x=>!(x.voisin&&x.doute));
 self.__gl={
- check(paras){return paras.map(t=>{const g=[],sp=[];if(t&&t.trim()){try{for(const k of SP.parseParagraph(t))sp.push({s:k.nStart,e:k.nEnd,w:k.sValue})}catch(err){}}if(!t||!t.trim())return{g,sp};let R=remarques(t);try{R=coherent(t,R)}catch(e){console.error('corrections',e)}R=sansVoisins(R);return{g:R,sp:sp.filter(x=>!R.some(y=>/^m_pronominal/.test(y.rule)&&y.s===x.s))}})},
+ check(paras){return paras.map(t=>{const g=[],sp=[];if(t&&t.trim()){try{for(const k of SP.parseParagraph(t))sp.push({s:k.nStart,e:k.nEnd,w:k.sValue})}catch(err){}}if(!t||!t.trim())return{g,sp};let R=remarques(t);try{R=coherent(t,R)}catch(e){console.error('corrections',e)}R=sansVoisins(R);if(self.__avis)try{R=neurone(t,R,self.__avis[t])}catch(e){console.error('modèle neuronal',e)}return{g:R,sp:sp.filter(x=>!R.some(y=>/^m_pronominal/.test(y.rule)&&y.s===x.s))}})},
  suggest(w,avant){try{return RG.suggere(w,avant||'')}catch(e){console.error('suggestions',e);return[]}},
  known(w){try{return SP.isValid(w)}catch(e){return true}},
  morph(words){return words.map(w=>{try{return (SP.getMorph(w)||[]).map(String)}catch(e){return[]}})},

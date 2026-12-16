@@ -59,3 +59,16 @@ La lecture d'un livre de 100 000 mots prend aujourd'hui environ 15 s. Avec le mo
 - Corpus : 529 millions de mots, sans les romans des tests ni les 40 livres du contrôle (retirés en entier).
 - Essai de 7 minutes (5 % du programme) : environ 70 % des accords sujet-verbe repérés sans seuil de prudence, participes 37 %. Trop de fausses alertes à ce stade.
 - Scripts : `dev/outils/neuronal/` ; données et poids hors dépôt.
+
+## Résultat de la taille S (16/12/2026, 2,75 milliards de mots lus)
+Validation croisée (`neurone()` dans `gl-worker.js`), avis du modèle calculés d'avance (`AVIS=avis.json`) : **pas encore branché dans l'app**.
+
+| | Publié | Règles revues | Règles + modèle S |
+|---|---|---|---|
+| Contrôle à l'aveugle, fautes vues | 90,83 % | 90,80 % | **92,60 %** |
+| 1re correction juste | 98,57 % | 98,76 % | **98,91 %** |
+| Alertes sur textes publiés (hors graphies anciennes) | 216 (sans mise à part) | 146 | **129** |
+| Ambiguës annoncées (contrôle) | 27/821 | 26/821 | 26/821 |
+
+Règle d'arrêt (gain d'au moins 1 point) : franchie. Les fautes glissées du banc ressemblent à celles de l'entraînement : le gain réel doit être confirmé par un examen externe.
+Reste à faire : exécution dans le navigateur (assistant séparé, jamais sur iPhone/iPad), premier passage en arrière-plan, puis paragraphes modifiés seulement.

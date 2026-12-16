@@ -10,6 +10,7 @@ class Worker{constructor(f){const moi=this,blobs=new Map();
     fetch:async u=>{const p=path.join(RACINE,new URL(u).pathname);return{ok:fs.existsSync(p),text:async()=>lit(p),arrayBuffer:async()=>{const b=fs.readFileSync(p);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}}},
     postMessage:d=>setImmediate(()=>moi.onmessage&&moi.onmessage({data:d}))});
   ctx.self=ctx;ctx.importScripts=(...l)=>l.forEach(u=>vm.runInContext(blobs.get(u)??lit(path.join(RACINE,u)),ctx,{filename:u}));
+  if(process.env.AVIS)ctx.__avis=JSON.parse(lit(process.env.AVIS)); // avis du modèle neuronal calculés d'avance (essais)
   this.ctx=ctx;vm.runInContext(lit(path.join(RACINE,f)),ctx,{filename:f})}
   postMessage(d){this.ctx.onmessage({data:d})}}
 module.exports=async function(){
