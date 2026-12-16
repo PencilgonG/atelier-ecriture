@@ -182,5 +182,12 @@
 {"regle":"m_tous_toutes","mot":"tout","texte":"La découverte des mines d’or changeait du tout au tout la situation."},
 {"regle":"m_tous_toutes","mot":"tout","texte":"À la suite des longs récits qu’elle se fit faire par eux et par les vieux jardiniers, témoins fort impartiaux, il lui sembla qu’elle n’aimait plus du tout sa mère."},
 {"regle":"m_tous_toutes","mot":"tout","texte":"Ces barons du vieux temps n’avaient point deviné du tout les théories des Malthus et des Schopenhauer."},
-{"regle":"m_tous_toutes","mot":"tout","texte":"À la suite des longs récits qu’elle se fit faire par eux et par les vieux jardiniers, témoins fort impartiaux, il lui sembla qu’elle n’aimait plus du tout sa mère."}
+{"regle":"m_tous_toutes","mot":"tout","texte":"À la suite des longs récits qu’elle se fit faire par eux et par les vieux jardiniers, témoins fort impartiaux, il lui sembla qu’elle n’aimait plus du tout sa mère."},
+{"regle":"m_qui","mot":"punis","texte":"Les lâches ont la crainte pour châtiment ; c’est toi qui punis les braves."},
+{"regle":"pp_cod_pronom","mot":"raconté","texte":"— Ce n’est pas mal ce qu’il nous a raconté là !"},
+{"regle":"la","mot":"là","texte":"Mais le clergé était là, désolé, suppliant."},
+{"regle":"la","mot":"là","texte":"Elle était là, immobile, impatiente, embrasée."},
+{"regle":"la","mot":"là","texte":"Le malheureux était là, affalé, les yeux vagues, perdu…"},
+{"regle":"toi_qui","mot":"restes","texte":"Ô Zarathoustra, toi qui restes caché, destructeur sans colère, saint dangereux, — tu es un coquin !"},
+{"regle":"toi_qui","mot":"voyages","texte":"— Et toi, répondit-elle, toi qui voyages, ne céderas-tu pas aux occasions, à l’entraînement ?"}
 ]
