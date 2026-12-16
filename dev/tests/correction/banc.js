@@ -49,8 +49,11 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   console.log(`  Accents oubliés (${acc.n} mots tirés des romans) : bon mot en 1re suggestion ${pct(acc.premiere,acc.n).toFixed(1)} %, dans les trois premières ${pct(acc.trois,acc.n).toFixed(1)} %.`);
   // fautes injectées dans les romans : le juge de la généralisation (injection.js en donne le détail)
   const inj=(await require('./injection.js')(M)).cas,compte=l=>{const C=l.filter(c=>!c.ambigu),A=l.filter(c=>c.ambigu);return{fautes:C.length,detectees:C.filter(c=>c.vu).length,premiere:C.filter(c=>c.vu&&c.premiere).length,pieges:A.length,fausses:A.filter(c=>c.vu).length}};
-  const I={essai:compte(inj.filter(c=>c.lot==='essai')),controle:compte(inj.filter(c=>c.lot==='controle'))};
-  console.log(`  Fautes injectées dans les romans : essai ${pct(I.essai.detectees,I.essai.fautes).toFixed(1)} %, contrôle ${pct(I.controle.detectees,I.controle.fautes).toFixed(1)} % vues (${I.essai.fautes+I.controle.fautes} fautes certaines) ; 1re correction juste : ${pct(I.essai.premiere,I.essai.detectees).toFixed(1)} % et ${pct(I.controle.premiere,I.controle.detectees).toFixed(1)} % des annoncées ; ambiguës annoncées à tort : ${I.essai.fausses}/${I.essai.pieges} et ${I.controle.fausses}/${I.controle.pieges}.`);
+  const I={essai:compte(inj.filter(c=>c.lot==='essai')),ancien:compte(inj.filter(c=>c.lot==='ancien')),controle:compte(inj.filter(c=>c.lot==='controle'))};
+  // contrôle à l'aveugle : textes publiés laissés tels quels, on ne donne que le nombre d'alertes
+  const av=require('./controle.json').flatMap(x=>x.paragraphes),aveugle={phrases:av.reduce((a,t)=>a+M.NLP.sentences(t).length,0),fausses:(await M.remarques(av,true)).reduce((a,l)=>a+l.filter(i=>i.t==='gram'&&!i.minor).length,0)};
+  for(const[n,c]of[['essai',I.essai],['ancien contrôle',I.ancien],['CONTRÔLE',I.controle]])console.log(`  ${n.padEnd(16)} ${pct(c.detectees,c.fautes).toFixed(2)} % vues (${c.detectees}/${c.fautes}) ; 1re correction juste ${pct(c.premiere,c.detectees).toFixed(2)} % ; ambiguës annoncées ${c.fausses}/${c.pieges}`);
+  console.log(`  CONTRÔLE, textes publiés : ${aveugle.fausses} alertes pour ${aveugle.phrases} phrases, soit ${pct(aveugle.fausses,aveugle.phrases).toFixed(2)} %`);
   if(!opt('bref')){
     const e=ratees.filter(([f])=>f.lot==='essai');console.log(`\nFautes ratées du lot essai (${e.length}) ; lot contrôle : ${ratees.length-e.length}, non détaillées`);
     for(const[f,x]of e)console.log('  '+f.id.padEnd(24)+x.texte.slice(0,f.debut)+'['+f.faux+'→'+f.juste+']'+x.texte.slice(f.fin));
@@ -64,7 +67,8 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   S['(texte de test)']={fautes:texte.n,detectees:texte.vues,premiere:texte.juste,pieges:1,fausses:texte.fausses||0};
   S['(romans)']={fautes:0,detectees:0,premiere:0,pieges:roman.phrases,fausses:roman.fausses};
   S['(accents oubliés)']={fautes:acc.n,detectees:acc.trois,premiere:acc.premiere,pieges:0,fausses:0};
-  S['(fautes certaines, essai)']=I.essai;S['(fautes certaines, contrôle)']=I.controle;
+  S['(fautes certaines, essai)']=I.essai;S['(fautes certaines, contrôle)']=I.ancien;
+  S['(contrôle à l’aveugle, fautes)']=I.controle;S['(contrôle à l’aveugle, textes publiés)']={fautes:0,detectees:0,premiere:0,pieges:aveugle.phrases,fausses:aveugle.fausses};
   const A=fs.existsSync(F)?JSON.parse(fs.readFileSync(F,'utf8')):null,pertes=[];
   for(const n in A||{}){const a=A[n],s=S[n]||{};const moins=k=>pct(s[k]||0,s.fautes)<pct(a[k],a.fautes)-1e-9;
     if(moins('detectees'))pertes.push(n+' : détection');if(moins('premiere'))pertes.push(n+' : 1re correction');if(a.detectees&&s.detectees&&pct(s.premiere,s.detectees)<pct(a.premiere,a.detectees)-.5)pertes.push(n+' : part de 1res corrections justes');if(pct(s.fausses,s.pieges||1)>pct(a.fausses,a.pieges||1)+1e-9)pertes.push(n+' : fausses alertes')}

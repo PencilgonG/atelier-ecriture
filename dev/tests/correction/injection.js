@@ -1,12 +1,14 @@
 // Mesure de généralisation : on injecte des fautes, par familles, dans de vrais romans (romans.json), puis on regarde si elles sont vues.
-//   node injection.js              tableau par catégorie (--familles : par famille) ; chapitres pairs = essai, impairs = contrôle
+//   node injection.js              tableau par catégorie (--familles : par famille) ; romans.json : chapitres pairs = essai, impairs = ancien contrôle
+//   controle.json = contrôle à l'aveugle (40 romans tirés au sort) : CHIFFRES SEULEMENT, ne jamais en afficher le texte ni le détail des alertes
 //   node injection.js --rates x    exemples ratés de la famille x, lot essai SEULEMENT
 // Une faute compte comme vue si une alerte, absente du texte d'origine, touche le mot fautif.
 const MAX=+process.env.MAX||150;                                     // fautes par famille et par lot
 const FINI=/:(?:Ip|Iq|Is|If|K|Sp|Sq)\b/;
 module.exports=async function(M,sansMesure){
   const L=require(process.env.ROMANS||'./romans.json');const items=[];                   // un item = une phrase
-  L.forEach((ch,n)=>ch.paragraphes.forEach(t=>{const dlg=/^\s*[—–-]/.test(t);M.NLP.sentences(t).forEach(x=>{const s=t.slice(x.s,x.e).trim();if(s.length>25&&s.length<320)items.push({s,dlg,lot:n%2?'controle':'essai'})})}));
+  L.forEach((ch,n)=>ch.paragraphes.forEach(t=>{const dlg=/^\s*[—–-]/.test(t);M.NLP.sentences(t).forEach(x=>{const s=t.slice(x.s,x.e).trim();if(s.length>25&&s.length<320)items.push({s,dlg,lot:n%2?'ancien':'essai'})})}));
+  if(!process.env.ROMANS)require('./controle.json').forEach(ch=>ch.paragraphes.forEach(t=>{const dlg=/^\s*[—–-]/.test(t);M.NLP.sentences(t).forEach(x=>{const s=t.slice(x.s,x.e).trim();if(s.length>25&&s.length<320)items.push({s,dlg,lot:'controle'})})}));
   const voc=new Set();items.forEach(x=>{x.T=[...x.s.matchAll(/\p{L}+(?:-\p{L}+)*/gu)].map(m=>({w:m[0],i:m.index}));x.T.forEach(k=>voc.add(k.w.toLowerCase()))});
   const V=[...voc],cand=new Set(V);V.forEach(w=>{if(/ée?s?$/.test(w))cand.add(w.replace(/ée?s?$/,'er'));variantes(w).forEach(v=>cand.add(v))});
   const C=[...cand],tags=await M.GL.morph(C),mor=new Map(C.map((w,k)=>[w,tags[k]||[]]));const a1=(w,re)=>(mor.get(w)||[]).some(x=>re.test(x)),tous=(w,re)=>(mor.get(w)||[]).length>0&&mor.get(w).every(x=>re.test(x));
@@ -36,9 +38,9 @@ module.exports=async function(M,sansMesure){
     '+ infinitif après « et », « ou »':(w,p,n,x,k)=>/^(?:et|ou|ni)$/.test(p)&&F['infinitif → -é'](w)||''};
   for(const n in SUP)F[n]=SUP[n];
   const cas=[];
-  for(const lot of['essai','controle'])for(const n in F){const l=[];for(const x of items){if(x.lot!==lot)continue;
+  for(const lot of['essai','ancien','controle'])for(const n in F){const l=[];for(const x of items){if(x.lot!==lot)continue;
       for(let k=0;k<x.T.length;k++){const t=x.T[k];if(t.w!==t.w.toLowerCase())continue;const f=F[n](t.w,x.T[k-1]?.w||'',x.T[k+1]?.w||'',x,k);if(f){l.push({n,lot,x,deb:t.i,fin:t.i+f.length,w:t.w,f,s:x.s.slice(0,t.i)+f+x.s.slice(t.i+t.w.length)});break}}}
-    const pas=Math.max(1,l.length/MAX);for(let k=0;k<l.length&&cas.length<1e6;k+=pas)cas.push(l[Math.floor(k)])}
+    const pas=Math.max(1,l.length/(lot==='controle'?2*MAX:MAX));for(let k=0;k<l.length&&cas.length<1e6;k+=pas)cas.push(l[Math.floor(k)])}
   const ambigu=require('./ambigu.js')(mor);for(const c of cas)c.ambigu=ambigu(c);
   if(sansMesure)return{cas};
   const bases=[...new Set(cas.map(c=>c.x.s))],av=await M.remarques(bases,true),avant=new Map(bases.map((s,k)=>[s,new Set(av[k].map(i=>(i.rule||i.t)+s.slice(i.s,i.e)))]));
@@ -51,8 +53,8 @@ if(require.main===module)(async()=>{const M=await require('./moteur.js')(),{cas,
   /* tableau par catégorie : ce que l'app annonce comme faute, puis en comptant aussi « À vérifier » */
   const CATEG={'Homophones : a, à':['a → à','à → a'],'Homophones : ou, où':['ou → où','où → ou'],'Homophones : et, est':['et → est','est → et'],'Homophones : ces, ses':['ces → ses','ses → ces'],'Homophones : son/sont, on/ont, ce/se':['son → sont','sont → son','on → ont','ont → on','ce → se','se → ce'],'Homophones : la/là, leur(s), peu/peut':['la → là','là → la','leur → leurs','leurs → leur','peu → peut','peut → peu'],'Homophones : voir, voire':['voir → voire','voire → voir'],
     '-er ou -é':['infinitif → -é','-é → infinitif'],'Accord sujet-verbe':['verbe pluriel → singulier','verbe singulier → pluriel'],'Participe passé accordé':['participe accordé → invariable'],"Accord de l'adjectif":['adjectif féminin → masculin','adjectif pluriel → singulier'],'Concordance des temps':['conditionnel → futur']};
-  const lot=process.argv.includes('--essai')?['essai']:['essai','controle'],pc=(l,f)=>(l.length?(l.filter(f).length/l.length*100).toFixed(0)+' %':'–').padStart(6),sur=c=>c.vu,dt=c=>c.doute&&!c.vu;
+  const lot=process.argv.includes('--essai')?['essai']:['essai','ancien','controle'],pc=(l,f)=>(l.length?(l.filter(f).length/l.length*100).toFixed(0)+' %':'–').padStart(6),sur=c=>c.vu,dt=c=>c.doute&&!c.vu;
   const li=(n,l)=>console.log('  '+n.padEnd(38)+lot.map(x=>{const k=l.filter(c=>c.lot===x),C=k.filter(c=>!c.ambigu),A=k.filter(c=>c.ambigu);return String(C.length).padStart(6)+pc(C,sur)+pc(C,dt)+pc(C.filter(c=>c.vu),c=>c.premiere)+String(A.length).padStart(7)+pc(A,sur)+pc(A,dt)}).join('   |'));
-  console.log('  Fautes injectées dans les romans. Certaines : nombre, annoncées, en plus dans « À vérifier », et, parmi les annoncées, 1re correction proposée juste.\n  Ambiguës (les deux phrases sont correctes) : nombre, annoncées à tort, « À vérifier ».\n  '+' '.repeat(38)+lot.map(x=>(x==='essai'?'   ESSAI  certaines':'   CONTRÔLE certaines').padEnd(27)+'ambiguës      ').join('     '));
+  console.log('  Fautes injectées dans les romans. Certaines : nombre, annoncées, en plus dans « À vérifier », et, parmi les annoncées, 1re correction proposée juste.\n  Ambiguës (les deux phrases sont correctes) : nombre, annoncées à tort, « À vérifier ».\n  '+' '.repeat(38)+lot.map(x=>({essai:'   ESSAI  certaines',ancien:'   ANCIEN certaines',controle:'   CONTRÔLE certaines'}[x]).padEnd(27)+'ambiguës      ').join('     '));
   if(process.argv.includes('--familles'))for(const n of familles)li(n,[...cas,...sup].filter(c=>c.n===n));else for(const n in CATEG)li(n,cas.filter(c=>CATEG[n].includes(c.n)));
   li('TOTAL',cas);if(!process.argv.includes('--familles'))for(const n of new Set(sup.map(c=>c.n)))li(n,sup.filter(c=>c.n===n))})();
