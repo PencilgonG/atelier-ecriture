@@ -20,6 +20,7 @@ TESTS = [  # (fichier, arguments)
     ('longlivre.js', []),
     ('correction/banc.js', ['--bref']),
     ('coherence.js', []),
+    ('parite.py', []),
     ('correction.py', []),
     ('categories.py', []),
     ('coherence.py', []),

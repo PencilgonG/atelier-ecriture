@@ -23,12 +23,36 @@ function maison(t,g){let l=[];try{l=RG.verifie(t)}catch(e){console.error('règle
   /* fausse alerte démentie par le contexte ; simple doute des règles gardé seulement si le contexte est du même avis */
   for(let k=o.length-1;k>=0;k--)if(non.includes(o[k])||o[k].doute&&CX.actif()&&o[k].rule==='m_ou_lieu_general')o.splice(k,1);
   /* à côté d'une autre alerte, le contexte ne parle que s'il est très sûr (« songé à télégraphié » : Grammalecte n'accuse que « à ») */
-  const R=[...o,...c.filter(x=>!o.some(y=>y.s<x.e&&x.s<y.e||(x.doute||x.m<3||/^m_/.test(y.rule||''))&&y.s<=x.e+1&&x.s<=y.e+1))];
+  const R=[...o,...c.filter(x=>!o.some(y=>y.s<x.e&&x.s<y.e))];
+  for(const x of R)if(x.doute&&/^c_/.test(x.rule||'')&&o.some(y=>y.s<=x.e+1&&x.s<=y.e+1))x.voisin=true; // doute collé à une autre alerte : gardé seulement s'il l'explique
   /* les deux écritures se tiennent : jamais une faute annoncée, un simple doute */
   for(const x of R)try{if(!x.doute&&RG.hesite(t,x))x.doute=true}catch(e){console.error('cas ambigus',e)}
-  return R}
+  return RG.arbitre(t,R)}
+/* toutes les remarques de grammaire d'un texte */
+function remarques(t){const g=[];try{for(const e of gc_engine.parse(t,"FR",false,null,false))g.push({s:e.nStart,e:e.nEnd,msg:e.sMessage,sug:(e.aSuggestions||[]).slice(0,6),rule:e.sRuleId,type:e.sType||""})}catch(err){}return maison(t,g)}
+/* chaque correction est essayée, puis la phrase est relue :
+   – une autre alerte disparaît : c'était une conséquence (« il à passé » → seulement « a »), on la retire ;
+   – une nouvelle alerte apparaît : la correction n'est pas bonne, on essaie la suivante ; si aucune ne convient, simple doute */
+const MINEUR=/maj|typo|virg|anciennes_graphies|espace|_tu_|ça_çà/;
+function coherent(t,R){
+  const A=R.filter(x=>!x.doute&&x.sug&&x.sug[0]);if(!A.length)return R;const P=[];{const re=/[^.!?…]*(?:[.!?…]+[\s»”")]*|$)/g;let m;while((m=re.exec(t))&&m[0]){const d=P[P.length-1];if(d&&/(?:^|[\s«—(’'])(?:MM?|Mmes?|Mlles?|Drs?|Me|Mgr|St|Ste|Mrs?|etc|cf|\p{Lu})\.\s*$/u.test(t.slice(d[0],d[1])))d[1]=m.index+m[0].length;else P.push([m.index,m.index+m[0].length])}}
+  const sortis=new Set();
+  for(const[a,b]of P){const l=A.filter(x=>x.s>=a&&x.e<=b);if(!l.length||b-a>1500||l.length>14)continue;const note=x=>{RG.propose(t,x);x.rang=RG.rang(t,x);x.mg=CX.marge(t,x)},ordre=(x,y)=>/^c_/.test(x.rule||'')&&/^c_/.test(y.rule||'')?y.mg-x.mg:x.rang-y.rang||y.mg-x.mg||x.s-y.s;l.forEach(note);l.sort(ordre);
+    let cur=t.slice(a,b),av=remarques(cur).filter(x=>!x.doute);const av0=av,dec=[];const pos=p=>p-a+dec.reduce((z,[q,n])=>z+(q<p?n:0),0);
+    /* plusieurs alertes : celle dont la correction, seule, rend la phrase entière correcte passe devant */
+    const dt=R.filter(x=>x.doute&&x.sug&&x.sug[0]&&/^c_/.test(x.rule||'')&&x.s>=a&&x.e<=b);dt.forEach(x=>{note(x);x.rang+=.5});
+    const INF=/inf|participe_structure/,tri=[...l,...dt].sort((x,y)=>INF.test(x.rule||'')&&INF.test(y.rule||'')?y.mg-x.mg:x.rang-y.rang||y.mg-x.mg||x.s-y.s);
+    if(av.length&&(l.length>1||dt.length))for(const x of tri){if(x.doute&&!l.some(y=>Math.abs(y.s-x.s)<30))continue;if(x===l[0]&&l.length===1)break;if(x.rang>=4.5&&l[0].rang<4.5)break; // changer « ils » en « il » arrangerait tout, mais c'est rarement là qu'est la faute
+      const s=x.s-a,e=x.e-a,v=x.sug[0];if((x.doute||av.some(y=>y.s<e&&s<y.e))&&!remarques(cur.slice(0,s)+v+cur.slice(e)).some(y=>!y.doute&&!MINEUR.test(y.rule||''))){if(x.doute){x.doute=false;x.voisin=false;av=[...av,{s,e,sug:x.sug,rule:x.rule}]}else l.splice(l.indexOf(x),1);l.unshift(x);break}}
+    for(const x of l){const s=pos(x.s),e=s+(x.e-x.s);if(!av.some(y=>y.s<e&&s<y.e||y.s===s)){if(dec.length&&av0.some(y=>y.s<x.e-a&&x.s-a<y.e))sortis.add(x);continue}
+      let bon=null;const Q=x.sug.slice(0,3);for(let z=0;z<Q.length&&z<5;z++){const v=Q[z];const n=v.length-(e-s),txt=cur.slice(0,s)+v+cur.slice(e),ap=remarques(txt).filter(y=>!y.doute),neuf=ap.filter(y=>{if(MINEUR.test(y.rule||''))return false;const p=y.s>=s+v.length?y.s-n:y.s;return y.s<s+v.length&&s<y.e||Math.abs(y.s-s)<25&&!av.some(z=>z.s<=p+1&&p<=z.e+1)});
+        const m=neuf.find(y=>y.s===s&&y.e===s+v.length&&y.sug&&y.sug[0]);if(m&&!Q.includes(m.sug[0])&&m.sug[0]!==cur.slice(s,e))Q.push(m.sug[0]);/* une alerte sur le mot corrigé : mauvaise correction. Ailleurs : peut-être une autre faute, masquée jusque-là, on préfère seulement les corrections qui n'en révèlent pas */
+        const sur=neuf.filter(y=>y.s<s+v.length&&s<y.e).length;if(!sur&&(!bon||neuf.length<bon.nb))bon={v,txt,ap,n,nb:neuf.length};if(bon&&!bon.nb)break}
+      if(bon){if(bon.v!==x.sug[0])x.sug=[bon.v,...x.sug.filter(y=>y!==bon.v)];cur=bon.txt;av=bon.ap;dec.push([x.s,bon.n])}else x.doute=true}}
+  return R.filter(x=>!sortis.has(x))}
+const sansVoisins=R=>R.filter(x=>!(x.voisin&&x.doute));
 self.__gl={
- check(paras){return paras.map(t=>{const g=[],sp=[];if(t&&t.trim()){try{for(const e of gc_engine.parse(t,"FR",false,null,false))g.push({s:e.nStart,e:e.nEnd,msg:e.sMessage,sug:(e.aSuggestions||[]).slice(0,6),rule:e.sRuleId,type:e.sType||""})}catch(err){}try{for(const k of SP.parseParagraph(t))sp.push({s:k.nStart,e:k.nEnd,w:k.sValue})}catch(err){}}return{g:t&&t.trim()?maison(t,g):g,sp}})},
+ check(paras){return paras.map(t=>{const g=[],sp=[];if(t&&t.trim()){try{for(const k of SP.parseParagraph(t))sp.push({s:k.nStart,e:k.nEnd,w:k.sValue})}catch(err){}}if(!t||!t.trim())return{g,sp};let R=remarques(t);try{R=coherent(t,R)}catch(e){console.error('corrections',e)}R=sansVoisins(R);return{g:R,sp:sp.filter(x=>!R.some(y=>/^m_pronominal/.test(y.rule)&&y.s===x.s))}})},
  suggest(w,avant){try{return RG.suggere(w,avant||'')}catch(e){console.error('suggestions',e);return[]}},
  known(w){try{return SP.isValid(w)}catch(e){return true}},
  morph(words){return words.map(w=>{try{return (SP.getMorph(w)||[]).map(String)}catch(e){return[]}})},
@@ -39,7 +63,7 @@ async function boot(){
   const txt=async f=>{const r=await fetch(BASE+f);if(!r.ok)throw new Error('Téléchargement impossible : '+f);return r.text()};
   /* poids du modèle de contexte : sans eux, le reste du correcteur marche quand même */
   const bin=async f=>{try{const r=await fetch(BASE+f);return r.ok?await r.arrayBuffer():null}catch(e){return null}};
-  const [scripts,data,regles,contexte,poids]=await Promise.all([Promise.all(SCRIPTS.map(txt)),Promise.all(DATA.map(txt)),txt('../regles.js'),txt('../contexte.js'),bin('../data/contexte-1.bin')]);
+  const [scripts,data,regles,contexte,poids]=await Promise.all([Promise.all(SCRIPTS.map(txt)),Promise.all(DATA.map(txt)),txt('../regles.js'),txt('../contexte.js'),bin('../data/contexte-2.bin')]);
   self.__poids=poids;
   const src=`"use strict";(()=>{const process=undefined,require=undefined,exports=undefined,module=undefined;const __A=new Map(${JSON.stringify(DATA.map((d,i)=>[d,data[i]]))});\n`+SCRIPTS.map((n,i)=>`var __dirname="gl-asset:/${n.includes('/')?n.slice(0,n.lastIndexOf('/')):''}";\n${scripts[i]}`).join('\n')+'\n'+regles+'\n'+contexte+'\n'+RUNTIME+'\n})();';
   importScripts(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));

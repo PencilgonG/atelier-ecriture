@@ -349,3 +349,52 @@ Aujourd'hui, rien ; demain, peut-être.
 Pommes, poires, etc.
 — Non, dit-il. Jamais.
 « Pourquoi ? » pensa-t-il.
+== pronominaux
+Elles se sont parlé longtemps avant de se quitter.
+Les deux frères se sont téléphoné chaque dimanche.
+Elles se sont souri dans le miroir.
+Elles se sont lavé les mains et les bras.
+Elle s'est brûlé les doigts en soulevant le couvercle.
+Elle s'est cassé le poignet l'hiver dernier.
+Les mains qu'elles se sont lavées étaient encore humides.
+Les années se sont succédé sans qu'il les compte.
+Ils se sont plu tout de suite.
+Elles se sont rendu compte qu'il mentait.
+Elle s'est rendu compte de sa maladresse.
+Elles se sont dit des choses qu'on n'oublie pas.
+Elle s'est dit que le train était déjà loin.
+Elles se sont demandé s'il reviendrait un jour.
+Elle s'est imaginé une vie plus simple.
+Ils se sont écrit pendant la guerre.
+Les lettres qu'ils se sont écrites ont disparu.
+Elle s'est évanouie dans le couloir.
+Elles se sont souvenues de la maison jaune.
+Ils se sont enfuis avant le jour.
+Elle s'est fait couper les cheveux très court.
+Elles se sont fait attendre plus d'une heure.
+Elle s'est fait mal au genou.
+Elle s'est laissé convaincre sans peine.
+Les portes se sont ouvertes en même temps.
+Les places se sont vendues en une matinée.
+Elle s'est permis une remarque.
+Ils se sont promis de ne jamais se quitter.
+Elles se sont assises l'une à côté de l'autre.
+Elles se sont appuyées l'une sur l'autre pour marcher.
+Elle s'est levée la nuit pour fermer la fenêtre.
+Ils se sont assurés que la porte était bien fermée.
+Les deux familles se sont partagé la récolte.
+Elles se sont partagé le dernier morceau de pain.
+Elle s'est offert une robe neuve.
+Elle s'est offerte en otage à leur place.
+Ils se sont juré fidélité.
+Elles se sont tues quand il est entré.
+La robe qu'elle s'est achetée lui allait bien.
+== accord sujet-verbe
+Paul et elle étaient partis avant l'aube.
+Sa mère et elle étaient restées dehors.
+== conjugaison
+Il a pris son manteau, enfilé ses bottes et attrapé son sac.
+Elle avait fermé les volets, tiré les rideaux et éteint la lampe.
+Il avala la bouchée sans la mâcher.
+La rosée couvrait les prés et la fumée montait du toit.
+La montée était rude, la poussée du vent plus rude encore.

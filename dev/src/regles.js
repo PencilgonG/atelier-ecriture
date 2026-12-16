@@ -260,7 +260,7 @@ regle('vous_verbe','accord sujet-verbe','Avec « vous », le verbe se termine en
 
 regle('sujet_coordonne','accord sujet-verbe','Deux sujets reliés par « et » demandent un verbe au pluriel.',(T,c)=>{
   for(let i=0;i<T.length;i++){if(!debut(T[i-1]||VIDE))continue;const un=j=>{const g=groupe(T,j);if(g)return complements(T,g.fin);const k=T[j]||VIDE;return k.maj&&!k.ponct&&!gram(k)&&!SUJ.has(k.lw)&&(j>0&&!debut(T[j-1]||VIDE)||!mor(k.lw).length)?j+1:0};
-    let j=un(i);if(!j||(T[j]||VIDE).lw!=='et')continue;j=un(j+1);if(!j)continue;j=saute(T,saute(T,j,NE),CLIT);const v=T[j]||VIDE;if(!finiSeul(v)||v.suf||pers(v,'3p')||!pers(v,'3s'))continue;const fx=conjugue(v,tempsDe(v),'3p');if(fx)c(v,fx)}});
+    let j=un(i);if(!j||(T[j]||VIDE).lw!=='et'||/^(?:des|du|de|d')$/.test((T[j+1]||VIDE).lw)&&T.slice(i,j).some(x=>/^(?:des|du|de|d')$/.test(x.lw))||T.slice(i,j).some(x=>x.w==='MM'))continue;j=un(j+1);if(!j)continue;j=saute(T,saute(T,j,NE),CLIT);const v=T[j]||VIDE;if(!finiSeul(v)||v.suf||pers(v,'3p')||!pers(v,'3s'))continue;const fx=conjugue(v,tempsDe(v),'3p');if(fx)c(v,fx)}});
 regle('sujet_que','accord sujet-verbe','Le verbe s’accorde avec le nom qui précède « que », pas avec le sujet de la relative.',(T,c)=>{
   for(let i=0;i<T.length;i++){if(!debut(T[i-1]||VIDE)||(T[i-1]||VIDE).lw===',')continue;const g=groupe(T,i);if(!g||COLLECTIF.has(g.noyau.lw))continue;let j=complements(T,g.fin);if(!/^qu[e']$/.test((T[j]||VIDE).lw))continue;j++;if(!SUJ.has((T[j]||VIDE).lw))continue;
     j=saute(T,saute(T,j+1,NE),CLIT);if(!estFini(T[j]||VIDE))continue;const aux=AVOIR(T[j]);j++;if(aux&&ppas(T[j]||VIDE))j++;j=saute(T,j,NE);const v=T[j]||VIDE;if(!(finiSeul(v)||/^(?:est|était|a)$/.test(v.lw))||v.suf)continue;
@@ -521,8 +521,10 @@ function sujetNominal(T,i){
     if(k.maj&&!k.ponct&&!k.suf&&!gram(k)&&!SUJ.has(k.lw)&&(!k.m.length||mor(k.w).some(x=>/:M/.test(x))||!debut(at0(T,j-1)))&&!gn(k,/:N/).p){let q=j+1;while(at0(T,q).maj&&!at0(T,q).ponct)q++;return{n:'s',fin:q}}
     return null};
   const a=un(i);if(!a)return null;let r={...a,p:'3'+a.n},nb=1,ton=[a.ton];
-  while(at0(T,r.fin).lw==='et'){const b=un(r.fin+1);if(!b||b.ton==='elle'&&verbe(at0(T,saute(T,saute(T,b.fin,NE),CLIT))))break;nb++;ton.push(b.ton);r={n:'p',fin:b.fin,g:a.g&&a.g===b.g?a.g:'m'}}
+  while(at0(T,r.fin).lw==='et'){if(/^(?:des|du|de|d')$/.test(at0(T,r.fin+1).lw)&&T.slice(i,r.fin).some(x=>/^(?:des|du|de|d')$/.test(x.lw)))return null;       // « la victoire de la démocratie et des forces nouvelles »
+    const b=un(r.fin+1);if(!b||b.ton==='elle'&&!(at0(T,i-1).vide||fort(at0(T,i-1))||/^(?:[«»—–,]|que|qu'|quand|lorsque|lorsqu'|si|comme|où|mais|car)$/.test(at0(T,i-1).lw))&&verbe(at0(T,saute(T,saute(T,b.fin,NE),CLIT))))break;nb++;ton.push(b.ton);r={n:'p',fin:b.fin,g:a.g==='m'||b.g==='m'||/^(?:lui|eux)$/.test(b.ton||'')?'m':a.g&&a.g===b.g?a.g:''}}
   if(nb>1)r.p=ton.includes('moi')?'1p':ton.includes('toi')?'2p':'3p';else if(a.ton)return null;r.nb=nb;return r}
+const ils_=k=>k.lw==='ils'||k.lw==='je'||k.lw==='tu';
 const DEBUTP=/^(?:laquelle|lequel|auquel|duquel|auxquels|auxquelles|desquels|desquelles|mais|que|qu'|quand|lorsque|lorsqu'|si|car|puis|alors|comme|dont|où|puisque|puisqu'|parce|et|donc|or)$/;
 /* proposition ouverte par un complément sans virgule : « À ce moment deux hommes… » */
 const apresCompl=(T,i)=>{let d=i;while(d>0&&!debut(T[d-1]))d--;return d<i&&PREP.has(T[d].lw)&&clause(T,i).v<0&&!T.slice(d,i).some(k=>inf(k)&&!nom(k))&&nom(at0(T,i-1))&&!PREP.has(at0(T,i-1).lw)&&!/^(?:de|d'|des)$/.test(T[i].lw)};
@@ -533,7 +535,7 @@ regle('sujet_general','accord sujet-verbe','Le verbe s’accorde avec son sujet,
     if(/^qu[e']$/.test(p.lw)&&/^(?:plus|moins|autant|aussi|plutôt|tel|telle|même|autre|ne)$/.test(at0(T,i-2).lw))continue;
     if(abrege(T,i-1)||p.lw==='et'&&etNominal(T,i-1))continue;const s=sujetNominal(T,i);if(!s)continue;if(s.n==='s'&&(/^(?:,|et|ou|ni)$/.test(p.lw)&&!(p.lw==='et'&&etProp(T,i-1)&&det(T[i]))||at0(T,i-2).lw==='et'))continue;if(/^d[eu]s?$/.test(T[i].lw)&&/^(?:et|ou)$/.test(p.lw))continue;if(T[i].lw==='des'&&nom(p)&&!debut(p)&&!DEBUTP.test(p.lw))continue;if(p.lw===','&&s.nb>1&&clause(T,i-1).v>=0&&at0(T,i-2).ponct)continue;
     let j=advs(T,s.fin);j=saute(T,j,NE);j=saute(T,j,CLIT);const v=at0(T,j),w=at0(T,j+1),cl=j>s.fin&&/^(?:se|s'|ne|n'|y|lui|me|te)$/.test(at0(T,j-1).lw);if(v.ponct||v.suf||v.maj||v.lw==='contre')continue;
-    const G=gn(v,/:N/),homo=s.n==='p'&&estFini(v)&&nom(v)&&(!adj(v)||det(w)||cl)&&G.s&&!G.p&&!FAUXV.test(v.lw)&&(cl||det(w)||/^(?:en|à|au|aux|dans|sur|sous|vers|pas|plus|quand)$/.test(w.lw));
+    const G=gn(v,/:N/),homo=s.n==='p'&&estFini(v)&&nom(v)&&(!adj(v)||det(w)||cl)&&G.s&&!G.p&&!FAUXV.test(v.lw)&&(cl||det(w)||/^(?:en|à|au|aux|dans|sur|sous|vers|pas|plus|quand|demain|hier|bientôt|ensemble|encore|toujours|souvent|dehors)$/.test(w.lw));
     if(!(finiSeul(v)||AUX3.test(v.lw)||homo)||pers(v,s.p))continue;if(s.n==='s'&&!pers(v,'3p')||s.n==='p'&&!/:[123]s/.test(v.m.join()))continue;
     if(s.n==='s'&&/^(?:ou|ni)$/.test(at0(T,j-1).lw))continue;
     const fx=conjugue(v,tempsDe(v),s.p);if(fx&&fx!==v.lw)c(v,fx)}});
@@ -771,7 +773,7 @@ regle('pp_sans_cod','participe passé','Avec « avoir », le participe reste inv
 regle('tous_adj','adjectif','Après « tous » ou « toutes », l’adjectif est au pluriel.',chaque((i,at,T,c)=>{
   if(!/^(?:tous|toutes)$/.test(at(0).lw))return;const k=at(1);if(!adj(k)&&!ppas(k)||gram(k)||estFini(k)&&!ppas(k)||/^(?:deux|trois|quatre|azimuts?|même|autre)$/.test(k.lw)||nom(k)&&!(finProp(at(2))||PREP.has(at(2).lw)))return;const a=gn(k,/:[AQ]\b/);if(a.p||!a.s)return;const fx=accorde(k,at(0).lw==='toutes'?'f':'m','p');if(fx)c(k,fx)}));
 regle('pronom_attribut','adjectif','L’adjectif ou le participe s’accorde avec « elle », « ils », « elles ».',chaque((i,at,T,c)=>{
-  const g={elle:['f','s'],ils:['m','p'],elles:['f','p']}[at(0).lw];if(!g||PREP.has(at(-1).lw)||at(0).suf)return;let j=saute(T,saute(T,i+1,NE),mots("lui leur y en nous vous me m' te t'"));const v=at0(T,j);if(AVOIR(v)&&at0(T,j+1).lw==='été')j++;else if(!vEtat(v)||!estFini(v))return;
+  const g={elle:['f','s'],ils:['m','p'],elles:['f','p']}[at(0).lw];if(!g||PREP.has(at(-1).lw)||/^(?:et|ou|ni)$/.test(at(-1).lw)&&!ils_(at(0))&&!etProp(T,i-1)||at(0).suf)return;let j=saute(T,saute(T,i+1,NE),mots("lui leur y en nous vous me m' te t'"));const v=at0(T,j);if(AVOIR(v)&&at0(T,j+1).lw==='été')j++;else if(!vEtat(v)||!estFini(v))return;
   if(AVOIR(at0(T,j+1)))return;j=advs(T,j+1);const q=at0(T,j),z=at0(T,j+1);if(!pur(q)&&!(ppas(q)&&!inf(q))||nom(q)&&!finProp(z)||nom(z)&&!gram(z))return;const a=gn(q,/:[AQ]\b/);if(a[g[0]]&&a[g[1]])return;const fx=accorde(q,...g);if(fx&&fx!==q.lw)c(q,fx)}));
 regle('appose','participe passé','Après la virgule, le participe ou l’adjectif s’accorde avec le nom ou le pronom qu’il décrit.',chaque((i,at,T,c)=>{
   if(at0(T,i+1).lw!==',')return;const e=advs(T,i+2),k=at0(T,e),z=at0(T,e+1);if(!pur(k)||a1(k,/:P\b/)||!(finProp(z)||PREP.has(z.lw)))return;const a=gn(k,/:[AQ]\b/);let d=i;while(d>0&&!fort(T[d-1])&&!/^[«»—]$/.test(T[d-1].lw))d--;
@@ -795,6 +797,108 @@ function ouRelatif(T,i){if(i<1)return false;const p=T[i-1],d=/^(?:moi|toi|lui|no
   let av=0,ap=0;for(let j=i-1;j>=0&&!fort(T[j])&&!/^[«»—–()]$/.test(T[j].lw);j--)if(verbe(T[j]))av++;for(let j=i+1;j<T.length&&!fort(T[j])&&!/^[,«»—–()]$/.test(T[j].lw);j++)if(verbe(T[j])&&!REL.test(at0(T,j-1).lw)&&!/^(?:avait|a|est|était|ont|sont)$/.test(T[j-1].lw))ap++;
   return!av||ap>1}
 
+/* ================== PARTICIPE PASSÉ : QUI COMMANDE L'ACCORD ? ==================
+   Pour chaque participe, cherche l'auxiliaire, puis ce qui commande l'accord. Pronominaux :
+   – « se » complément indirect (se parler, se téléphoner) : invariable ;
+   – complément direct après (« elles se sont lavé les mains ») : invariable ;
+   – complément direct avant (« les mains qu'elles se sont lavées ») : accord avec lui ;
+   – sinon (s'évanouir, se lever, sens passif) : accord avec le sujet.
+   Verdict : juste, faute (sûre), doute, inconnu. Cette analyse l'emporte sur toutes les autres alertes. */
+const P_COI=mots('parler sourire succéder plaire déplaire complaire téléphoner mentir nuire ressembler rire survivre suffire convenir répondre obéir désobéir écrire pardonner appartenir résister vouloir');
+const P_DIT=mots("dire demander promettre permettre imaginer figurer rappeler raconter jurer avouer répéter reprocher refuser offrir acheter envoyer procurer partager attribuer approprier arroger accorder assigner infliger interdire écrire préparer représenter commander servir verser payer trouver chercher échanger communiquer transmettre construire bâtir forger inventer disputer répartir donner créer fabriquer constituer tracer frayer ménager réserver garder octroyer épargner éviter cacher dissimuler chuchoter murmurer crier lancer jeter renvoyer souhaiter expliquer montrer passer mettre prendre rendre cuisiner allumer rouler gagner voler prêter louer conseiller suggérer proposer imposer choisir lire chanter");
+const P_INV=mots('dire demander jurer répéter avouer reprocher écrire raconter interdire procurer infliger chuchoter murmurer crier souhaiter');
+const P_CORPS=mots("laver casser couper brûler fouler tordre essuyer brosser frotter gratter mordre ronger arracher raser teindre écorcher égratigner masser maquiller peigner sécher rincer savonner nettoyer boucher pincer froisser luxer fracturer démettre tirer enfoncer planter ouvrir trancher tailler creuser déchirer meurtrir entailler coincer écraser limer vernir poudrer farder tamponner éponger racler curer sucer lécher bander abîmer cogner heurter blesser attacher dénouer nouer coiffer lisser friser épiler percer tatouer croiser étirer");
+const P_ESS=mots('évanouir souvenir enfuir envoler emparer absenter abstenir écrier exclamer méfier moquer repentir réfugier désister évertuer extasier ingénier insurger lamenter obstiner pâmer prélasser raviser rebeller rebiffer suicider tapir vautrer démener acharner agenouiller accroupir blottir affairer esclaffer gausser immiscer infiltrer formaliser taire évader');
+const P_ATTR=mots('croire dire sentir voir nommer proclamer appeler trouver juger montrer faire');
+const FAIT_INV=/^(?:mal|peur|honte|tort|plaisir|violence|jour|nuit|tard|fort|fête|écho|l'écho)$/;
+const REFLEX={je:/^m[e']$/,"j'":/^m[e']$/,tu:/^t[e']$/,nous:/^nous$/,vous:/^vous$/};
+/* auxiliaire du participe placé en i */
+function auxDe(T,i){let ete=false;for(let j=i-1,n=0;j>=0&&n<6;j--,n++){const x=T[j];if(x.lw==='été'&&!ete){ete=true;continue}
+    if(lemmes(x).some(v=>v==='être'||v==='avoir')&&!nomSeul(x))return{j,etre:ete||lemmes(x).includes('être'),ete};
+    if(!(estAdv(x)||ADV2.has(x.lw)||NEG.has(x.lw)||/^(?:tous|toutes|tout|toute|elle-même|elles-mêmes|eux-mêmes|à|peu|de|suite|la|fois|un|coup|d'|abord|en|même|temps|sans|doute|effet|l'|autre|les|uns|unes|autres)$/.test(x.lw))||x.ponct)return null;
+    if(/^(?:à|de|en|d'|sans|la|les|un|l')$/.test(x.lw)&&advs(T,j)<=j&&advs(T,j-1)<=j-1&&advs(T,j-2)<=j-2&&advs(T,j-3)<=j-3)return null}
+  return null}
+/* sujet du verbe placé en j : {g,n}, vide si inconnu */
+function sujetVerbe(T,j){const v=T[j];if(v.suf){const x={'-il':['m','s'],'-t-il':['m','s'],'-elle':['f','s'],'-t-elle':['f','s'],'-ils':['m','p'],'-elles':['f','p'],'-nous':['','p']}[v.suf];return x?{g:x[0],n:x[1]}:{}}
+  let k=j-1;while(k>=0&&(CLIT.has(T[k].lw)&&!(/^(?:nous|vous)$/.test(T[k].lw)&&!CLIT.has(at0(T,k-1).lw)&&!SUJ.has(at0(T,k-1).lw)&&at0(T,k-1).lw!=='qui'&&!nom(at0(T,k-1))&&!at0(T,k-1).maj)||NE.has(T[k].lw)))k--;
+  const s=at0(T,k),et=/^(?:et|ni|ou)$/.test(at0(T,k-1).lw);
+  if(/^(?:lui|elle|eux|elles|moi|toi)$/.test(s.lw)&&at0(T,k-1).lw==='et')return{g:/^(?:lui|eux)$/.test(s.lw)?'m':'',n:'p',coord:true};if(et)return{};
+  const p={il:['m','s'],elle:['f','s'],ils:['m','p'],elles:['f','p'],nous:['','p'],je:['','s'],"j'":['','s'],tu:['','s']}[s.lw];if(p)return{g:p[0],n:p[1],pron:true};if(/^(?:on|vous|ce|c'|ça|cela)$/.test(s.lw))return{};
+  if(s.lw==='qui'){const a=antecedent(T,k);return a?{g:a.g||'',n:a.n||''}:{}}
+  const l=sujetLoin(T,j);return l?{g:l.g||'',n:l.n,nominal:true}:{}}
+/* complément direct placé juste après : « les mains », « du rouge », « que… » */
+function codApres(T,i,L,large){const j=advs(T,i+1),n=at0(T,j),DC=L.some(x=>P_DIT.has(x)||P_CORPS.has(x));if(n.vide)return'';
+  if(/^qu[e']$/.test(n.lw))return DC?'prop':'';if(n.lw==='si'&&L.includes('demander'))return'prop';if(/^[:«]$/.test(n.lw)&&L.some(x=>P_INV.has(x)))return'prop';
+  if(/^(?:de|d')$/.test(n.lw)&&L.some(x=>/^(?:promettre|permettre|jurer|interdire|reprocher|dire|souhaiter|imposer)$/.test(x))&&(inf(at0(T,j+1))||CLIT.has(at0(T,j+1).lw)&&inf(at0(T,j+2))))return'prop';
+  if(/^(?:quelque|rien|tout|beaucoup|plusieurs|assez|trop|tant|mille|cent)$/.test(n.lw)&&DC&&(/^(?:chose|de|d')$/.test(at0(T,j+1).lw)||nom(at0(T,j+1))))return'nom';
+  if(/^(?:des|du|de|d')$/.test(n.lw)){if(!DC)return'';if(!L.some(x=>P_DIT.has(x)))return/^(?:des|du)$/.test(n.lw)||/^(?:la|l')$/.test(at0(T,j+1).lw)?'flou':'';if(/^(?:des|du)$/.test(n.lw))return nom(at0(T,j+1))||adj(at0(T,j+1))?'nom':'';return/^(?:la|l')$/.test(at0(T,j+1).lw)&&nom(at0(T,j+2))||adj(at0(T,j+1))&&nom(at0(T,j+2))&&gn(at0(T,j+2),/:N/).p?'nom':''}
+  if(/^(?:au|aux)$/.test(n.lw)||!det(n)||/^(?:une?s?|autres?)$/.test(at0(T,j+1).lw))return'';const g=groupe(T,j);if(!g&&!(at0(T,j+1).maj||!at0(T,j+1).ponct&&!at0(T,j+1).m.length)&&!(nom(at0(T,j+1))||adj(at0(T,j+1))&&nom(at0(T,j+2))))return'';if(g&&TEMPSN.test(g.noyau.lw)&&!DC||g&&/^(?:soir|matin|nuit|jour|lendemain|veille|fois|semaine|année|mois|heure|instant|moment|temps|hiver|été|printemps|automne|an|minute|seconde|siècle|dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi|matinée|soirée|journée)s?$/.test(g.noyau.lw))return'';return'nom'}
+/* complément direct repris par « que » devant le verbe : {g,n}, {} si présent mais inconnu, null s'il n'y en a pas */
+function codAvant(T,j){for(let q=j-1,n=0;q>=0&&n<12;q--,n++){const x=T[q];if(x.ponct&&x.lw!==',')return null;if(verbe(x)||/^(?:qui|où|dont|si|quand|comme|lorsque|puisque)$/.test(x.lw))return null;if(/^qu[e']$/.test(x.lw)){const p=at0(T,q-1);if(!(nom(p)||adj(p)||ppas(p)||p.maj||/^(?:celles|ceux|celle|celui|,)$/.test(p.lw))||estAdv(p)||verbe(p)&&!nom(p))return null;
+      const pr={celles:['f','p'],ceux:['m','p'],celle:['f','s'],celui:['m','s']}[p.lw];if(pr)return{g:pr[0],n:pr[1]};const L=nomsAvant(T,q);if(TEMPSN.test(p.lw)||nom(p)&&COMPLETIVE.test(p.lw)&&!/s$/.test(p.lw)&&p.lw!=='chose')return null;if(!L||!L.length)return{};const C=L.filter(y=>!y.nu);if(!C.length||C.some(y=>!y.n||coll(y.k)))return{};
+      return{n:C.every(y=>y.n===C[0].n)?C[0].n:'',g:C.every(y=>y.g===C[0].g)?C[0].g:'',tous:L}}}
+  return null}
+/* participe inconnu du dictionnaire parce qu'il ne s'accorde jamais : « succédées » */
+const ppDe=k=>ppas(k)?k:(()=>{const b=k.lw.replace(/(é|i|u)e?s?$/,'$1');if(k.ponct||b===k.lw)return null;const m=mor(b).filter(x=>/:Q\b/.test(x));if(k.m.length&&!m.some(x=>P_COI.has(x.slice(1,x.indexOf('/')))))return null;return m.length?{...k,m,faux:b}:null})();
+function pronominal(T,i){
+  if(T[i].lw==='plus'&&/^s[e']$/.test(at0(T,i-2).lw)&&/^(?:sont|étaient|seraient|seront)$/.test(at0(T,i-1).lw)&&!NE.has(at0(T,i-3).lw)&&!(ppas(at0(T,i+1))||adj(at0(T,i+1))||estAdv(at0(T,i+1))&&at0(T,i+1).lw!=='tout'||/^(?:que|qu'|de|d'|encore|du|ou)$/.test(at0(T,i+1).lw)))return{v:'faute',fix:'plu',quoi:'coi'}; // « ils se sont plus dès… »
+  const k=ppDe(T[i]);if(!k||T[i].ponct||NEG.has(T[i].lw)||ADV2.has(T[i].lw)||estAdv(T[i])&&!/^été$/.test(T[i].lw))return null;const A=auxDe(T,i);if(!A||!A.etre||A.ete)return null;const j=A.j;let c=j-1,obj='';
+  while(c>=0&&/^(?:en|y)$/.test(T[c].lw))c--;if(/^(?:les|la|le|l')$/.test(at0(T,c).lw)&&/^(?:se|me|te|nous|vous)$/.test(at0(T,c-1).lw)){obj=T[c].lw;c--}
+  const r=at0(T,c).lw;if(!/^(?:se|s'|me|m'|te|t'|nous|vous)$/.test(r))return null;if(!/^s[e']$/.test(r)){let q=c-1;while(NE.has(at0(T,q).lw))q--;const s=at0(T,q).lw;if(!(REFLEX[s]&&REFLEX[s].test(r)))return null}
+  const L=k.m.filter(x=>/:Q\b/.test(x)).map(x=>x.slice(1,x.indexOf('/'))),a=k.faux?{}:gn(k,/:Q\b/),a1_=s=>L.some(x=>s.has(x)),apres=at0(T,advs(T,i+1)),MS={g:'m',n:'s'};
+  const rend=(e,sur,quoi)=>{if(!e||!e.g&&!e.n)return{v:'inconnu'};if(!k.faux&&(!e.g||a[e.g])&&(!e.n||a[e.n]))return{v:'juste'};if(k.faux&&e!==MS)return{v:'inconnu'};
+    const fx=k.faux||accorde(k,e.g||(a.f&&!a.m?'f':'m'),e.n||(a.p&&!a.s?'p':'s'));return fx&&fx!==T[i].lw?{v:sur?'faute':'doute',fix:fx,quoi}:{v:'inconnu'}};
+  if(ppas(apres)&&!nom(apres)&&a1_(P_ATTR))return{v:'inconnu'};
+  if(L.length&&L.every(x=>P_COI.has(x)&&x!=='écrire'))return rend(MS,true,'coi');
+  const infA=(inf(apres)&&!nom(apres))||CLIT.has(apres.lw)&&inf(at0(T,advs(T,i+1)+1));
+  if(L.includes('faire'))return infA||FAIT_INV.test(at0(T,i+1).lw)||codApres(T,i,['mettre'])==='nom'&&!adj(at0(T,i+1))?rend(MS,infA||FAIT_INV.test(at0(T,i+1).lw),'cod'):{v:'inconnu'};
+  if(L.includes('rendre')&&apres.lw==='compte')return rend(MS,true,'cod');if(infA&&!/^(?:à|de|d')$/.test(apres.lw))return{v:'inconnu'};
+  if(obj)return obj==='les'?rend({n:'p'},false,'avant'):{v:'inconnu'};
+  const DC=a1_(P_DIT)||a1_(P_CORPS),av=codAvant(T,j),n1=at0(T,advs(T,i+1)),n2=at0(T,advs(T,i+1)+1),ap=av&&/^(?:le|la|les|l')$/.test(n1.lw)&&estFini(n2)?'':codApres(T,i,L);
+  if(ap==='flou')return{v:'inconnu'};
+  if(ap){if(!DC)return a.m&&a.s?{v:'juste'}:{v:'inconnu'};if(ap==='nom'&&a1_(P_ATTR)&&!L.includes('dire'))return{v:'inconnu'};return rend(MS,true,'cod')}
+  if(av&&DC){if(av.tous&&!av.g&&!av.n)return{v:'inconnu'};return av.g&&av.n?rend(av,true,'avant'):{v:'inconnu'}}
+  const s=sujetVerbe(T,j);if(a1_(P_INV))return s.nominal&&!s.coord&&s.n&&!/^(?:m|f)$/.test(s.g||'')?{v:'inconnu'}:s.nominal&&L.some(x=>/^(?:écrire|dire|raconter|chanter|lire)$/.test(x))?{v:'inconnu'}:rend(MS,!!s.pron,'coi');
+  if(DC&&a.m&&a.s&&!(s.g==='m'&&s.n==='s'))return{v:'inconnu'};
+  const sur=!DC&&!av;return rend(s,sur&&!!(s.pron||s.nominal&&s.g),'sujet')}
+/* « il a pris son manteau, enfilé ses bottes et attrapé son sac » : l'auxiliaire est partagé */
+function partage(T,i){let p=i-1;while(p>=0&&(estAdv(T[p])||ADV2.has(T[p].lw)))p--;if(!/^(?:,|et|ou|puis|ni|mais|;)$/.test(at0(T,p).lw))return false;
+  for(let j=p-1;j>=0&&!fort(T[j]);j--){const x=T[j];if(!verbe(x)&&!(lemmes(x).some(v=>v==='avoir'||v==='être')&&!nomSeul(x)))continue;let rel=false;for(let q=j-1;q>=0&&j-q<8&&!T[q].ponct;q--)if(/^(?:qui|que|qu'|dont|où)$/.test(T[q].lw)){rel=true;break}
+    if(lemmes(x).some(v=>v==='avoir'||v==='être')){for(let q=j+1;q<p&&q<j+6;q++)if(ppas(T[q]))return{j,etre:lemmes(x).includes('être')}}if(!rel)return false}
+  return false}
+const PRON_MSG={coi:'« Se » est ici un complément indirect (à soi, l’un à l’autre) : le participe reste invariable.',cod:'Le complément est placé après le verbe : avec « se », le participe reste invariable (elle s’est lavé les mains).',avant:'Avec « se », le participe s’accorde avec le complément placé avant (les mains qu’elle s’est lavées).',sujet:'Avec ce verbe pronominal, le participe s’accorde avec le sujet.'};
+/* ordre d'examen des alertes d'une phrase : d'abord la cause (a/à, verbe), en dernier le pronom ou le déterminant, presque jamais fautif */
+function rang(t,x){const T=decoupe(t),i=T.findIndex(k=>k.s<x.e&&x.s<k.e),k=at0(T,i),s=((x.sug||[])[0]||'').toLowerCase(),r=x.rule||'',S_=s?mor(s):[];
+  if(k.lw==='à'&&s==='a')return clause(T,i).v>=0||/^(?:qu'|que|prêt|prête|prêts|prêtes)$/.test(at0(T,i-1).lw)?4:0;                     // « il aimait à montré » : c'est « montré » qui est faux
+  if(s&&s!==k.lw&&sansAccent(s)===sansAccent(k.lw)&&!/_ppas|inf|pp/.test(r)&&!(nom(k)&&!S_.some(y=>/:N\b/.test(y))))return 1;                                              // « la foret » : l'accent oublié explique tout
+  if(/\s/.test(s)&&!/\s/.test(k.lw)||/\s/.test(t.slice(x.s,x.e)))return 4.5;if(/^leurs?$/.test(k.lw))return inf(at0(T,i+1))?.9:2;if(k.lw==='son'&&gn(at0(T,i+1),/:[AQ]\b/).p&&(ppas(at0(T,i+1))||!nom(at0(T,i+1))))return 1;
+  if(k.lw==='quant')return 4;if(/^s[e']$/.test(k.lw)&&(ppas(at0(T,i+1))||inf(at0(T,i+1)))&&PREP.has(at0(T,i-1).lw))return 3.5;                  // « tâcher de se persuadé » : le verbe est faux, pas « se »
+  if(/^c_(?:son|on|ont|sont|ce|se|la|là|et|est|a|à|ou|où|ces|ses|mes|mais|sa|ça)\|/.test(r))return 1;if((SUJ.has(k.lw)||det(k)||/^(?:quel(?:le)?s?|tous|toutes|toute|tout)$/.test(k.lw))&&/_conj_|_gn_|ppas|^c_/.test(r))return 5;if(/^(?:homophones|accents|orthographe)$/.test(x.cat||'')||/_conf_/.test(r))return SUJ.has(k.lw)?1.5:1;
+  if(/infi/.test(r))return 2.5;if(/_gn_|ppas/.test(r)&&nom(k)&&!adj(k)&&!ppas(k)){const a=gn(k,/:N/),b=gn({m:mor(s)},/:N/);return a.p!==b.p&&b.s+b.p>0?4:6}                          // « cette garçon » : le nom a son genre, c'est le déterminant qui change
+  if(/^c_/.test(r)&&!/inf|pp|imp|genre|nombre|verbe|cond/.test(r))return 1;if(x.cat==='accord sujet-verbe'||/_conj_|verbe s/.test(r))return 2;return 3}
+/* meilleure proposition en tête : même verbe, même temps (« ils se mirent » → « mit » et non « mire ») */
+const VFREQ=/^(?:être|avoir|mettre|faire|voir|dire|aller|venir|prendre|pouvoir|vouloir|savoir|devoir|croire|tenir|vivre|suivre|lire|boire|devenir|revenir)$/;
+function propose(t,x){const T=decoupe(t),k=T.find(y=>y.s===x.s&&y.e===x.e);if(!k||!(x.sug||[]).length)return;const s=x.sug[0].toLowerCase();
+  if(k.lw==='et'&&/^n'$/.test(at0(T,T.indexOf(k)-1).lw))x.sug=['est',...x.sug.filter(y=>y!=='est')];
+  {const n=T[T.indexOf(k)+1];if(k.lw==='son'&&n&&(ppas(n)||adj(n))&&gn(n,/:[AQ]\b/).p&&!x.sug.includes('sont'))x.sug=['sont',...x.sug]}                 // « des échelles son jetées »
+  if(estFini(k)&&/_conj_/.test(x.rule||'')){const m=mor(s),p=['3s','3p','1s','2s','1p','2p'].find(p=>m.some(y=>FINI.test(y)&&y.includes(':'+p)));if(!p)return;const L=lemmes(k).slice().sort((a,b)=>VFREQ.test(b)-VFREQ.test(a)),f=[];for(const v of L){const w=forme(v,tempsDe({...k,m:k.m.filter(y=>y.startsWith('>'+v+'/'))})||tempsDe(k),p);if(w)f.push(comme(k.w,w))}
+    if(f.length)x.sug=[...new Set([...f,...x.sug])].filter(y=>y!==k.w).slice(0,6)}}
+/* dernier mot sur les participes : retire ou adoucit les alertes que l'analyse contredit */
+function arbitre(t,R){if(!R.length)return R;const T=decoupe(t);
+  return R.filter(x=>{if(/^m_pronominal/.test(x.rule||''))return true;
+    if(/^c_(?:genre|nombre)|_gn_/.test(x.rule||'')){const i=T.findIndex(k=>k.s===x.s&&k.e===x.e),k=at0(T,i),a=gn(k,/:[AQ]\b/),p=at0(T,i-1);
+      if(i>1&&TEMPSN.test(p.lw)&&DETP.has(at0(T,i-2).lw)&&!/^(?:les|des|ces|ses|mes|leurs)$/.test(at0(T,i-2).lw))return false;                                                                        // « il resta deux heures debout, accroché »
+      if(a1(k,/:P\b/)&&/ant$/.test(k.lw)&&(/^qu[e']$/.test(at0(T,i+1).lw)||det(at0(T,i+1))&&!/^(?:des|du)$/.test(at0(T,i+1).lw)||ppas(at0(T,i+1))&&!nom(at0(T,i+1))||CLIT.has(p.lw)&&!det(at0(T,i-2))&&PREP.has(at0(T,i-2).lw)===false&&!nom(k)))return false;                                         // « la voyant partie », « croyant que »
+      if(a.p&&!a.s){let j=i-1;while(adj(at0(T,j))&&!nom(at0(T,j)))j--;if(nom(at0(T,j))&&!DETP.has(at0(T,j-1).lw)){let q=j-1;while(q>0&&j-q<4&&(det(T[q])||adj(T[q])||/^(?:de|d'|du|à)$/.test(T[q].lw)))q--;if(/^(?:et|ou)$/.test(at0(T,q).lw)&&(nom(at0(T,q-1))||adj(at0(T,q-1))))return false}}}   // « un esprit et une imagination inattendus »
+const i=T.findIndex(k=>k.s<x.e&&x.s<k.e&&(ppDe(k)||inf(k)));if(i<0)return true;const k=T[i],s=((x.sug||[])[0]||'').toLowerCase(),S=mor(s),forme_=S.some(y=>/:[QAY]\b|:Iq\b/.test(y))&&!/\s/.test(s);
+    if(ppDe(k)){const r=pronominal(T,i);if(r&&forme_&&x.s===k.s&&x.e===k.e){if(r.v==='inconnu'){x.doute=true;return true}return false}
+      if(forme_&&!ppDe({...k,w:s,lw:s,m:S})&&ppas(k)&&partage(T,i))return false;                                                                   // infinitif ou imparfait proposé dans une énumération de participes
+      const A=auxDe(T,i);if(A&&!A.etre&&/^c_(?:genre|nombre)/.test(x.rule||'')){x.msg='Avec « avoir », le participe s’accorde seulement avec un complément placé avant (« les pièces qu’elle a sorties »).';x.cat='participe passé';const a=gn(k,/:Q\b/);let c=A.j-1;while(NE.has(at0(T,c).lw))c--;
+        const avant=/^(?:les|la|le|l'|nous|vous|me|m'|te|t'|en)$/.test(at0(T,c).lw)||codAvant(T,A.j);if(!avant&&a.m&&a.s)return false;x.doute=true}
+      if(!A&&/^c_(?:genre|nombre)/.test(x.rule||'')&&partage(T,i)){const a=gn(k,/:Q\b/);if(a.m&&a.s)return false;x.doute=true}
+      if(forme_&&/inf|imp/.test(x.rule||'')&&nom(k)&&det(at0(T,i-1))&&(/ées?$/.test(k.lw)||!/^(?:le|la|l'|les)$/.test(at0(T,i-1).lw)||!(PREP.has(at0(T,i-2).lw)||lemmes(at0(T,i-2)).some(v=>/^(?:aller|vouloir|pouvoir|devoir|falloir|savoir|venir|faire|laisser)$/.test(v)))))return false}                                                                    // « la bouchée », « une poignée »
+    return true})}
+
 /* ---------- application à un paragraphe ---------- */
 function verifie(t){
   const T=decoupe(t),out=[];if(!T.length)return out;
@@ -804,6 +908,8 @@ function verifie(t){
   for(const r of REGLES){const c=(k,...fx)=>{const f=fx.filter(Boolean).map(x=>k.w&&k.w!=='x'?comme(k.w,x):x);out.push({s:k.s,e:k.e,msg:r.exp,sug:f,rule:'m_'+r.id,cat:r.cat})};
     r.f(T,c,t,dial)}
   for(const[re,f,e,cat]of FIGE){re.lastIndex=0;let m;while((m=re.exec(t)))out.push({s:m.index,e:m.index+m[0].length,msg:e,sug:[comme(m[0],m[0].replace(new RegExp(re.source,'iu'),f))],rule:'m_fige',cat})}
+  /* pronominaux : l'analyse remplace toute autre alerte posée sur le participe */
+  for(let i=1;i<T.length;i++){const r=pronominal(T,i);if(!r||r.v==='inconnu')continue;const tete=T[i].lw.slice(0,3);for(let k=out.length-1;k>=0;k--)if(out[k].s===T[i].s&&out[k].e===T[i].e&&(out[k].sug[0]||'').toLowerCase().startsWith(tete))out.splice(k,1);if(r.v!=='juste')out.push({s:T[i].s,e:T[i].e,msg:PRON_MSG[r.quoi],sug:[comme(T[i].w,r.fix)],rule:'m_pronominal_'+r.quoi,cat:'participe passé',doute:r.v==='doute'})}
   /* les deux écritures peuvent être correctes : simple doute, rangé dans « À vérifier ». « Une salle ou l'on dansait », « la maison où il entrera » */
   for(const x of out){const av=t.slice(0,x.s);
     if(/^m_ou_lieu(?:_general)?$/.test(x.rule)&&/(?<!\p{L})\p{L}{3,}/u.test(av)&&!/(?<!\p{L})(?:moments?|instants?|endroits?|heures?|jours?|époques?|temps|cas|points?|lieux?|nuits?|soirs?|matins?|années?|minutes?|partout|mesure|état|âge|là|(?:sais|sait|savait|savais|savoir|sachant)(?:\s(?:pas|plus))?)(?:\s+(?:même|précis|exact))?\s+$/iu.test(av)&&!/(?<!\p{L})d[’']$/iu.test(av)&&!ouRelatif(T,T.findIndex(k=>k.s===x.s)))x.doute=true;
@@ -856,6 +962,7 @@ function aRetirer(t,g){
   if(/maj_mois/.test(r)&&/\bQuatorze\s+$/.test(avant))return true;
   if(/maj_gentilés/.test(r)&&(/\p{Lu}\p{L}+\s+$/u.test(avant)||/^indienne$/.test(mot)))return true;            // « Crédit Rouennais », « une indienne » (tissu)
   if(/gn_nombre_plur/.test(r)&&TEMPSN.test((avant.match(/(\p{L}+)\s+$/u)||[])[1]||''))return true;                  // « elle demeura quarante heures étendue »
+  if(/_gn_/.test(r)&&/^(?:court|ras|long|droit)$/.test(mot)&&/(?<!\p{L})cheveux\s+(?:(?:très|trop|assez|plus|tout|si)\s+)?$/iu.test(avant)&&/(?<!\p{L})(?:coup|taill|port|ras)\p{L}*\s/iu.test(avant))return true;   // « couper les cheveux court » : employé comme adverbe
   if(/gn_plein_de/.test(r)&&/^plein/i.test(mot)&&/s$/i.test(mot))return true;                                  // « des yeux pleins de feu »
   if(/vmode_locution_que/.test(r)&&/(?:en|de)\s+(?:sorte|façon|manière)\s+qu(?:e\s|[’'])[^,;:.!?]*$/iu.test(avant))return true;   // conséquence réelle : « en sorte qu'ils ne pouvaient atterrir »
   if(/élisions_superflues/.test(r)&&/^\s*H\p{L}/u.test(apres))return true;                                      // « d'Henry »
@@ -915,4 +1022,4 @@ function suggere(mot,ctx){
   tri(proches(w)).forEach(put);
   return out.slice(0,8)}
 
-return{verifie,aRetirer,hesite,suggere,REGLES}}
+return{verifie,aRetirer,hesite,arbitre,rang,propose,suggere,REGLES}}

@@ -9,7 +9,7 @@ const CATS={homophones:['Homophones','Deux mots se prononcent pareil mais ne s�
  majuscules:['Majuscules','Majuscule manquante ou en trop.'],
  trait:['Traits d’union','Le mot composé ou l’inversion prend un trait d’union, ou n’en prend pas.'],
  typographie:['Typographie','Espaces, guillemets et ponctuation à la française.']};
-const CATFINE={'homophones':'homophones','accord sujet-verbe':'accords','adjectif':'accords','participe passé':'participes','conjugaison':'conjugaison','concordance des temps':'conjugaison','orthographe':'orthographe','accents':'orthographe','négation':'negation','impropriété':'impropriete','majuscules':'majuscules',"trait d'union":'trait','typographie':'typographie'};
+const CATFINE={'homophones':'homophones','accord sujet-verbe':'accords','adjectif':'accords','participe passé':'participes','pronominaux':'participes','conjugaison':'conjugaison','concordance des temps':'conjugaison','orthographe':'orthographe','accents':'orthographe','négation':'negation','impropriété':'impropriete','majuscules':'majuscules',"trait d'union":'trait','typographie':'typographie'};
 /* catégorie précise : donnée par les règles maison, déduite du nom de la règle ou du message pour les autres */
 function catFine(i){
   if(i.cat)return i.cat;if(i.t==='spell')return'orthographe';if(i.t==='cli')return'impropriété';

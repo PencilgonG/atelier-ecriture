@@ -14,23 +14,23 @@
   "fausses": 0
  },
  "homophones": {
-  "fautes": 83,
-  "detectees": 82,
-  "premiere": 82,
+  "fautes": 85,
+  "detectees": 84,
+  "premiere": 84,
   "pieges": 60,
   "fausses": 0
  },
  "accord sujet-verbe": {
-  "fautes": 40,
-  "detectees": 40,
-  "premiere": 39,
-  "pieges": 30,
+  "fautes": 42,
+  "detectees": 41,
+  "premiere": 40,
+  "pieges": 32,
   "fausses": 0
  },
  "participe passé": {
-  "fautes": 42,
-  "detectees": 39,
-  "premiere": 39,
+  "fautes": 44,
+  "detectees": 41,
+  "premiere": 41,
   "pieges": 35,
   "fausses": 0
  },
@@ -45,7 +45,7 @@
   "fautes": 53,
   "detectees": 52,
   "premiere": 51,
-  "pieges": 35,
+  "pieges": 40,
   "fausses": 0
  },
  "concordance des temps": {
@@ -90,19 +90,26 @@
   "pieges": 15,
   "fausses": 0
  },
+ "pronominaux": {
+  "fautes": 27,
+  "detectees": 27,
+  "premiere": 27,
+  "pieges": 39,
+  "fausses": 0
+ },
  "(texte de test)": {
   "fautes": 83,
-  "detectees": 75,
+  "detectees": 74,
   "premiere": 69,
   "pieges": 1,
-  "fausses": 3
+  "fausses": 1
  },
  "(romans)": {
   "fautes": 0,
   "detectees": 0,
   "premiere": 0,
   "pieges": 4483,
-  "fausses": 42
+  "fausses": 41
  },
  "(accents oubliés)": {
   "fautes": 2423,
@@ -113,16 +120,16 @@
  },
  "(fautes certaines, essai)": {
   "fautes": 2433,
-  "detectees": 2183,
-  "premiere": 2190,
+  "detectees": 2190,
+  "premiere": 2143,
   "pieges": 300,
   "fausses": 4
  },
  "(fautes certaines, contrôle)": {
   "fautes": 2422,
-  "detectees": 2163,
-  "premiere": 2174,
+  "detectees": 2174,
+  "premiere": 2142,
   "pieges": 294,
-  "fausses": 8
+  "fausses": 6
  }
 }

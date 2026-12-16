@@ -502,3 +502,40 @@ Il resta là, {ect...|etc.}
 {<<~Viens~>>|«~Viens~»}, souffla-t-il.
 Il prit la lampe,{  | }la posa et sortit.
 Elle chuchota{ |~}: «~Reste.~»
+== pronominaux
+Elles se sont {parlées|parlé} pendant des heures sur le balcon.
+Les deux amies se sont {téléphonées|téléphoné} tous les soirs.
+Elle s'est {évanoui|évanouie} au milieu de la foule.
+Elles se sont {lavées|lavé} les mains avant de passer à table.
+Les mains qu'elle s'est {lavé|lavées} sentaient encore le savon.
+Ils se sont {souris|souri} sans échanger un mot.
+Elle s'est {cassée|cassé} la jambe en descendant l'escalier.
+Les trois reines se sont {succédées|succédé} sur le trône.
+Elle s'est {souvenu|souvenue} du parfum de sa grand-mère.
+Elles se sont {enfui|enfuies} par la porte du jardin.
+Ils se sont {plus|plu} dès leur première rencontre.
+Elles se sont {rendues|rendu} compte de leur méprise.
+Elle s'est {assis|assise} au bord de la rivière.
+Les lettres qu'ils se sont {écrit|écrites} tiennent dans une boîte.
+Elle s'est {coupée|coupé} les cheveux devant le miroir.
+Les sœurs se sont {mentis|menti} toute leur vie.
+Elle s'est {levé|levée} aussitôt.
+Elles se sont {demandées|demandé} ce qu'il voulait dire.
+Elle s'est {permise|permis} de lui répondre.
+Les voisines se sont {ressemblées|ressemblé} avec les années.
+Elles se sont {approché|approchées} du feu.
+Ils se sont {nuis|nui} l'un à l'autre.
+Elle s'est {tu|tue} en le voyant entrer.
+Elles se sont {essuyées|essuyé} les yeux du revers de la manche.
+La cheville qu'elle s'est {tordu|tordue} avait doublé de volume.
+Les volets se sont {refermé|refermés} d'un coup sec.
+Elle s'est {moqué|moquée} de lui devant tout le monde.
+== accord sujet-verbe
+Paul et elle {était|étaient} partis avant l'aube.
+Son cousin et elle {avait|avaient} grandi dans la même rue.
+== participe passé
+Les pièces qu'elle avait {sortis|sorties} de sa poche brillaient au soleil.
+Les clés qu'il avait {perdu|perdues} étaient sous le tapis.
+== homophones
+Il {à|a} passé la matinée à chercher ses lunettes.
+Elle {à|a} laissé la porte ouverte toute la nuit.

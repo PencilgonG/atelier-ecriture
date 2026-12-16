@@ -48,9 +48,9 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   console.log(`  Romans publiés : ${G.length} alertes de grammaire pour ${phrases} phrases, soit ${pct(G.length,phrases).toFixed(1)} % (dont règles maison : ${G.filter(([,i])=>/^m_/.test(i.rule||'')).length}).`);
   console.log(`  Accents oubliés (${acc.n} mots tirés des romans) : bon mot en 1re suggestion ${pct(acc.premiere,acc.n).toFixed(1)} %, dans les trois premières ${pct(acc.trois,acc.n).toFixed(1)} %.`);
   // fautes injectées dans les romans : le juge de la généralisation (injection.js en donne le détail)
-  const inj=(await require('./injection.js')(M)).cas,compte=l=>{const C=l.filter(c=>!c.ambigu),A=l.filter(c=>c.ambigu);return{fautes:C.length,detectees:C.filter(c=>c.vu).length,premiere:C.filter(c=>c.juste).length,pieges:A.length,fausses:A.filter(c=>c.vu).length}};
+  const inj=(await require('./injection.js')(M)).cas,compte=l=>{const C=l.filter(c=>!c.ambigu),A=l.filter(c=>c.ambigu);return{fautes:C.length,detectees:C.filter(c=>c.vu).length,premiere:C.filter(c=>c.vu&&c.premiere).length,pieges:A.length,fausses:A.filter(c=>c.vu).length}};
   const I={essai:compte(inj.filter(c=>c.lot==='essai')),controle:compte(inj.filter(c=>c.lot==='controle'))};
-  console.log(`  Fautes injectées dans les romans : essai ${pct(I.essai.detectees,I.essai.fautes).toFixed(1)} %, contrôle ${pct(I.controle.detectees,I.controle.fautes).toFixed(1)} % vues (${I.essai.fautes+I.controle.fautes} fautes certaines) ; ambiguës annoncées à tort : ${I.essai.fausses}/${I.essai.pieges} et ${I.controle.fausses}/${I.controle.pieges}.`);
+  console.log(`  Fautes injectées dans les romans : essai ${pct(I.essai.detectees,I.essai.fautes).toFixed(1)} %, contrôle ${pct(I.controle.detectees,I.controle.fautes).toFixed(1)} % vues (${I.essai.fautes+I.controle.fautes} fautes certaines) ; 1re correction juste : ${pct(I.essai.premiere,I.essai.detectees).toFixed(1)} % et ${pct(I.controle.premiere,I.controle.detectees).toFixed(1)} % des annoncées ; ambiguës annoncées à tort : ${I.essai.fausses}/${I.essai.pieges} et ${I.controle.fausses}/${I.controle.pieges}.`);
   if(!opt('bref')){
     const e=ratees.filter(([f])=>f.lot==='essai');console.log(`\nFautes ratées du lot essai (${e.length}) ; lot contrôle : ${ratees.length-e.length}, non détaillées`);
     for(const[f,x]of e)console.log('  '+f.id.padEnd(24)+x.texte.slice(0,f.debut)+'['+f.faux+'→'+f.juste+']'+x.texte.slice(f.fin));
@@ -67,7 +67,7 @@ const norme=s=>s.replace(/'/g,'’').replace(/\s/g,' ');
   S['(fautes certaines, essai)']=I.essai;S['(fautes certaines, contrôle)']=I.controle;
   const A=fs.existsSync(F)?JSON.parse(fs.readFileSync(F,'utf8')):null,pertes=[];
   for(const n in A||{}){const a=A[n],s=S[n]||{};const moins=k=>pct(s[k]||0,s.fautes)<pct(a[k],a.fautes)-1e-9;
-    if(moins('detectees'))pertes.push(n+' : détection');if(moins('premiere'))pertes.push(n+' : 1re correction');if(pct(s.fausses,s.pieges||1)>pct(a.fausses,a.pieges||1)+1e-9)pertes.push(n+' : fausses alertes')}
+    if(moins('detectees'))pertes.push(n+' : détection');if(moins('premiere'))pertes.push(n+' : 1re correction');if(a.detectees&&s.detectees&&pct(s.premiere,s.detectees)<pct(a.premiere,a.detectees)-.5)pertes.push(n+' : part de 1res corrections justes');if(pct(s.fausses,s.pieges||1)>pct(a.fausses,a.pieges||1)+1e-9)pertes.push(n+' : fausses alertes')}
   console.log('');if(pertes.length){console.log('  ÉCHEC score en baisse : '+pertes.join(', '));process.exitCode=1}else console.log('  ok    aucun score sous le plancher');
   if(opt('fige')&&!pertes.length){fs.writeFileSync(F,JSON.stringify(S,null,1)+'\n');console.log('  plancher enregistré')}
 })().catch(e=>{console.error(e);process.exit(1)});

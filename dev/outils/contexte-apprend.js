@@ -1,4 +1,4 @@
-// Apprend le modèle de contexte (data/contexte-1.bin) sur des textes libres.
+// Apprend le modèle de contexte (data/contexte-2.bin) sur des textes libres.
 //   node --max-old-space-size=8000 contexte-apprend.js ws.txt wp.txt [--mo 100] [--poids 2000000] [--budget 1]
 // --mo : limite par fichier ; --poids : nombre de poids gardés ; --budget : pour un premier réglage, refait ensuite par contexte-seuils.js.
 // Le texte (un paragraphe par ligne) est supposé juste : la forme lue est la bonne réponse. Une ligne sur 30 n'est jamais apprise,
@@ -40,6 +40,6 @@ const temoin=l=>{let h=7;for(let i=0;i<l.length;i+=3)h=Math.imul(h^l.charCodeAt(
   if(process.argv.includes('--pires'))pires.forEach((P,k)=>{console.log('\n== '+C.FAMILLES[k>>1]+(k&1?' (seconde forme écrite)':''));P.forEach(([m,t])=>console.log('  '+m.toFixed(1)+'  '+t))});
   const E=Buffer.from(JSON.stringify(S)),o=[E.length&255,E.length>>8,...E];let av=-1;const out=Buffer.alloc(o.length+N);Buffer.from(o).copy(out);let p=o.length;
   for(let k=0;k<N;k++)if(Q[k]){let g=k-av-1;av=k;while(g>127){out[p++]=g&127|128;g>>=7}out[p++]=g;out[p++]=Q[k]&255}
-  const R=path.join(RACINE,'data/contexte-1.bin');fs.writeFileSync(R,out.subarray(0,p));console.log(`\n${R} : ${(p/1e6).toFixed(2)} Mo, ${sec()}`);
+  const R=path.join(RACINE,'data/contexte-2.bin');fs.writeFileSync(R,out.subarray(0,p));console.log(`\n${R} : ${(p/1e6).toFixed(2)} Mo, ${sec()}`);
   fs.writeFileSync(path.join(path.dirname(F[0]),'temoins.json'),JSON.stringify({ph,familles:C.FAMILLES,D:D.map(x=>x.map(l=>{const k=Math.ceil(l.length/4e5);return{n:l.length,l:l.filter((v,i)=>i%k===0)}}))}));
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -2,7 +2,7 @@
    MODÈLE DE CONTEXTE
    Pour chaque mot qu'on confond avec un autre (ou/où, a/à, -é/-er, singulier/pluriel…), pèse les mots voisins et leur
    nature, et ne parle que s'il est presque sûr que l'autre forme convient.
-   Les poids (data/contexte-1.bin) sont appris par dev/outils/contexte-apprend.js sur Wikisource et Wikipédia (CC BY-SA 4.0).
+   Les poids (data/contexte-2.bin) sont appris par dev/outils/contexte-apprend.js sur Wikisource et Wikipédia (CC BY-SA 4.0).
    Ce fichier sert aux deux : l'apprentissage et l'app lisent le contexte exactement de la même façon.
    ================================================================ */
 function creeContexte({MOR,poids}){
@@ -143,9 +143,13 @@ function verifie(t){if(!W)return[];const T=decoupe(t),out=[];
   for(const a of out){if(a.c.f>=NP&&aux(T,T.indexOf(a.x))>=0&&/genre|nombre/.test(a.rule)&&a.x.k.q){a.cat='participe passé';a.msg="Le participe passé s’accorde avec le sujet après « être », et avec le complément placé avant après « avoir »."}delete a.c;delete a.x}
   /* « une salle ou l'on dansait » se tient aussi : simple doute, sauf après un mot de temps ou de lieu */
   for(const a of out)if(a.rule==='c_ou|où'&&/^ou$/i.test(t.slice(a.s,a.e))&&!LIEU.test(t.slice(0,a.s))&&!relative(T,T.findIndex(x=>x.s===a.s)))a.doute=true,a.faible=a.m<0;
+  /* ni le participe ni l'imparfait ne sont sûrs, mais l'infinitif est exclu deux fois : c'est une faute, à corriger en participe */
+  for(const a of out)if(a.doute&&a.rule==='c_inf|pp'&&/er$/.test(t.slice(a.s,a.e))){const b=out.find(y=>y!==a&&y.s===a.s&&y.rule==='c_inf|imp');if(b){a.doute=false;a.m=.5;a.sug=[...a.sug,...b.sug];b.faible=true}}
   return out.filter(x=>!x.faible).sort((a,b)=>b.m-a.m).filter((x,i,l)=>!l.some((y,j)=>j<i&&y.s<x.e&&x.s<y.e)).sort((a,b)=>a.s-b.s)}
+/* marge du modèle en faveur d'un remplacement donné : départage deux corrections possibles */
+function marge(t,x){if(!W)return 0;const T=decoupe(t),s=((x.sug||[])[0]||'').toLowerCase().replace('’',"'");let m=-9;for(let i=0;i<T.length;i++)if(T[i].s===x.s&&T[i].e===x.e)for(const c of cibles(T[i].lw,T[i].k))if(c.alt===s){const z=note(W,T,i,c.f)/16;m=c.c?-z:z}return m}
 /* vrai si une autre règle veut remplacer un mot que le contexte confirme nettement : fausse alerte */
 function confirme(t,l){if(!W||!l.length)return[];const T=decoupe(t),non=[];
-  parcours(T,(i,c)=>{const x=T[i];for(const g of l)if(g.s===x.s&&g.e===x.e&&(g.sug||[]).length&&g.sug[0].toLowerCase().replace('’',"'")===c.alt){const z=note(W,T,i,c.f)/16;if((c.c?z:-z)>=2)non.push(g)}});
+  parcours(T,(i,c)=>{const x=T[i];for(const g of l)if(g.s===x.s&&g.e===x.e&&(g.sug||[]).length&&g.sug[0].toLowerCase().replace('’',"'")===c.alt){const z=note(W,T,i,c.f)/16;if((c.c?z:-z)>=(/^m_pronominal/.test(g.rule||'')?99:/^m_sujet/.test(g.rule||'')?5:2))non.push(g)}});
   return non}
-return{verifie,serre,apresEtre,confirme,actif:()=>!!W,decoupe,parcours,indices,note,charge,FAMILLES,BITS,X,nature,cibles}}
+return{verifie,marge,serre,apresEtre,confirme,actif:()=>!!W,decoupe,parcours,indices,note,charge,FAMILLES,BITS,X,nature,cibles}}

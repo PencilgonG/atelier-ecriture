@@ -1,4 +1,4 @@
-contexte-1.bin : poids statistiques du modèle de contexte de l'Atelier d'écriture.
+contexte-2.bin : poids statistiques du modèle de contexte de l'Atelier d'écriture.
 
 Calculés par dev/outils/contexte-apprend.js à partir de textes de :
 - Wikisource en français, https://fr.wikisource.org (textes du domaine public, pages corrigées par les contributeurs) ;
