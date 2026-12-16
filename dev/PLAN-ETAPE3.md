@@ -51,3 +51,11 @@ La lecture d'un livre de 100 000 mots prend aujourd'hui environ 15 s. Avec le mo
 - Plus de détections, mais aussi plus de fausses alertes : d'où la double validation.
 - Les fautes glissées ne ressemblent pas tout à fait à de vraies fautes : d'où l'examen à l'aveugle externe.
 - Certains participes dépendent du genre d'un personnage (« Suzanne s'était approchée ») : c'est l'étape 4 qui les réglera.
+
+## Mesures réelles du 16/12/2026 (taille S, 12,6 millions de paramètres)
+- Entraînement sur la RTX 5060 : 300 000 à 315 000 mots par seconde, 3,1 Go de mémoire graphique, soit environ 2 h 30 pour 5 passages (2,75 milliards de mots).
+- Pause (fichier `PAUSE`) et reprise vérifiées ; sauvegarde toutes les 10 minutes.
+- Relecture dans Chrome, 8 bits (13 Mo, plus 15 Mo de moteur de calcul) : 35 s pour 100 000 mots sur un cœur, 12 s avec trois assistants, 3 s sur la carte graphique ; 20 ms pour un paragraphe de 64 mots.
+- Corpus : 529 millions de mots, sans les romans des tests ni les 40 livres du contrôle (retirés en entier).
+- Essai de 7 minutes (5 % du programme) : environ 70 % des accords sujet-verbe repérés sans seuil de prudence, participes 37 %. Trop de fausses alertes à ce stade.
+- Scripts : `dev/outils/neuronal/` ; données et poids hors dépôt.
