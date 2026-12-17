@@ -114,36 +114,36 @@
  "(accents oubliés)": {
   "fautes": 2423,
   "detectees": 2423,
-  "premiere": 2341,
+  "premiere": 2342,
   "pieges": 0,
   "fausses": 0
  },
  "(fautes certaines, essai)": {
-  "fautes": 2436,
-  "detectees": 2291,
-  "premiere": 2261,
-  "pieges": 297,
-  "fausses": 7
+  "fautes": 2444,
+  "detectees": 2295,
+  "premiere": 2264,
+  "pieges": 289,
+  "fausses": 3
  },
  "(fautes certaines, contrôle)": {
-  "fautes": 2424,
-  "detectees": 2278,
-  "premiere": 2252,
-  "pieges": 292,
-  "fausses": 11
+  "fautes": 2429,
+  "detectees": 2281,
+  "premiere": 2255,
+  "pieges": 287,
+  "fausses": 8
  },
  "(contrôle à l’aveugle, fautes)": {
-  "fautes": 5779,
-  "detectees": 5399,
-  "premiere": 5341,
-  "pieges": 812,
-  "fausses": 27
+  "fautes": 5786,
+  "detectees": 5400,
+  "premiere": 5342,
+  "pieges": 805,
+  "fausses": 26
  },
  "(contrôle à l’aveugle, textes publiés)": {
   "fautes": 0,
   "detectees": 0,
   "premiere": 0,
   "pieges": 7974,
-  "fausses": 109
+  "fausses": 108
  }
 }

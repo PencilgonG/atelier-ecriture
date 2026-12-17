@@ -12,6 +12,7 @@ module.exports=async function(M,sansMesure){
   const voc=new Set();items.forEach(x=>{x.T=[...x.s.matchAll(/\p{L}+(?:-\p{L}+)*/gu)].map(m=>({w:m[0],i:m.index}));x.T.forEach(k=>voc.add(k.w.toLowerCase()))});
   const V=[...voc],cand=new Set(V);V.forEach(w=>{if(/ée?s?$/.test(w))cand.add(w.replace(/ée?s?$/,'er'));variantes(w).forEach(v=>cand.add(v))});
   const C=[...cand],tags=await M.GL.morph(C),mor=new Map(C.map((w,k)=>[w,tags[k]||[]]));const a1=(w,re)=>(mor.get(w)||[]).some(x=>re.test(x)),tous=(w,re)=>(mor.get(w)||[]).length>0&&mor.get(w).every(x=>re.test(x));
+  const Maj=[...new Set(items.flatMap(x=>x.T.map(k=>k.w).filter(w=>/^\p{Lu}\p{Ll}/u.test(w))))],tMaj=await M.GL.morph(Maj);Maj.forEach((w,k)=>mor.set(w,(tMaj[k]||[]).filter(x=>/:M1/.test(x)))); // prénoms, pour ambigu.js seulement
   const pp=w=>a1(w,/:Q\b/),inf=w=>a1(w,/:Y\b/),fini=w=>tous(w,/:V/)&&a1(w,FINI);
   function variantes(w){return[w.replace(/aient$/,'ait'),w.replace(/èrent$/,'a'),w.replace(/([iu])rent$/,'$1t'),w.replace(/ent$/,'e'),w.replace(/ait$/,'aient'),w.replace(/e$/,'ent'),w.replace(/a$/,'èrent'),w.replace(/([iu])t$/,'$1rent'),w.replace(/s$/,''),w.replace(/e$/,''),w.replace(/es$/,'s'),w.replace(/es$/,''),w.replace(/ve$/,'f'),w.replace(/se$/,'x'),w+'s',w+'e',w.replace(/rait$/,'ra'),w.replace(/raient$/,'ront'),w.replace(/er$/,'é')]}
   const choix=(w,f)=>variantes(w).find(v=>v!==w&&f(v));
