@@ -557,6 +557,34 @@ const DEBUTP=/^(?:laquelle|lequel|auquel|duquel|auxquels|auxquelles|desquels|des
 const apresCompl=(T,i)=>{let d=i;while(d>0&&!debut(T[d-1]))d--;return d<i&&PREP.has(T[d].lw)&&clause(T,i).v<0&&!T.slice(d,i).some(k=>inf(k)&&!nom(k))&&nom(at0(T,i-1))&&!PREP.has(at0(T,i-1).lw)&&!/^(?:de|d'|des)$/.test(T[i].lw)};
 const FAUXV=/^(?:limite|type|modèle|clé|surprise|pilote|cible|test|phare|charnière|éclair|garde|poste|maître|fantôme|standard|marche)$/;
 const AUX3=/^(?:est|était|a|avait|fut|fit|dit|va)$/;
+/* « les mots dit ce soir-là lui revenaient » : participe employé comme adjectif après son nom, dans une proposition qui a déjà son verbe.
+   Il s'accorde avec le nom ; il ne devient jamais un verbe conjugué. Renvoie la forme accordée, ou rien. */
+function ppEpithete(T,j){const k=at0(T,j),p=at0(T,j-1),n=at0(T,j+1);if(!ppas(k)||k.maj||gram(k)||!nom(p)||gram(p)||p.maj||TEMPSN.test(p.lw)||/-(?:là|ci)$/.test(p.lw)||p.suf)return'';
+  let d=j-2;while(d>=0&&j-d<5&&adj(T[d])&&!det(T[d]))d--;const dt=at0(T,d);if(!det(dt)&&!/^(?:aux|des|du|au)$/.test(dt.lw))return'';
+  const N=gn(p,/:N/),pl=DETP.has(dt.lw)||/^(?:aux|des)$/.test(dt.lw),g=N.f&&!N.m||DETF.has(dt.lw)?'f':N.m&&!N.f||DETM.has(dt.lw)?'m':'';if(!g||pl&&!N.p||!pl&&!N.s)return'';const a=gn(k,/:Q\b/);if(a[g]&&a[pl?'p':'s']||!(a.m&&a.s))return'';                 // forme de base seulement (« dit », « fait ») : « un homme tue » est un verbe
+  /* ce qui suit n'est pas un complément d'objet : « ce soir-là », « la veille », « hier », « par… », « à… », la fin */
+  const temps=det(n)&&(TEMPSN.test(at0(T,j+2).lw)||/-là$/.test(at0(T,j+2).lw)||/^-(?:là|ci)$/.test(at0(T,j+2).suf||''))||/^(?:hier|autrefois|jadis|naguère|auparavant|ensemble|là|ici|alors)$/.test(n.lw);
+  if(!(n.vide||n.ponct||temps||PREP.has(n.lw)&&!/^(?:de|d'|du|des)$/.test(n.lw)||estAdv(n)&&!NEG.has(n.lw)))return'';
+  /* la proposition a déjà son verbe : avant le groupe, ou après le participe, sans « qui », « que », « et » entre les deux */
+  let v=clause(T,d).v>=0;for(let q=j+1;!v&&q<T.length&&q<j+16;q++){const x=T[q];if(/^[.;:!?…]$/.test(x.lw)||REL.test(x.lw)||COO.test(x.lw))break;if(verbe(x)&&!ppas(x)&&(pl?pers(x,'3p'):pers(x,'3s')))v=true}
+  return v?accorde(k,g,pl?'p':'s')||'':''}
+regle('pp_epithete','participe passé','Employé comme un adjectif, le participe s’accorde avec le nom qu’il accompagne.',chaque((i,at,T,c)=>{const k=at(0);if(!estFini(k))return;const fx=ppEpithete(T,i);if(fx&&fx!==k.lw)c(k,fx)}));
+/* participe écrit pour un passé simple : « elle crû voir », « il dû partir », « Noah eu un sourire », « elle pu », « il su » */
+const PS_PP={'crû':'croire','cru':'croire','dû':'devoir','du':'devoir','pu':'pouvoir','su':'savoir','eu':'avoir','voulu':'vouloir','fallu':'falloir','reçu':'recevoir','aperçu':'apercevoir','connu':'connaître','reconnu':'reconnaître','paru':'paraître','apparu':'apparaître','disparu':'disparaître','couru':'courir','accouru':'accourir','vécu':'vivre','lu':'lire','bu':'boire','plu':'plaire','tu':'taire','valu':'valoir','résolu':'résoudre','conclu':'conclure','voulus':'','mouru':''};
+regle('passe_simple_participe','conjugaison','Après un sujet, sans « avoir » ni « être », c’est le passé simple : il crut, elle dut, il put, elle sut, il eut.',chaque((i,at,T,c)=>{
+  const k=at(0),v=PS_PP[k.lw];if(!v||k.maj||k.suf)return;let j=i-1;while(j>=0&&(/^(?:ne|n'|se|s'|me|m'|te|t'|le|la|l'|les|lui|leur|y|en|nous|vous)$/.test(T[j].lw)&&!(j===i-1&&/^(?:le|la|l'|les|leur|en)$/.test(T[j].lw)&&!SUJ.has(at0(T,j-1).lw)&&!at0(T,j-1).maj)))j--;
+  const s=at0(T,j),pron=/^(?:il|elle|on|ils|elles)$/.test(s.lw),prenom=s.maj&&!gram(s)&&!s.ponct&&(a1(s,/:M[12]/)||!s.m.length||!mor(s.lw).length)&&(debut(at0(T,j-1))||/^(?:et|mais|puis|alors|que|qu'|quand|lorsque|lorsqu')$/.test(at0(T,j-1).lw));
+  if(!pron&&!prenom)return;if(/^(?:du|tu)$/.test(k.lw)&&!pron)return;if(k.lw==='du'&&!inf(at(1)))return;if(k.lw==='tu'&&!/^(?:se|s')$/.test(at(-1).lw))return;
+  /* ni auxiliaire avant (« elle a eu », « il avait cru », « ayant su »), ni « qu'elle eu » d'un subjonctif */
+  if(clause(T,j).v>=0&&!/^(?:et|mais|puis|que|qu'|quand|lorsque|lorsqu'|,)$/.test(at0(T,j-1).lw))return;const n=at(1);if(n.lw==='-'||/^(?:été|eu)$/.test(n.lw)&&k.lw!=='eu')return;
+  const fx=forme(v,'Is',/^(?:ils|elles)$/.test(s.lw)?'3p':'3s');if(fx&&fx!==k.lw)c(k,fx)}));
+/* « Il fût surpris de la voir » : en tête de phrase, sans rien qui appelle un subjonctif, c'est le passé simple « fut » */
+regle('fut_passe_simple','conjugaison','« fut » est le passé simple (il fut surpris) ; « fût » est un subjonctif (bien qu’il fût tard).',chaque((i,at,T,c)=>{
+  const k=at(0);if(!/^(?:fût|eût)$/.test(k.lw)||k.suf)return;let j=i-1;while(j>=0&&/^(?:ne|n'|se|s'|me|m'|te|t'|le|la|l'|les|lui|leur|y|en)$/.test(T[j].lw))j--;const s=at0(T,j);
+  if(!(/^(?:il|elle|on|ce|c'|cela)$/.test(s.lw)||s.maj&&a1(s,/:M[12]/))||!debut(at0(T,j-1))||!at0(T,j-1).vide&&!/^[.!?…—–«:;]$/.test(at0(T,j-1).lw))return;
+  /* tournures du subjonctif ou du conditionnel passé : « il eût fallu », « il fût mort si… », « ne fût-ce que » */
+  if(T.some((x,q)=>q!==i&&/^(?:eût|fût|eussent|fussent|eusse|fusse|dût|pût|sût|vînt|fît|eussiez|fussiez)$/.test(x.lw))||T.slice(i+1).some(x=>/^(?:si|s'|sans|quand|même|sinon|autrement)$/.test(x.lw))||T.slice(0,i).some(x=>/^(?:que|qu'|si|quoique|quoiqu'|avant|pour|afin|sans|jusqu'|bien|encore|plût|pourvu)$/.test(x.lw)))return;
+  if(k.lw==='eût'&&ppas(at(1))&&/^(?:dit|cru|pu|dû|fallu|voulu|été|mieux|préféré|aimé|souhaité)$/.test(at(1).lw))return;c(k,k.lw==='fût'?'fut':'eut')}));
 regle('sujet_general','accord sujet-verbe','Le verbe s’accorde avec son sujet, même éloigné ou multiple.',(T,c)=>{
   for(let i=0;i<T.length;i++){const p=at0(T,i-1);if(!(debut(p)||DEBUTP.test(p.lw)||(estAdv(p)||ADV2.has(p.lw))&&!PREP.has(p.lw)&&debut(at0(T,i-2))||apresCompl(T,i)))continue;
     if(/^qu[e']$/.test(p.lw)&&/^(?:plus|moins|autant|aussi|plutôt|tel|telle|même|autre|ne)$/.test(at0(T,i-2).lw))continue;
@@ -565,6 +593,7 @@ regle('sujet_general','accord sujet-verbe','Le verbe s’accorde avec son sujet,
     const G=gn(v,/:N/),homo=s.n==='p'&&estFini(v)&&nom(v)&&(!adj(v)||det(w)||cl)&&G.s&&!G.p&&!FAUXV.test(v.lw)&&(cl||det(w)||/^(?:en|à|au|aux|dans|sur|sous|vers|pas|plus|quand|demain|hier|bientôt|ensemble|encore|toujours|souvent|dehors)$/.test(w.lw));
     if(!(finiSeul(v)||AUX3.test(v.lw)||homo)||pers(v,s.p))continue;if(s.n==='s'&&!pers(v,'3p')||s.n==='p'&&!/:[123]s/.test(v.m.join()))continue;
     if(s.n==='s'&&/^(?:ou|ni)$/.test(at0(T,j-1).lw))continue;
+    if(ppEpithete(T,j))continue;                                                          // « les mots dit ce soir-là lui revenaient » : participe, pas verbe
     const fx=conjugue(v,tempsDe(v),s.p);if(fx&&fx!==v.lw)c(v,fx)}});
 regle('qui_general','accord sujet-verbe','Après « qui », le verbe s’accorde avec le nom que « qui » remplace.',chaque((i,at,T,c)=>{
   if(at(0).lw!=='qui')return;const a=antecedent(T,i);if(!a)return;let j0=i+1;if(at(1).lw===','){let k=i+2;while(k<T.length&&k-i<18&&T[k].lw!==','&&!fort(T[k])&&!verbe(T[k]))k++;if(at0(T,k).lw!==',')return;j0=k+1}const j=saute(T,saute(T,advs(T,j0),NE),CLIT),v=at0(T,j);
@@ -912,6 +941,7 @@ function propose(t,x){const T=decoupe(t),k=T.find(y=>y.s===x.s&&y.e===x.e);if(!k
     if(f.length)x.sug=[...new Set([...f,...x.sug])].filter(y=>y!==k.w).slice(0,6)}}
 /* dernier mot sur les participes : retire ou adoucit les alertes que l'analyse contredit */
 function arbitre(t,R){if(!R.length)return R;const T=decoupe(t);
+  for(const x of R){const i=T.findIndex(k=>k.s===x.s&&k.e===x.e);if(i<0||!ppas(T[i]))continue;const s=((x.sug||[])[0]||'').toLowerCase(),m=s?mor(s):[];if(!m.length||!m.some(y=>FINI.test(y))||m.some(y=>/:Q\b/.test(y)))continue;const fx=ppEpithete(T,i);if(fx){x.sug=[comme(T[i].w,fx)];x.msg='Employé comme un adjectif, le participe s’accorde avec le nom qu’il accompagne.';x.cat='participe passé'}}
   return R.filter(x=>{if(/^m_pronominal/.test(x.rule||''))return true;
     if(/^c_(?:genre|nombre)|_gn_/.test(x.rule||'')){const i=T.findIndex(k=>k.s===x.s&&k.e===x.e),k=at0(T,i),a=gn(k,/:[AQ]\b/),p=at0(T,i-1);
       if(i>1&&TEMPSN.test(p.lw)&&DETP.has(at0(T,i-2).lw)&&!/^(?:les|des|ces|ses|mes|leurs)$/.test(at0(T,i-2).lw))return false;                                                                        // « il resta deux heures debout, accroché »
@@ -938,7 +968,7 @@ function verifie(t){
   /* pronominaux : l'analyse remplace toute autre alerte posée sur le participe */
   for(let i=1;i<T.length;i++){const r=pronominal(T,i);if(!r||r.v==='inconnu')continue;const tete=T[i].lw.slice(0,3);for(let k=out.length-1;k>=0;k--)if(out[k].s===T[i].s&&out[k].e===T[i].e&&(out[k].sug[0]||'').toLowerCase().startsWith(tete))out.splice(k,1);if(r.v!=='juste')out.push({s:T[i].s,e:T[i].e,msg:PRON_MSG[r.quoi],sug:[comme(T[i].w,r.fix)],rule:'m_pronominal_'+r.quoi,cat:'participe passé',doute:r.v==='doute'})}
   /* les deux écritures peuvent être correctes : simple doute, rangé dans « À vérifier ». « Une salle ou l'on dansait », « la maison où il entrera » */
-  for(const x of out){const av=t.slice(0,x.s);if(x.rule==='m_etat_infinitif')x.doute=true;
+  for(const x of out){const av=t.slice(0,x.s);if(x.rule==='m_etat_infinitif'||x.rule==='m_fut_passe_simple')x.doute=true;   // « il fût surpris » : presque toujours « fut », mais le subjonctif existe en tête de phrase dans les textes anciens
     if(/^m_ou_lieu(?:_general)?$/.test(x.rule)&&/(?<!\p{L})\p{L}{3,}/u.test(av)&&!/(?<!\p{L})(?:moments?|instants?|endroits?|heures?|jours?|époques?|temps|cas|points?|lieux?|nuits?|soirs?|matins?|années?|minutes?|partout|mesure|état|âge|là|(?:sais|sait|savait|savais|savoir|sachant)(?:\s(?:pas|plus))?)(?:\s+(?:même|précis|exact))?\s+$/iu.test(av)&&!/(?<!\p{L})d[’']$/iu.test(av)&&!ouRelatif(T,T.findIndex(k=>k.s===x.s)))x.doute=true;
     /* « une tour ou un arbre se détachait », « dépêche-toi d'aller à l'école ou tu seras en retard » : « ou bien » est possible */
     if(/^m_ou_lieu(?:_general)?$/.test(x.rule)&&!x.doute){const i=T.findIndex(k=>k.s===x.s);let a=i,b=i+1;while(a>0&&!/^[.!?…;:«—–]$/.test(T[a-1].lw)&&!/^(?:que|qu'|comme|si|quand|lorsque)$/.test(T[a-1].lw))a--;while(T[b]&&!/^[.!?…;:»]$/.test(T[b].lw))b++;

@@ -54,7 +54,8 @@ function remarques(t){const g=[];try{for(const e of gc_engine.parse(t,"FR",false
 /* chaque correction est essayée, puis la phrase est relue :
    – une autre alerte disparaît : c'était une conséquence (« il à passé » → seulement « a »), on la retire ;
    – une nouvelle alerte apparaît : la correction n'est pas bonne, on essaie la suivante ; si aucune ne convient, simple doute */
-const MINEUR=/maj|typo|virg|anciennes_graphies|espace|_tu_|ça_çà/;
+/* « _tu_ » : règles de trait d'union (g1__tu_…), pas « conj_tu__ » (accord avec « tu ») */
+const MINEUR=/maj|typo|virg|anciennes_graphies|espace|(?<!conj)_tu_|ça_çà/;
 function coherent(t,R){
   const A=R.filter(x=>!x.doute&&x.sug&&x.sug[0]);if(!A.length)return R;const P=[];{const re=/[^.!?…]*(?:[.!?…]+[\s»”")]*|$)/g;let m;while((m=re.exec(t))&&m[0]){const d=P[P.length-1];if(d&&/(?:^|[\s«—(’'])(?:MM?|Mmes?|Mlles?|Drs?|Me|Mgr|St|Ste|Mrs?|etc|cf|\p{Lu})\.\s*$/u.test(t.slice(d[0],d[1])))d[1]=m.index+m[0].length;else P.push([m.index,m.index+m[0].length])}}
   const sortis=new Set();
@@ -90,6 +91,8 @@ function neurone(t,R,avis){if(!avis)return R;const N=s=>(s||'').toLowerCase().re
     if(m<NR.doute||/^\p{Lu}/u.test(w)&&!/(?:^|[.!?…:«—–]\s*)$/.test(t.slice(0,s)))continue;const p={s,e,sug:[maj(w,f)],rule:'n_modele'};if(RG.hesite(t,p))continue;let tol=0;try{tol=RG.tolere(t,{...p,rule:'c_modele'})}catch(z){}if(tol===1)continue;
     const v=CX.marge(t,p);if(!an)try{an=AN.verifie(t)}catch(z){an=[]}if(an.vrai&&an.vrai.has(s))continue;const a=an.some(y=>y.s===s&&y.e===e&&N(y.sug[0])===N(f)),ok=v>-9&&v>=NR.contexte;if(!ok&&!a)continue;
     const sur=!tol&&!(m<sensible(N(w),N(f)))&&!(an.peut&&an.peut.has(s))&&(ok&&m>=NR.seul||a&&m>=NR.seulAN);const msg=/[êéè]|er$|é$/.test(f)&&/(?:er|é|ait|ez)$/.test(w)?'Ici, c’est une autre forme du verbe qui convient.':'Dans cette phrase, « '+f+' » convient mieux que « '+w.toLowerCase()+' ».';R.push({...p,msg,cat:catNR(w,f),doute:!sur,nr:m})}
+  /* une seule remarque par mot : jamais deux fois la même correction, d'où qu'elles viennent */
+  const vu=new Map();R=R.filter(x=>{if(MINEUR.test(x.rule||''))return true;const k=x.s+'-'+x.e,y=vu.get(k);if(!y){vu.set(k,x);return true}if(N((y.sug||[])[0])!==N((x.sug||[])[0]))return true;if(y.doute&&!x.doute){y.doute=false}return false});
   return R.sort((a,b)=>a.s-b.s)}
 /* mots dont les deux écritures se tiennent souvent : il faut être bien plus sûr */
 const DEUX=/^(?:ou|où|ces|ses|leurs?|la|là|et|est|fait|.*r(?:a|ont|ait|aient))$/,TEMPS=/r(?:a|ont|ait|aient)$/;

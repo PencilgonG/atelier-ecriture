@@ -1395,6 +1395,7 @@ const GL=(()=>{
   function unique(R){const k=i=>i.u+'|'+i.p,by=new Map(),ote=new Set(),CORR=/^(?:spell|gram|err|typo|doute)$/;R.issues.forEach(i=>{if(CORR.test(i.t)&&!i.minor||i.t==='rep'||i.t==='cli'&&/tournure fautive/.test(i.msg))(by.get(k(i))||by.set(k(i),[]).get(k(i))).push(i)});
     for(const l of by.values()){const F=l.filter(i=>i.t!=='rep');for(const x of F)if(x.t==='typo'&&!ote.has(x))for(const y of F){if(y===x||ote.has(y)||!(y.s<x.e&&x.s<y.e))continue;
         const exact=/ligature|non accentuée/i.test(x.msg)&&(y.t==='spell'||y.t==='doute'||y.t==='err'||(y.fix||[])[0]===undefined||(y.fix||[])[0]===(x.fix||[])[0]);if(exact)ote.add(y);else if(y.t==='gram'&&(y.rule==='doublon'||(y.fix||[])[0]===(x.fix||[])[0]||/ligature|non accentuée/i.test(x.msg))){ote.add(x);break}}
+      for(const x of F)if((x.t==='gram'||x.t==='doute')&&!ote.has(x))for(const y of F)if(y!==x&&!ote.has(y)&&(y.t==='gram'||y.t==='doute')&&y.s===x.s&&y.e===x.e&&(y.fix||[])[0]===(x.fix||[])[0]&&(x.t==='gram'||y.t==='doute'))ote.add(y);
       for(const x of F)if(x.t==='doute'&&F.some(y=>y!==x&&!ote.has(y)&&(y.t==='gram'||y.t==='spell')&&y.s<x.e&&x.s<y.e))ote.add(x);
       /* un mot fautif n'est pas la répétition de son voisin correct (« prêt » écrit pour « près ») */
       for(const x of l)if(x.t==='rep')for(const y of F)if(!ote.has(y)&&y.s<x.e&&x.s<y.e&&(y.t==='spell'||y.t==='gram'&&y.s===x.s&&y.e===x.e&&y.fix&&y.fix[0]&&NLP.stem(y.fix[0])!==NLP.stem(y.txt||'')||y.t==='doute'&&y.cat==='homophones'))ote.add(x)}
@@ -1510,6 +1511,17 @@ const COH=(()=>{
       x.c=q>=2&&q>=3*n?'q':n>=2&&n>=3*q?'p':'';x.v=x.c==='q'?vq:vp;if(x.c)(scene.get(x.u)||scene.set(x.u,[]).get(x.u)).push(x)}
     for(const l of scene.values()){const q=l.filter(x=>x.c==='q').length,n=l.length-q;if(!q||!n)continue;const dom=q===n?l[0].c:q>n?'q':'p';
       let suite=false;for(const x of l){if(x.c===dom){suite=false;continue}if(!suite)out.push({u:x.u,p:x.p,s:x.v.s,e:x.v.e,t:'coh',msg:x.c==='p'?'Ce paragraphe passe au présent, alors que le reste de la scène est au passé.':'Ce paragraphe passe au passé, alors que le reste de la scène est au présent.',sug:'Volontaire (souvenir, vérité générale) ou à harmoniser ?'});suite=true}}
+    /* passé composé isolé dans un récit au passé simple (hors dialogue) : « Quand ils sont arrivés, les tribunes étaient pleines. » */
+    const AV=/^(?:ai|as|a|avons|avez|ont)$/,ET=/^(?:suis|es|est|sommes|êtes|sont)$/,MOUV=/^(?:all|ven|reven|deven|parven|interven|surven|arriv|part|repart|entr|rentr|sort|ressort|mont|remont|descend|redescend|tomb|retomb|rest|retourn|pass|repass|né|mort|apparu|décéd)/,SE=/^(?:se|s|me|m|te|t|nous|vous)$/,ADVP=/^(?:pas|plus|jamais|rien|bien|mal|déjà|encore|toujours|enfin|vite|trop|tout|tous|aussi|donc|alors|presque|vraiment|seulement|même|peu|beaucoup|tant|ne|n)$/;
+    const simple=w=>{const m=E.get(w)||[];return m.length>0&&m.every(x=>/:V/.test(x))&&m.some(x=>/:Is\b/.test(x))&&!m.some(x=>/:(?:Ip|Iq|Q|N|A)\b/.test(x))};
+    const parScene=new Map();for(const x of P)(parScene.get(x.u)||parScene.set(x.u,[]).get(x.u)).push(x);
+    for(const l of parScene.values()){let ps=0;const pc=[];for(const x of l){let un=false;x.T.forEach((k,i)=>{if(simple(k.lw)){ps++;return}if(un||!AV.test(k.lw)&&!ET.test(k.lw))return;const av=x.T[i-1]?.lw||'';if(av==='y'||/(?:c|qu)[’']$/i.test(x.t.slice(Math.max(0,k.s-3),k.s))&&ET.test(k.lw))return;
+          let j=i+1;while(j<i+4&&x.T[j]&&(ADVP.test(x.T[j].lw)||/ment$/.test(x.T[j].lw)))j++;const q=x.T[j];if(!q||!participe(q.lw)||(E.get(q.lw)||[]).some(z=>/:(?:Ip|Is|Iq)\b/.test(z))&&!/(?:é|ée|és|ées|i|ie|is|ies|u|ue|us|ues)$/.test(q.lw))return;
+          if(ET.test(k.lw)&&!MOUV.test(q.lw)&&!SE.test(av))return;                                  // « la porte est fermée » : un état, pas un passé composé
+          {const d=Math.max(x.t.lastIndexOf('.',k.s),x.t.lastIndexOf('!',k.s),x.t.lastIndexOf('?',k.s),x.t.lastIndexOf('…',k.s))+1;if(/^(?:ai|as|avons|avez|suis|es|sommes|êtes)$/.test(k.lw)||/(?<![\\p{L}])(?:je|j|me|m|moi|tu|te|t|toi|nous|vous)(?![\\p{L}])/iu.test(x.t.slice(d,k.s)))return}   // le narrateur parle en son nom : commentaire, pas récit
+          un=true;pc.push({u:x.u,p:x.p,s:k.s,e:q.e,t:'coh',msg:'Passé composé dans un récit au passé simple.',sug:'Volontaire (le narrateur commente, un souvenir) ou à mettre au temps du récit ?'})})}
+      /* seulement si le passé simple est bien le temps du récit, et le passé composé l'exception */
+      if(ps>=4&&pc.length&&ps>=3*pc.length)out.push(...pc)}
     return out}
   /* ---- 3. mots rares répétés à faible distance ---- */
   async function rares(occ,exclus,morph){const G=new Map(),out=[];

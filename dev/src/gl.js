@@ -144,6 +144,7 @@ const GL=(()=>{
   function unique(R){const k=i=>i.u+'|'+i.p,by=new Map(),ote=new Set(),CORR=/^(?:spell|gram|err|typo|doute)$/;R.issues.forEach(i=>{if(CORR.test(i.t)&&!i.minor||i.t==='rep'||i.t==='cli'&&/tournure fautive/.test(i.msg))(by.get(k(i))||by.set(k(i),[]).get(k(i))).push(i)});
     for(const l of by.values()){const F=l.filter(i=>i.t!=='rep');for(const x of F)if(x.t==='typo'&&!ote.has(x))for(const y of F){if(y===x||ote.has(y)||!(y.s<x.e&&x.s<y.e))continue;
         const exact=/ligature|non accentuée/i.test(x.msg)&&(y.t==='spell'||y.t==='doute'||y.t==='err'||(y.fix||[])[0]===undefined||(y.fix||[])[0]===(x.fix||[])[0]);if(exact)ote.add(y);else if(y.t==='gram'&&(y.rule==='doublon'||(y.fix||[])[0]===(x.fix||[])[0]||/ligature|non accentuée/i.test(x.msg))){ote.add(x);break}}
+      for(const x of F)if((x.t==='gram'||x.t==='doute')&&!ote.has(x))for(const y of F)if(y!==x&&!ote.has(y)&&(y.t==='gram'||y.t==='doute')&&y.s===x.s&&y.e===x.e&&(y.fix||[])[0]===(x.fix||[])[0]&&(x.t==='gram'||y.t==='doute'))ote.add(y);
       for(const x of F)if(x.t==='doute'&&F.some(y=>y!==x&&!ote.has(y)&&(y.t==='gram'||y.t==='spell')&&y.s<x.e&&x.s<y.e))ote.add(x);
       /* un mot fautif n'est pas la répétition de son voisin correct (« prêt » écrit pour « près ») */
       for(const x of l)if(x.t==='rep')for(const y of F)if(!ote.has(y)&&y.s<x.e&&x.s<y.e&&(y.t==='spell'||y.t==='gram'&&y.s===x.s&&y.e===x.e&&y.fix&&y.fix[0]&&NLP.stem(y.fix[0])!==NLP.stem(y.txt||'')||y.t==='doute'&&y.cat==='homophones'))ote.add(x)}
