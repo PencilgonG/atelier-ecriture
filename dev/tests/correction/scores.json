@@ -119,31 +119,31 @@
   "fausses": 0
  },
  "(fautes certaines, essai)": {
-  "fautes": 2434,
+  "fautes": 2436,
   "detectees": 2263,
   "premiere": 2234,
-  "pieges": 299,
+  "pieges": 297,
   "fausses": 6
  },
  "(fautes certaines, contrôle)": {
-  "fautes": 2423,
-  "detectees": 2231,
-  "premiere": 2205,
-  "pieges": 293,
+  "fautes": 2424,
+  "detectees": 2233,
+  "premiere": 2207,
+  "pieges": 292,
   "fausses": 7
  },
  "(contrôle à l’aveugle, fautes)": {
-  "fautes": 5770,
-  "detectees": 5320,
-  "premiere": 5262,
-  "pieges": 821,
-  "fausses": 26
+  "fautes": 5779,
+  "detectees": 5325,
+  "premiere": 5267,
+  "pieges": 812,
+  "fausses": 25
  },
  "(contrôle à l’aveugle, textes publiés)": {
   "fautes": 0,
   "detectees": 0,
   "premiere": 0,
   "pieges": 7974,
-  "fausses": 113
+  "fausses": 109
  }
 }
