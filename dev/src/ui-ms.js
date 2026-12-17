@@ -161,7 +161,7 @@ function insertBreak(){if(!$('#ed'))return;const p=document.createElement('p');p
 /* images dans le texte */
 let _savedBlk=null;const saveSel=()=>{_savedBlk=curBlock()};
 function insertImageDialog(){
-  const list=[...ASSETS.values()].sort((a,b)=>b.t-a.t);
+  const list=[...ASSETS.values()].filter(a=>a.kind!=='rendu').sort((a,b)=>b.t-a.t);
   modal(`<h2>Insérer une image</h2><p class="muted" style="margin-top:0">Elle sera placée après le paragraphe où se trouve le curseur et apparaîtra dans les exports Word, EPUB et PDF.</p><div class="drop" id="dz">${ic('img','i')}<div><b>Ajouter une image depuis l’ordinateur</b></div><div class="small">ou glisse-la ici</div></div>${list.length?`<h3 class="sect" style="font-size:14px">Ou choisis dans tes images</h3><div class="gallery" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${list.map(a=>`<button class="gimg" data-a="${a.id}" style="cursor:pointer;padding:0;text-align:left"><div class="im" style="background-image:url(${a.data})"></div><div class="bd small">${esc(a.caption||a.name)}</div></button>`).join('')}</div>`:''}<div class="acts"><button class="btn" data-close>Annuler</button></div>`,{cls:'lg',onOpen:(m,close)=>{
     const put=a=>{close();const f=document.createElement('figure');f.className='fig';f.dataset.a=a.id;f.innerHTML='<img alt="">';const n=document.createElement('p');n.innerHTML='<br>';placeAfter([f,n],_savedBlk&&$('#ed').contains(_savedBlk)?_savedBlk:null);hydrateFigs($('#ed'));toast('Image insérée.')};
     const up=async f=>{if(!f||!/^image\//.test(f.type))return;const a=await addAsset(f,'illustration');put(a)};

@@ -180,14 +180,17 @@ async function safetyList(pid){const o=[];for(const i of [0,1,2]){const c=await 
 async function safetyRestore(pid,slot){const c=await kvGet('safety'+slot+':'+pid);if(!c)return null;const j=JSON.parse(c.json);const p=migrate(j.project);await projPut(p);return p}
 async function importBackup(file){
   const txt=await readFile(file);let j;try{j=JSON.parse(txt)}catch(e){toast('Fichier illisible.');return null}
-  const p=j.project||j;if(!p||!p.chapters){toast('Ce fichier n’est pas une sauvegarde de l’atelier.');return null}
+  let p=j.project||j;if(!p||!p.chapters){toast('Ce fichier n’est pas une sauvegarde de l’atelier.');return null}
   const ex=await projGet(p.id);const oldId=p.id;
-  if(ex){const keep=await ask('Ce livre existe déjà','« '+ex.title+' » est déjà présent. Le remplacer par la sauvegarde ? Sinon, la sauvegarde sera ouverte comme une copie.',{ok:'Remplacer'});if(!keep){p.id=uid('p');p.title+=' (copie)'}}
+  if(ex){const keep=await ask('Ce livre existe déjà','« '+ex.title+' » est déjà présent. Le remplacer par la sauvegarde ? Sinon, la sauvegarde sera ouverte comme une copie.',{ok:'Remplacer'});if(!keep){p=copieLivre(p);p.title+=' (copie)'}}
   migrate(p);await projPut(p);
   if(p.id===oldId){for(const a of (j.assets||[]))await assetPut({...a,pid:p.id})}else await cloneAssets(j.assets||[],p);
   return p;
 }
+/* copie d'un livre : nouvel identifiant pour le livre ET pour chaque scène (et partout où elles sont citées).
+   Les scènes sont rangées par identifiant : avec les mêmes, la copie prendrait le texte de l'original. */
+function copieLivre(p){const m=new Map();p.chapters.forEach(c=>c.scenes.forEach(s=>m.set(s.id,uid('s'))));const q=JSON.parse(JSON.stringify(p,(k,v)=>k[0]==='_'?undefined:v).replace(/"([A-Za-z0-9_-]+)"/g,(x,id)=>m.has(id)?'"'+m.get(id)+'"':x));q.id=uid('p');return q}
 async function cloneAssets(list,p){const map={};for(const a of list){const n=uid('a');map[a.id]=n;await assetPut({...a,id:n,pid:p.id})}
-  if(!list.length)return;p.chapters.forEach(c=>c.scenes.forEach(s=>{s.html=s.html.replace(/data-a="([^"]+)"/g,(m,id)=>map[id]?`data-a="${map[id]}"`:m);s.snapshots.forEach(v=>v.html=v.html.replace(/data-a="([^"]+)"/g,(m,id)=>map[id]?`data-a="${map[id]}"`:m))}));if(map[p.meta.cover])p.meta.cover=map[p.meta.cover];await projPut(p)}
+  if(!list.length)return;p.chapters.forEach(c=>c.scenes.forEach(s=>{s.html=s.html.replace(/data-a="([^"]+)"/g,(m,id)=>map[id]?`data-a="${map[id]}"`:m);s.snapshots.forEach(v=>v.html=v.html.replace(/data-a="([^"]+)"/g,(m,id)=>map[id]?`data-a="${map[id]}"`:m))}));for(const k of['cover','coverBack','couvRendu'])if(map[p.meta[k]])p.meta[k]=map[p.meta[k]];for(const k of['cad_avant','cad_arriere']){const c=p.meta.couv&&p.meta.couv[k];if(c&&map[c.id])c.id=map[c.id]}await projPut(p)}
 /* ---- versions ---- */
 function snapshot(s,label){const last=s.snapshots[0];if(last&&last.html===s.html)return false;s.snapshots.unshift({t:Date.now(),html:s.html,label:label||'',w:sceneWords(s)});if(s.snapshots.length>40)s.snapshots.length=40;return true}

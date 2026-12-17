@@ -32,6 +32,9 @@ TESTS = [  # (fichier, arguments)
     ('relire.py', []),
     ('relecture_guidee.py', []),
     ('relecture_liste.py', []),
+    ('copie.py', []),
+    ('studio-calc.js', []),
+    ('studio.py', []),
     ('synonymes.py', []),
     ('s1.py', []),
     ('s3.py', []),
@@ -42,7 +45,7 @@ TESTS = [  # (fichier, arguments)
     ('neurone.py', []),
     ('off.py', []),
 ]
-DELAI = 300  # secondes par test
+DELAI = 600  # secondes par test (le modèle moyen relit un livre entier en 4 à 5 minutes)
 
 
 class Discret(http.server.SimpleHTTPRequestHandler):
@@ -54,9 +57,9 @@ def prepare():
     if not PY.exists():
         print('Premier lancement : création de dev/.venv…', flush=True)
         venv.create(VENV, with_pip=True)
-    if subprocess.run([PY, '-c', 'import playwright'], stderr=subprocess.DEVNULL).returncode:
-        print('Installation de Playwright…', flush=True)
-        subprocess.run([PY, '-m', 'pip', 'install', '-q', '--disable-pip-version-check', 'playwright'], check=True)
+    if subprocess.run([PY, '-c', 'import playwright, pypdfium2'], stderr=subprocess.DEVNULL).returncode:
+        print('Installation de Playwright et du lecteur de PDF…', flush=True)
+        subprocess.run([PY, '-m', 'pip', 'install', '-q', '--disable-pip-version-check', 'playwright', 'pypdfium2'], check=True)
 
 
 def main():

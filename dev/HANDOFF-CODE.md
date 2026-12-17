@@ -60,6 +60,13 @@ Application web d'écriture de roman (PWA, hors ligne, gratuite, sans serveur), 
   - `gl.js` : `ASTUCES` (une par paire d'homophones), `avecConseil` (titre — conseil), `unique` (une seule remarque par faute, la plus utile).
   - `regles.js` : `tort_tord` ; `suggere` tient compte du temps du récit et du verbe coordonné (`recit`).
   - La clé de l'analyse (`AN.key`) utilise l'empreinte du texte, plus sa longueur.
+- **Studio couverture** (17/12/2026) : `src/studio-calc.js` (calculs purs : formats, épaisseur, dpi, ISBN, EAN-13, gabarit, écriture du PDF) et `src/studio.js`, réunis dans `studio.js` à la racine ; `src/studio.css`. Chargés par `pickCover` (`project.js`) au clic sur la couverture, sur écran d'au moins 900 px ; sur téléphone, simple choix d'une image. Maquette : copie dans C:/Dev/atelier-corpus/maquette (hors dépôt).
+  - Données : `P.meta.couv` (réglages, cadrages `cad_avant` et `cad_arriere`), `P.meta.cover` et `P.meta.coverBack` (images, pleine résolution), `P.pitch.back` (quatrième, la même que dans « Présentation »), `P.meta.couvRendu` (avant composé, genre « rendu », montré au tableau de bord et mis dans l'EPUB ; toujours un nouvel identifiant, sinon la synchronisation ne le reprend pas).
+  - `vendor/three-0.187.0.min.js` : three.js réduit avec esbuild aux seules classes utilisées. Pour en ajouter une, refaire le paquet (liste d'exports dans C:/Dev/atelier-corpus/npm/entree.js) et changer le nom du fichier.
+  - Pages : `compte()` met chaque chapitre en colonnes CSS avec les styles de `printCss`, par petits morceaux ; vérifié contre Paged.js dans `tests/studio.py`.
+  - PDF : images d'origine (JPEG intacts), textes en masque 1 bit à 1 200 points par pouce, code-barres vectoriel, TrimBox et BleedBox exactes. Couleurs en RVB.
+  - Tests : `studio-calc.js`, `studio.py` (captures dans `tests/sortie/studio-*.png`).
+- **Copie d'un livre** (17/12/2026) : `copieLivre` (`store.js`) donne de nouveaux identifiants aux scènes. Avant, dupliquer un livre vidait l'original à la réouverture (les scènes sont rangées par identifiant). Testé par `copie.py`.
 - `outils/mesure.js` : mesure rapide en parallèle (`--romans`, ou `--lot travail.json`), avec `--garde`, `--compare`, `--rates`, `--faux`, `--propre`.
 - 16/12/2026 : pendant la mise au point de l'analyseur, la construction et la marge (sans aucun texte) de ses alertes sur la moitié contrôle des romans ont été affichées une fois. Les seuils qui ont suivi s'appuient sur le lot de travail, mais ce lot de contrôle n'est plus tout à fait aveugle : le remplacer par des romans neufs.
 - Points faibles connus : accord sujet-verbe (énumérations sans « et », sujet très loin), participe accordé loin de son nom ou avec plusieurs antécédents possibles.

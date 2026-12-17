@@ -23,8 +23,14 @@ function viewProject(el){
   $('#pjnav').onclick=e=>{const bt=e.target.closest('[data-t]');if(!bt)return;PJ=bt.dataset.t;$$('#pjnav button').forEach(x=>x.classList.toggle('on',x===bt));pjBody()};
   pjBody();
 }
-function coverHtml(big){const a=ASSETS.get(P.meta.cover);return`<div class="cover" id="cov" style="${a?`background-image:url(${a.data})`:''}" data-tip="${a?'Changer la couverture':'Ajouter une couverture'}">${a?'':`<b>${esc(P.title)}</b><span>${esc(P.author||'')}</span>`}<span class="edit">${a?'Changer':'Ajouter une couverture'}</span></div>`}
-async function pickCover(){const f=await pickFile('image/*');if(!f)return;const a=await addAsset(f,'couverture');P.meta.cover=a.id;touch();toast('Couverture ajoutée.');pjBody()}
+/* couverture affichée et mise dans l'EPUB : celle composée par le Studio (cadrage, titre), sinon l'image choisie */
+const couverture=()=>ASSETS.get(P.meta.couvRendu)||ASSETS.get(P.meta.cover);
+function coverHtml(big){const a=couverture();return`<div class="cover" id="cov" style="${a?`background-image:url(${a.data})`:''}" data-tip="${a?'Changer la couverture':'Ajouter une couverture'}" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">${a?'':`<b>${esc(P.title)}</b><span>${esc(P.author||'')}</span>`}<span class="edit">${a?'Changer':'Ajouter une couverture'}</span></div>`}
+/* ordinateur et tablette : Studio couverture ; téléphone, ou fichier ouvert sans le site : simple choix d'une image */
+let _studio=null;
+function chargeStudio(){return _studio||(_studio=Promise.all([new Promise((ok,ko)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='studio.css';l.onload=ok;l.onerror=ko;document.head.appendChild(l)}),new Promise((ok,ko)=>{const s=document.createElement('script');s.src='studio.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})]).catch(e=>{_studio=null;throw e}))}
+async function pickCover(){if(/^https?:$/.test(location.protocol)&&innerWidth>=900){try{await chargeStudio();return STUDIO.ouvre()}catch(e){console.warn('studio',e);toast('Le Studio couverture n’a pas pu s’ouvrir. Vérifie la connexion et recommence.');return}}
+  const f=await pickFile('image/*');if(!f)return;const a=await addAsset(f,'couverture');P.meta.cover=a.id;delete P.meta.couvRendu;touch();toast('Couverture ajoutée.');pjBody()}
 function pjBody(){
   const b=$('#pjb');if(!b)return;const tw=totalWords(),st=P.settings,ci=curStage(),S=allScenes();
   if(PJ==='apercu'){
@@ -83,7 +89,7 @@ function pjBody(){
     b.onclick=e=>{const xb=e.target.closest('[data-xb]'),xs=e.target.closest('[data-xs]'),r=e.target.closest('[data-r]');if(xb){P.betas.splice(+xb.dataset.xb,1);touch();pjBody()}if(xs){P.subs.splice(+xs.dataset.xs,1);touch();pjBody()}if(r){P.meta.route=r.dataset.r;touch();pjBody()}
       if(e.target.closest('#addB')){P.betas.push({name:'',sent:'',part:'Tout',st:'todo',notes:''});touch();pjBody()}if(e.target.closest('#addS')){P.subs.push({to:'',date:dayKey(),st:'prep',relance:'',notes:''});touch();pjBody()}};
   }else if(PJ==='images'){
-    const list=[...ASSETS.values()].sort((a,c)=>c.t-a.t);const kinds=['inspiration','illustration','couverture','carte','personnage','autre'];
+    const list=[...ASSETS.values()].filter(a=>a.kind!=='rendu').sort((a,c)=>c.t-a.t);const kinds=['inspiration','illustration','couverture','carte','personnage','autre'];
     b.innerHTML=`<div class="vhead"><div class="grow"><h1>Images</h1><p>Ta ${G('moodboard','planche d’inspiration')}, la couverture, des cartes, des illustrations à insérer dans le texte (bouton ${ic('img','i s')} de l’éditeur). Les images restent sur ton ordinateur et sont incluses dans les sauvegardes.</p></div></div>
     <div class="drop" id="dz">${ic('img','i')}<div><b>Ajouter des images</b></div><div class="small">Clique ou glisse ici une ou plusieurs images</div></div>
     <div class="gallery sect">${list.map(a=>`<div class="gimg" data-a="${a.id}"><div class="im" style="background-image:url(${a.data})" data-zoom></div><div class="bd"><input class="in" data-cap value="${esc(a.caption||'')}" placeholder="Légende"><div class="row"><select class="in" data-kind style="height:30px;font-size:12.5px">${kinds.map(k=>`<option ${a.kind===k?'selected':''}>${k}</option>`).join('')}</select><button class="btn sm ic ghost" data-cov data-tip="Utiliser comme couverture">${ic('book','i s')}</button><button class="btn sm ic ghost" data-del data-tip="Supprimer">${ic('trash','i s')}</button></div>${P.meta.cover===a.id?'<span class="stb" style="background:var(--acc-s);color:var(--acc-ink)">Couverture</span>':''}</div></div>`).join('')}</div>`;
@@ -92,8 +98,8 @@ function pjBody(){
     dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');up([...e.dataTransfer.files])};
     b.onchange=async e=>{const g=e.target.closest('[data-a]');if(!g)return;const a=ASSETS.get(g.dataset.a);if(e.target.hasAttribute('data-cap'))a.caption=e.target.value;if(e.target.hasAttribute('data-kind'))a.kind=e.target.value;await assetPut(a)};
     b.onclick=async e=>{const g=e.target.closest('[data-a]');if(!g)return;const a=ASSETS.get(g.dataset.a);
-      if(e.target.closest('[data-cov]')){P.meta.cover=a.id;touch();toast('Couverture définie.');pjBody()}
+      if(e.target.closest('[data-cov]')){P.meta.cover=a.id;delete P.meta.couvRendu;touch();toast('Couverture définie.');pjBody()}
       if(e.target.closest('[data-zoom]'))modal(`<img src="${a.data}" alt="" style="width:100%;border-radius:12px;display:block"><div class="acts"><span class="grow muted">${esc(a.caption||a.name)}</span><button class="btn" data-close>Fermer</button></div>`,{cls:'lg'});
-      if(e.target.closest('[data-del]')){const used=allScenes().some(x=>x.s.html.includes(a.id));if(!await ask('Supprimer cette image ?',used?'Elle est insérée dans le texte : elle disparaîtra aussi du manuscrit.':'Elle sera retirée de ce livre.',{ok:'Supprimer',danger:true}))return;await assetDel(a.id);ASSETS.delete(a.id);if(P.meta.cover===a.id){delete P.meta.cover;touch()}pjBody()}};
+      if(e.target.closest('[data-del]')){const used=allScenes().some(x=>x.s.html.includes(a.id));if(!await ask('Supprimer cette image ?',used?'Elle est insérée dans le texte : elle disparaîtra aussi du manuscrit.':'Elle sera retirée de ce livre.',{ok:'Supprimer',danger:true}))return;await assetDel(a.id);ASSETS.delete(a.id);if(P.meta.coverBack===a.id){delete P.meta.coverBack;touch()}if(P.meta.cover===a.id){delete P.meta.cover;delete P.meta.couvRendu;touch()}pjBody()}};
   }
 }
