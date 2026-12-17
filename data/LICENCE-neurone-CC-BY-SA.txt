@@ -1,4 +1,4 @@
-neurone-1.onnx et neurone-mots-1.gz : poids et vocabulaire du petit modèle neuronal de l'Atelier d'écriture.
+neurone-2.onnx et neurone-mots-1.gz : poids et vocabulaire du modèle neuronal de l'Atelier d'écriture.
 
 Calculés par dev/outils/neuronal/ à partir de textes de :
 - Wikisource en français, https://fr.wikisource.org (textes du domaine public, pages corrigées par les contributeurs) ;

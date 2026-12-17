@@ -73,7 +73,7 @@ async def principal(p, b):
         await sans_sw(q)
         res = await q.evaluate("GL.start(),GL.check(['Les enfants joue dans la cour.']).then(r=>r[0].g.length)")
         await q.wait_for_timeout(4000)
-        verifie(nom + ' : les règles marchent, le modèle n’est pas téléchargé', res > 0 and not any(x in y for y in u for x in ('neurone-1', 'neurone-mots', 'vendor/ort')), await q.evaluate('GL.neurone.etat'))
+        verifie(nom + ' : les règles marchent, le modèle n’est pas téléchargé', res > 0 and not any(x in y for y in u for x in ('neurone-', 'vendor/ort')), await q.evaluate('GL.neurone.etat'))
         await c.close()
 
 lance(principal)

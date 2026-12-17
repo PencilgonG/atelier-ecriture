@@ -14,7 +14,7 @@ async function demarre(){
   const id=new Map(),mots=new Array(n),morc=new Uint16Array((n+1)*6),traits=new Uint32Array(n+1),alt=new Array(n);
   for(let i=0;i<n;i++){const[w,p,tr,a]=L[i].split('\t');mots[i]=w;id.set(w,i);if(p)p.split(' ').forEach((x,k)=>{morc[i*6+k]=parseInt(x,36)});traits[i]=tr?parseInt(tr,36):0;alt[i]=a||null}
   morc[n*6]=1;traits[n]=2**30;                                            // dernier numéro : mot inconnu
-  M={id,mots,morc,traits,alt,n};S=await ort.InferenceSession.create(BASE+'data/neurone-1.onnx',{executionProviders:['wasm']})}
+  M={id,mots,morc,traits,alt,n};S=await ort.InferenceSession.create(BASE+'data/neurone-2.onnx',{executionProviders:['wasm']})}
 /* un lot de suites de mots → notes */
 async function passe(J){const B=J.length,L=Math.max(1,...J.map(j=>j.length)),m=new BigInt64Array(B*L*6),tr=new Float32Array(B*L*32),mj=new BigInt64Array(B*L),pl=new Uint8Array(B*L);
   J.forEach((j,r)=>{pl[r*L]=1;j.forEach((x,q)=>{const k=r*L+q,i=x.i;for(let z=0;z<6;z++)m[k*6+z]=BigInt(M.morc[i*6+z]);const t=M.traits[i];for(let z=0;z<31;z++)if(t>>>z&1)tr[k*32+z]=1;mj[k]=BigInt(x.m);pl[k]=1})});

@@ -236,7 +236,7 @@ function cheminNet(T,N,G,V,a,d){let prof=0,verbeRel=false;for(let j=a;j<d;j++){c
 /* ---------- 4. fautes d'accord ---------- */
 const MSG={verbe:'Le verbe s’accorde avec son sujet, même éloigné.',attribut:'Le mot s’accorde avec le sujet du verbe.',epithete:'Le mot s’accorde avec le nom qu’il décrit.',avoir:'Avec « avoir », le participe s’accorde avec le complément placé avant (« les pièces qu’elle a sorties »).',etre:'Avec « être », le participe s’accorde avec le sujet.'};
 const admet=(a,g)=>(!g.n||a[g.n])&&(!g.g||a[g.g]);
-function verifie(t){const T=decoupe(t),out=[];if(T.length<3)return out;const N=natures(T),INF=infinitifs(T,N),{G,dans}=groupes(T,N);G.forEach(g=>g.w=T[g.h].lw);const V=propositions(T,N,G,dans);
+function verifie(t){const T=decoupe(t),out=[];out.vrai=new Set();out.peut=new Set();out.et=new Set();out.ou=new Set();out.est=new Set();if(T.length<3)return out;const N=natures(T),INF=infinitifs(T,N),{G,dans}=groupes(T,N);G.forEach(g=>g.w=T[g.h].lw);const V=propositions(T,N,G,dans);
   const c=(i,fx,r,sur,cas)=>{const k=T[i];if(!fx||fx===k.lw||/^(?:mira|vira)$/.test(fx)&&(fx=k.lw[0]+'it',false)||r==='epithete'&&out.vrai.has(k.s)||k.maj&&i>0&&!at(T,i-1).ponct)return;out.push({s:k.s,e:k.e,msg:MSG[r],sug:[comme(k.w,fx)],rule:'a_'+r,cat:r==='verbe'?'accord sujet-verbe':ppas(k)&&r!=='epithete'?'participe passé':'adjectif',doute:!sur,cas:r[0]+'_'+(cas||(sur?'sur':'doute'))})};
   /* ce que la phrase prouve : « vrai » = la forme écrite est juste (ou rien ne permet de la dire fausse), « peut » = un candidat l'admet.
      Les autres règles d'accord n'ont pas le droit de corriger ces mots en faute certaine */

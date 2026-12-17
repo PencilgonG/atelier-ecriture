@@ -1,0 +1,32 @@
+Cas classés « ambigus » annoncés comme fautes par le modèle moyen et pas par le petit (deux lots de contrôle).
+Le mot signalé est entre [crochets].
+
+1. (ancien contrôle)
+   Phrase : Le soir, Thérèse, [apaisé] et silencieuse, cousait auprès de sa tante ; son visage semblait sommeiller dans la lueur qui glissait mollement de l’abat-jour de la lampe.
+   Mot signalé : apaisé
+   Correction proposée : apaisée
+
+2. (ancien contrôle)
+   Phrase : Ils étaient brillants, fins du bout, plus [nettoyé] que les ivoires de Dieppe, et taillés en amande.
+   Mot signalé : nettoyé
+   Correction proposée : nettoyés
+
+3. (ancien contrôle)
+   Phrase : On parlait de cette union, dans la famille, comme d’une chose nécessaire, [fatal].
+   Mot signalé : fatal
+   Correction proposée : fatale
+
+4. (ancien contrôle)
+   Phrase : Et quand il revenait du journal, où il s’était entendu deux ou trois fois interpeller sous le nom de Forestier, il se vengeait en poursuivant le mort de railleries [haineuse] au fond de son tombeau.
+   Mot signalé : haineuse
+   Correction proposée : haineuses
+
+5. (contrôle à l’aveugle)
+   Phrase : Intimidés par une défense si courageuse [est] inattendue, les assaillants se consultèrent un instant.
+   Mot signalé : est
+   Correction proposée : et
+
+6. (contrôle à l’aveugle)
+   Phrase : Un rayon de lune éclairait le portrait d’Erminia : on eût dit qu’elle était là vivante, [entouré] d’un nimbe argenté, devant son assassin qu’elle accablait sous le poids du remords.
+   Mot signalé : entouré
+   Correction proposée : entourée

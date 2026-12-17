@@ -29,8 +29,8 @@
  },
  "participe passé": {
   "fautes": 44,
-  "detectees": 41,
-  "premiere": 41,
+  "detectees": 42,
+  "premiere": 42,
   "pieges": 35,
   "fausses": 0
  },
@@ -109,7 +109,7 @@
   "detectees": 0,
   "premiere": 0,
   "pieges": 4483,
-  "fausses": 18
+  "fausses": 17
  },
  "(accents oubliés)": {
   "fautes": 2423,
@@ -120,24 +120,24 @@
  },
  "(fautes certaines, essai)": {
   "fautes": 2436,
-  "detectees": 2263,
-  "premiere": 2234,
+  "detectees": 2291,
+  "premiere": 2261,
   "pieges": 297,
-  "fausses": 6
+  "fausses": 7
  },
  "(fautes certaines, contrôle)": {
   "fautes": 2424,
-  "detectees": 2233,
-  "premiere": 2207,
+  "detectees": 2278,
+  "premiere": 2252,
   "pieges": 292,
-  "fausses": 7
+  "fausses": 11
  },
  "(contrôle à l’aveugle, fautes)": {
   "fautes": 5779,
-  "detectees": 5325,
-  "premiere": 5267,
+  "detectees": 5399,
+  "premiere": 5341,
   "pieges": 812,
-  "fausses": 25
+  "fausses": 27
  },
  "(contrôle à l’aveugle, textes publiés)": {
   "fautes": 0,
