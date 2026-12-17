@@ -66,12 +66,12 @@ const G=(k,label)=>`<span class="gl" tabindex="0" data-g="${k}">${label??esc(GLO
 const Gi=k=>`<span class="gi" tabindex="0" data-g="${k}" aria-label="Explication">?</span>`;
 (()=>{let cur=null;
  const show=el=>{const k=el.dataset.g,t=el.dataset.tip;if(!k&&!t)return;cur=el;const r=el.getBoundingClientRect();const g=k&&GLOSS[k];
-   const tip=$('#tip');tip.className=g?'gloss':'plain';tip.innerHTML=g?`<b>${esc(g[0])}</b>${esc(g[1])}`:esc(t);
+   const tip=$('#tip');tip.className=g?'gloss':'plain';tip.style.left=tip.style.top='0px';tip.innerHTML=g?`<b>${esc(g[0])}</b>${esc(g[1])}`:esc(t);
    const w=tip.getBoundingClientRect();let x=r.left+r.width/2-w.width/2,y=r.bottom+8;if(y+w.height>innerHeight-8)y=r.top-w.height-8;tip.style.left=clamp(x,8,innerWidth-w.width-8)+'px';tip.style.top=y+'px'};
  const hide=()=>{cur=null;$('#tip')?.classList.add('hidden')};
  document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-g],[data-tip]');if(el&&el!==cur){if(el.closest('#ed'))return;show(el)}else if(!el&&cur)hide()});
  document.addEventListener('focusin',e=>{const el=e.target.closest('[data-g]');if(el)show(el)});
  document.addEventListener('focusout',e=>{if(cur&&e.target===cur)hide()});
  document.addEventListener('mousedown',()=>cur&&hide());
- window.addEventListener('scroll',()=>cur&&hide(),true);
+ window.addEventListener('scroll',()=>{cur&&hide();hideTip()},true); // le texte défile sous la bulle : elle ne désignerait plus la bonne remarque
 })();

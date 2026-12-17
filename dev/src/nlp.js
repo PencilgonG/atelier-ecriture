@@ -50,29 +50,31 @@ const WEAK=[
  [W('réussi(?:t|ssait|r)? à|parvint à|parvenait à|essay(?:a|ait|er) de|tent(?:a|ait) de'),'Verbe d’effort qui dilue l’action','Sauf si l’échec est possible, écris l’action'],
  [W('(?:de|d'+AP+') une (?:certaine|drôle de) (?:manière|façon)|d'+AP+'une façon \\p{L}+|de manière \\p{L}+'),'Périphrase adverbiale','Un verbe précis suffit souvent'],
 ];
+/* une entrée = une seule expression (avec ses variantes de forme) et sa propre étiquette */
 const CLICHES=[
- ['(?:le c(?:œ|oe)ur battant|batt?\\p{L}* la chamade|bat(?:tait|tre)? à tout rompre)','Cœur qui bat la chamade'],['c(?:œ|oe)ur(?: d'+AP+'\\p{L}+)? (?:rat\\p{L}* un battement|manqu\\p{L}* un battement|fit un bond|s'+AP+'emball\\p{L}*)','Le cœur qui rate un battement'],
- ['des papillons dans (?:le|son|mon) ventre','Papillons dans le ventre'],['(?:un|des) frissons? (?:lui )?parcour\\p{L}*','Frisson qui parcourt'],['à couper le souffle','À couper le souffle'],
- ['(?:retin\\p{L}*|relâch\\p{L}*|lâch\\p{L}*) (?:son|un|le) souffle (?:qu'+AP+'(?:il|elle|je) ne savai[ts] pas|sans s'+AP+'en rendre compte)','Le souffle qu’elle ne savait pas retenir'],
- ['le temps (?:s'+AP+'arrêt\\p{L}*|sembl\\p{L}* s'+AP+'arrêter|se fig\\p{L}*)','Le temps s’arrête'],['(?:ses|leurs) (?:yeux|regards) (?:pétill\\p{L}*|brill\\p{L}* de mille feux)','Yeux qui pétillent'],
- ['(?:se )?mordi\\p{L}* (?:la|sa) lèvre(?: inférieure)?','Se mordre la lèvre'],['(?:ses|mes) joues (?:s'+AP+'empourpr\\p{L}*|rosir\\p{L}*|devin\\p{L}* (?:rouges|écarlates))','Joues qui s’empourprent'],
- ['rouge comme une (?:tomate|pivoine|écrevisse)','Rouge comme une tomate'],['un sourire (?:en coin|carnassier|narquois)','Sourire en coin'],['(?:un|le) silence (?:assourdissant|de plomb|pesant)','Silence assourdissant'],
- ['froid dans le dos','Froid dans le dos'],['(?:en|dans) un clin d'+AP+'(?:œ|oe)il','En un clin d’œil'],['comme si sa vie en dépendait','Comme si sa vie en dépendait'],
- ['(?:une )?décharge électrique','Décharge électrique au contact'],['(?:son|mon) estomac se no\\p{L}*','Estomac qui se noue'],['une boule (?:dans|au fond de) (?:la|sa|ma) gorge','Boule dans la gorge'],
- ['(?:ses|mes) jambes (?:se dérob\\p{L}*|en coton|flageol\\p{L}*)','Jambes en coton'],['(?:il|elle) (?:n'+AP+')?en croyait pas ses yeux','N’en pas croire ses yeux'],['(?:ses|des) yeux (?:d'+AP+'un bleu|couleur) (?:océan|azur|glacier|ciel)','Yeux bleu océan'],
- ['(?:un|son) regard (?:de braise|perçant|noir de colère)','Regard de braise'],['plus belle que jamais','Plus belle que jamais'],['(?:le|un) calme avant la tempête','Calme avant la tempête'],
- ['(?:elle|il) (?:laissa|lâcha) échapper un soupir','Laisser échapper un soupir'],['(?:pour|à) la première fois de (?:sa|ma) vie','La première fois de sa vie'],['son sang (?:ne fit qu'+AP+'un tour|se glaç\\p{L}*)','Son sang se glace'],
- ['tomb\\p{L}* (?:éperdument )?amoureu(?:x|se)','Tomber amoureux (à montrer plutôt qu’à dire)'],['l'+AP+'odeur (?:enivrante|envoûtante)','Odeur enivrante'],['(?:une )?vague de chaleur','Vague de chaleur'],
- ['(?:un )?sourire (?:qui illumin\\p{L}*|éclatant|ravageur)','Sourire ravageur / qui illumine'],['les larmes (?:aux|lui montèrent aux) yeux','Larmes aux yeux'],['(?:comme )?une évidence','Comme une évidence'],['(?:plus|pas) rien n'+AP+'(?:avait|aurait) d'+AP+'importance','Plus rien n’avait d’importance'],
- ['(?:le|son|mon) monde s'+AP+'(?:écroul\\p{L}*|effondr\\p{L}*)','Son monde s’écroule'],['(?:un|son) sourire (?:timide|niais) (?:aux|sur les) lèvres','Sourire aux lèvres'],['passer une main dans (?:ses|mes) cheveux','Main dans les cheveux'],
+ ['le c(?:œ|oe)ur battant','Le cœur battant'],['batt?\\p{L}* la chamade','Cœur qui bat la chamade'],['c(?:œ|oe)ur (?:qui )?(?:bat|battait|battit|battre) à tout rompre','Cœur qui bat à tout rompre'],
+ ['c(?:œ|oe)ur(?: d'+AP+'\\p{L}+)? (?:rat\\p{L}*|manqu\\p{L}*) un battement','Cœur qui rate un battement'],['c(?:œ|oe)ur(?: d'+AP+'\\p{L}+)? (?:fit|fait|faisait) un bond','Cœur qui fait un bond'],['c(?:œ|oe)ur(?: d'+AP+'\\p{L}+)? s'+AP+'emball\\p{L}*','Cœur qui s’emballe'],
+ ['des papillons dans (?:le|son|mon) ventre','Papillons dans le ventre'],['(?:un|des) frissons? (?:(?:lui|me|te|la|le) )?parcour\\p{L}*','Frisson qui parcourt'],['à couper le souffle','À couper le souffle'],
+ ['(?:retin\\p{L}*|reten\\p{L}*|relâch\\p{L}*|lâch\\p{L}*) (?:son|un|le) souffle (?:qu'+AP+'(?:il|elle|je) ne savai[ts] pas|sans s'+AP+'en rendre compte)','Le souffle qu’elle ne savait pas retenir'],
+ ['le temps (?:s'+AP+'arrêt\\p{L}*|sembl\\p{L}* s'+AP+'arrêter)','Le temps s’arrête'],['le temps (?:se fig\\p{L}*|sembl\\p{L}* se figer)','Le temps se fige'],['(?:ses|leurs) (?:yeux|regards) pétill\\p{L}*','Yeux qui pétillent'],['(?:yeux|regards?) brill\\p{L}* de mille feux','Yeux qui brillent de mille feux'],
+ ['(?:se )?mord(?:i|it|is|ait|ais|ant|re|aient|irent)? (?:la|sa) lèvre(?: inférieure)?','Se mordre la lèvre'],['(?:ses|mes) joues s'+AP+'empourpr\\p{L}*','Joues qui s’empourprent'],['(?:ses|mes) joues (?:rosir\\p{L}*|rosissai\\p{L}*|devin\\p{L}* (?:rouges|écarlates))','Joues qui rosissent'],
+ ['rouges? comme une tomate','Rouge comme une tomate'],['rouges? comme une pivoine','Rouge comme une pivoine'],['rouges? comme une écrevisse','Rouge comme une écrevisse'],['sourire en coin','Sourire en coin'],['sourire carnassier','Sourire carnassier'],['sourire narquois','Sourire narquois'],
+ ['silence assourdissant','Silence assourdissant'],['silence de plomb','Silence de plomb'],['silence pesant','Silence pesant'],['froid dans le dos','Froid dans le dos'],['(?:en|dans) un clin d'+AP+'(?:œ|oe)il','En un clin d’œil'],['comme si sa vie en dépendait','Comme si sa vie en dépendait'],
+ ['comme une décharge électrique|une décharge électrique (?:(?:la|le|me|lui) )?(?:parcour|travers)\\p{L}*','Décharge électrique au contact'],['(?:son|mon) estomac se nou(?:a|e|ait|er)','Estomac qui se noue'],['une boule (?:dans|au fond de) (?:la|sa|ma) gorge','Boule dans la gorge'],
+ ['(?:ses|mes) jambes se dérob\\p{L}*','Jambes qui se dérobent'],['jambes en coton','Jambes en coton'],['(?:ses|mes) jambes flageol\\p{L}*','Jambes qui flageolent'],['(?:il|elle) (?:n'+AP+')?en (?:croyait|crut) pas ses yeux','N’en pas croire ses yeux'],['yeux (?:d'+AP+'un bleu|couleur|bleu) (?:océan|azur|glacier|ciel)','Yeux bleu océan, bleu ciel…'],
+ ['regard de braise','Regard de braise'],['regard perçant','Regard perçant'],['regard noir de colère','Regard noir de colère'],['plus belle que jamais','Plus belle que jamais'],['(?:le|un) calme avant la tempête','Calme avant la tempête'],
+ ['(?:laiss|lâch)\\p{L}* échapper un soupir','Laisser échapper un soupir'],['pour la première fois de (?:sa|ma) vie','La première fois de sa vie'],['son sang ne fit qu'+AP+'un tour','Son sang ne fit qu’un tour'],['son sang se gla(?:ç\\p{L}*|ce)','Son sang se glace'],
+ ['tomb\\p{L}* (?:éperdument |follement )?amoureu(?:x|se)','Tomber amoureux (à montrer plutôt qu’à dire)'],['odeur enivrante','Odeur enivrante'],['odeur envoûtante','Odeur envoûtante'],['une vague de chaleur (?:(?:l'+AP+'|la |le |me |m'+AP+'|lui ))(?:envahi|submerge|parcour|travers|mont)\\p{L}*','Vague de chaleur qui envahit'],
+ ['sourire qui illumin\\p{L}*','Sourire qui illumine'],['sourire éclatant','Sourire éclatant'],['sourire ravageur','Sourire ravageur'],['les larmes (?:aux|lui montèrent aux) yeux','Larmes aux yeux'],['comme une évidence','Comme une évidence'],['(?:plus|pas) rien n'+AP+'(?:avait|aurait) d'+AP+'importance','Plus rien n’avait d’importance'],
+ ['(?:son|mon) monde s'+AP+'écroul\\p{L}*','Son monde s’écroule'],['(?:son|mon) monde s'+AP+'effondr\\p{L}*','Son monde s’effondre'],['sourire (?:timide |niais )?(?:aux|sur les) lèvres','Sourire aux lèvres'],['passer une main dans (?:ses|mes) cheveux','Main dans les cheveux'],
 ].map(([r,l])=>[W(r),l]);
 const PLEO=[
- ['mont\\p{L}* en haut','monter'],['descend\\p{L}* en bas','descendre'],['sort\\p{L}* dehors','sortir'],['entrer (?:à l'+AP+')?(?:dedans|intérieur)','entrer'],['prévoir (?:à l'+AP+'avance|d'+AP+'avance)','prévoir'],['voire même','voire'],
+ ['mont(?!agne|ant|re|ure)\\p{L}* en haut','monter'],['descend\\p{L}* en bas','descendre'],['sort(?!es?(?![\\p{L}]))\\p{L}* dehors','sortir'],['tou(?:te|t) (?:le|la|l'+AP+'|cette?|ce|sa|son|ma|mon|leur|notre|votre) ?\\p{L}+ (?:\\p{L}+ )?enti(?:er|ère)','toute la… ou la… entière, pas les deux'],['toute?s (?:les|ces|ses|mes|leurs|nos|vos) \\p{L}+ entières|tous (?:les|ces|ses|mes|leurs|nos|vos) \\p{L}+ entiers','tous les… ou des… entiers, pas les deux'],['entrer (?:à l'+AP+')?(?:dedans|intérieur)','entrer'],['prévoir (?:à l'+AP+'avance|d'+AP+'avance)','prévoir'],['voire même','voire'],
  ['au jour d'+AP+'aujourd'+AP+'hui','aujourd’hui'],['puis ensuite','puis'],['et puis ensuite','puis'],['(?:réunir|rassembler|collaborer|cohabiter|joindre) ensemble','(supprime « ensemble »)'],['car en effet','car'],['mais (?:cependant|pourtant|néanmoins)','mais'],
  ['comme par exemple','comme / par exemple'],['marcher à pied','marcher'],['petit détail','détail'],['recul\\p{L}* en arrière','reculer'],['répéter (?:de nouveau|encore)','répéter'],['suivre derrière','suivre'],['applaudir des deux mains','applaudir'],
  ['hasard imprévu','hasard'],['tous unanimes','unanimes'],['s'+AP+'entraider (?:mutuellement|les uns les autres)','s’entraider'],['préparer d'+AP+'avance','préparer'],['première priorité','priorité'],['opposer son veto','opposer un refus / mettre son veto'],
- ['(?:se )?lever debout','se lever'],['dune de sable','dune'],['sourire aux lèvres','sourire'],['hocher la tête de haut en bas','hocher la tête'],['hausser les épaules','(vérifie la fréquence)'],['commencer d'+AP+'abord','commencer'],
- ['(?:un )?bref (?:résumé|instant)','résumé / instant'],['s'+AP+'avérer vrai','s’avérer / se révéler juste'],['de par','par'],['palli\\p{L}* (?:à|au|aux)','pallier quelque chose (sans « à »)'],['(?:se|me|te|nous|vous) rappel\\p{L}* de(?= (?:son|sa|ses|mon|ma|mes|ton|ta|tes|notre|nos|leur|leurs|ce|cette|ces|cet|la|le|les|l\'))','se rappeler quelque chose (sans « de »)'],['malgré que','bien que'],['au final','finalement'],['quelque part (?:au fond|dans)','(vague)'],
+ ['(?:se )?lever debout','se lever'],['dune de sable','dune'],['hocher la tête de haut en bas','hocher la tête'],['commencer d'+AP+'abord','commencer'],
+ ['(?:un )?bref résumé','résumé'],['s'+AP+'avérer vrai','s’avérer / se révéler juste'],['palli\\p{L}* (?:à|au|aux)','pallier quelque chose (sans « à »)'],['(?:se|me|te|nous|vous) rappel\\p{L}* de(?= (?:son|sa|ses|mon|ma|mes|ton|ta|tes|notre|nos|leur|leurs|ce|cette|ces|cet|la|le|les|l\'))','se rappeler quelque chose (sans « de »)'],['malgré que','bien que'],['au final','finalement'],
 ].map(([r,s])=>[W(r),s]);
 const EMO='tristes?|heureu(?:x|se|ses)|en colère|furieu(?:x|se)|nerveu(?:x|se)|anxieu(?:x|se)|jaloux|jalouse|gênée?s?|embarrassée?s?|effrayée?s?|terrifiée?s?|déçue?s?|excitée?s?|surprise?s?|stressée?s?|perdue?s?|seule?s?|blessée?s?|frustrée?s?|soulagée?s?|honteu(?:x|se)|mal à l'+AP+'aise|amoureu(?:x|se)|bouleversée?s?|agacée?s?|énervée?s?|paniquée?s?|confuse?|inquiète?|émue?';
 const TELL=[
@@ -103,6 +105,11 @@ const PP_AFTER_MODAL=W('(?:vais|vas|va|allons|allez|vont|allait|allais|allaient|
 const PP_OK=new Set('été café thé bébé clé côté société liberté vérité beauté santé fierté bonté qualité quantité réalité moitié pitié amitié année idée armée entrée journée soirée matinée arrivée allée épée fée poupée fumée vallée marée musée lycée trophée pensée durée rangée gorgée cheminée chaussée'.split(' '));
 const ADV=W('\\p{L}{3,}ment');
 const ADV_NOUN=new Set('moment moments sentiment sentiments mouvement mouvements comportement traitement entraînement entrainement entraînements bâtiment bâtiments document documents événement évènement événements jugement logement élément éléments instrument argument arguments aliment aliments ciment serment tourment régiment segment paiement changement changements enseignement établissement appartement appartements vêtement vêtements gouvernement département roulement commencement achèvement emplacement équipement classement championnat amendement rassemblement encouragement encouragements engagement engagements échauffement placement dépassement échange regroupement étirement étirements claquement grognement gémissement gémissements frémissement battement battements froissement grincement craquement hurlement hurlements chuchotement chuchotements murmure ronronnement tremblement tremblements soulagement étonnement émerveillement agacement isolement ralentissement accompagnement aboutissement ment comment ciment parlement firmament testament tempérament stationnement rangement déménagement remerciement remerciements consentement compliment compliments supplément tournement agrément ornement fragment fragments pigment filament médicament médicaments lavement allaitement éclatement acharnement dénouement abonnement département gisement glissement hochement haussement froncement pincement serrement sifflement rugissement grondement vrombissement chargement lancement blocage'.split(' '));
+/* adverbes de mise en relief, de liaison ou de commentaire : aucun verbe ne peut les remplacer, jamais signalés */
+const RELIEF=new Set('seulement uniquement justement notamment évidemment vraiment également finalement heureusement malheureusement apparemment probablement certainement forcément nécessairement éventuellement effectivement principalement essentiellement spécialement particulièrement autrement précisément exactement visiblement manifestement décidément assurément sûrement véritablement réellement actuellement récemment dernièrement prochainement premièrement deuxièmement troisièmement théoriquement pratiquement quasiment généralement habituellement fréquemment rarement ordinairement initialement ultérieurement préalablement simultanément respectivement inversement contrairement conformément relativement comparativement accessoirement subsidiairement possiblement vraisemblablement incontestablement indéniablement incidemment curieusement étrangement bizarrement paradoxalement logiquement idéalement tellement exclusivement non-seulement indubitablement infailliblement personnellement officiellement'.split(' '));
+/* ceux-là portent tantôt sur un groupe (« tout simplement », « simplement un regard »), tantôt sur le verbe (« elle vivait simplement ») */
+const MIXTES=new Set('simplement naturellement clairement franchement absolument totalement complètement entièrement parfaitement purement strictement directement immédiatement largement extrêmement infiniment terriblement incroyablement follement légèrement suffisamment légalement moralement physiquement mentalement'.split(' '));
+const GROUPE=/^\s+(?:à|au|aux|de|du|des|d['’]|en|dans|sur|sous|par|pour|parce|avec|sans|chez|vers|contre|un|une|le|la|les|l['’]|ce|cet|cette|ces|son|sa|ses|mon|ma|mes|que|qu['’]|quand|comme|pas|impossible|incapable|\p{L}+(?:eux|euse|able|ible|ique|if|ive|é|ée|és|ées|ant|ante|i|ie|ies|u|ue|us|ues|ert|erte|euf|eufs|euve|euves))(?![\p{L}])/iu;
 const DET=new Set('le un ce cet son mon ton du au notre votre leur chaque tel quel premier dernier autre même seul nouveau grand petit bon mauvais long dernier ce cet aucun'.split(' '));
 const SPEECH='dit|dis|disait|demanda|demandait|répondit|répondait|murmura|murmurait|chuchota|chuchotait|souffla|soufflait|lança|lançait|s'+AP+'exclama|rétorqua|ajouta|ajoutait|cria|criait|hurla|grogna|grommela|soupira|répliqua|marmonna|protesta|articula|ricana|insista|avoua|confia|reprit|expliqua|affirma|déclara|objecta|bégaya|balbutia|gémit|ironisa|plaisanta|railla|s'+AP+'écria|annonça|conclut|coupa|interrompit|admit|concéda|nota|observa|précisa|rappela|suggéra|supplia|ordonna|tonna|rugit|siffla|glissa|risqua|tenta|lâcha|fit|commença|continua|poursuivit';
 const SPEECH_RE=W(SPEECH);
@@ -139,7 +146,7 @@ const TYPO=[
  {re:/^\s*[-–](?=\s)/g,msg:'Tiret de dialogue',cor:c=>c.replace(/[-–]/,'—'),sug:'Tiret cadratin — (ou demi-cadratin –)',minor:true},
  {re:W('c(?:oe)ur|s(?:oe)ur|s(?:oe)urs|oeil|oeuvre|v(?:oe)u|v(?:oe)ux|n(?:oe)ud|oeuf|oeufs|b(?:oe)uf|man(?:oe)uvre|c(?:oe)urs|ecoeur\\p{L}*'),msg:'Ligature œ manquante',cor:c=>c.replace(/oe/,'œ').replace(/O[Ee]/,'Œ'),sug:'œ (cœur, sœur, œil…)'},
  {re:W('A(?= \\p{Ll})|Etait|Etaient|Etre|Etudiant\\p{L}*|Equipe\\p{L}*|Egalement|Evidemment|Ecole\\p{L}*|Etage|Etat|Etrange\\p{L}*|Epaule\\p{L}*|Eclat\\p{L}*|Ecran|Eté|Elèves?|Etonn\\p{L}*|Enorme\\p{L}*|Epuis\\p{L}*','gu'),msg:'Majuscule non accentuée',cor:c=>(c[0]==='A'?'À':'É')+c.slice(1),sug:'Les majuscules s’accentuent : À, É…'},
- {re:W('(\\p{L}+)\\s+\\1','giu'),msg:'Mot doublé',cor:c=>c.match(/^\S+/)[0],sug:'Supprime le doublon',dbl:true},
+ {re:W('(\\p{L}+)\\s+\\1','giu'),msg:'Mot répété deux fois de suite',cor:c=>c.match(/^\S+/)[0],sug:'Supprime l’un des deux',dbl:true},
  {re:/(?<=(?<!etc|cf|p|\.\.)\.\s)\p{Ll}/gu,msg:'Minuscule après un point',cor:c=>c.toUpperCase(),sug:'Majuscule attendue'},
 ];
 function fixTypoText(t,atParaStart){
@@ -172,6 +179,10 @@ function analyze(units,opt={}){
   let gpos=0;const lastSeen=new Map();const repGroups=new Map();
   const allLw=[];const ttrSeq=[];
   names.forEach(n=>R.names[n.id]=0);
+  /* noms propres : fiches du livre, ou mot à majuscule ailleurs qu'en début de phrase ; ils ne comptent jamais comme des répétitions */
+  const debutPh=(t,s)=>s===0||/(?:^|[.!?…—–«"]|[.!?…][»"”)]*)\s*$/.test(t.slice(Math.max(0,s-5),s));const propres=new Set(nameSet);
+  units.forEach(U=>U.paras.forEach(t=>{const re=/(?<![\p{L}\p{N}-])\p{Lu}\p{L}+(?:-[\p{L}\p{N}]+)*/gu;let m;while((m=re.exec(t)))if(!debutPh(t,m.index))propres.add(m[0].toLowerCase())}));
+  const propre=(t,k)=>/^\p{Lu}/u.test(k.w)&&(propres.has(k.lw)||!debutPh(t,k.s));
   units.forEach(U=>{let qo=[];U.paras.forEach((t,p)=>{
     for(let k=0;k<t.length;k++){if(t[k]==='«')qo.push([p,k]);else if(t[k]==='»'){if(qo.length)qo.pop();else I(U.id,p,k,k+1,'typo','Guillemet fermant sans ouvrant','Vérifie le début de la réplique')}}
     R.paras++;R.chars+=t.length;
@@ -198,19 +209,19 @@ function analyze(units,opt={}){
       if(nameSet.has(k.lw)){names.forEach(n=>{if(n.forms.some(f=>f.toLowerCase()===k.lw))R.names[n.id]++})}
       const content=!STOP.has(k.lw)&&k.lw.length>2&&!/^\d+$/.test(k.lw)&&!ignore.has(k.lw)&&!/-(?:il|elle|ils|elles|je|tu|on|nous|vous|moi|toi|lui|leur|là|ci|même|mêmes)$/.test(k.lw);
       if(content){R.content++;ttrSeq.push(stem(k.lw));if(!nameSet.has(k.lw))R.top.set(k.lw,(R.top.get(k.lw)||0)+1)}
-      if(content){
+      const double=i>0&&toks[i-1].lw===k.lw&&/^\s+$/.test(t.slice(toks[i-1].e,k.s));
+      if(content&&!double&&!propre(t,k)){
         const st=stem(k.lw);const prev=lastSeen.get(st);const pos=gpos+i;
-        const isName=nameSet.has(k.lw);const w2=isName?25:win;
-        const anaph=prev&&prev.u===U.id&&prev.p===p&&/^\s*$/.test(t.slice(0,prev.s).replace(/.*[.!?…—–«]\s*/s,''))&&/[.!?…,;]\s*$/.test(t.slice(Math.max(0,k.s-4),k.s));
-        if(prev&&pos-prev.pos<w2&&prev.u===U.id&&!anaph){
+                const anaph=prev&&prev.u===U.id&&prev.p===p&&/^\s*$/.test(t.slice(0,prev.s).replace(/.*[.!?…—–«]\s*/s,''))&&/[.!?…,;]\s*$/.test(t.slice(Math.max(0,k.s-4),k.s));
+        if(prev&&pos-prev.pos<win&&prev.u===U.id&&!anaph){
           const d=pos-prev.pos;
-          let g=repGroups.get(prev.key);if(!g){g={w:k.lw,items:[prev],min:d,key:prev.key,name:isName};repGroups.set(prev.key,g)}
+          let g=repGroups.get(prev.key);if(!g){g={w:k.lw,items:[prev],min:d,key:prev.key};repGroups.set(prev.key,g)}
           g.items.push({u:U.id,p,s:k.s,e:k.e,pos});g.min=Math.min(g.min,d);
           lastSeen.set(st,{u:U.id,p,s:k.s,e:k.e,pos,key:prev.key});
         }else lastSeen.set(st,{u:U.id,p,s:k.s,e:k.e,pos,key:st+'@'+pos});
       }
       // adverbes en -ment
-      if(/ment$/.test(k.lw)&&k.lw.length>6&&!ADV_NOUN.has(k.lw)){
+      if(/ment$/.test(k.lw)&&k.lw.length>6&&!ADV_NOUN.has(k.lw)&&!/(?:issement|ressement|ressentiment)$/.test(k.lw)&&!RELIEF.has(k.lw)&&!(MIXTES.has(k.lw)&&(/^(?:tout|pas|non|plus|est|était|sont|étaient|fut|soit|être|c'est|si|bien)$/.test(i>0?toks[i-1].lw:'')||GROUPE.test(t.slice(k.e))))){
         const prevW=i>0?toks[i-1].lw:'';
         if(!DET.has(prevW)&&!/^(?:les|des|ces|ses|mes|tes|nos|vos|leurs|aux|du|au|un|le|ce|son|mon|l|d|cet|chaque)$/.test(prevW)){const lead=/(^|[.!?…]\s+|—\s*)$/.test(t.slice(0,k.s))&&/^\s*,/.test(t.slice(k.e));I(U.id,p,k.s,k.e,'adv',lead?'Adverbe de liaison en début de phrase':'Adverbe en -ment',lead?'Acceptable avec modération : vérifie qu’il n’y en a pas trop':'Un verbe plus précis peut le remplacer',lead?{minor:true}:null)}
       }
@@ -219,8 +230,9 @@ function analyze(units,opt={}){
     // regex : mots faibles, clichés, pléonasmes, filtres, émotions, passif, incises
     const scan=(re,cb)=>{re.lastIndex=0;let m;while((m=re.exec(t))){cb(m);if(m[0].length===0)re.lastIndex++}};
     WEAK.forEach(([re,msg,sug])=>scan(re,m=>I(U.id,p,m.index,m.index+m[0].length,'weak',msg,sug)));
-    CLICHES.forEach(([re,l])=>scan(re,m=>I(U.id,p,m.index,m.index+m[0].length,'cli','Cliché : '+l,'Trouve une image qui n’appartient qu’à ton histoire')));
-    PLEO.forEach(([re,s])=>scan(re,m=>I(U.id,p,m.index,m.index+m[0].length,'cli','Pléonasme ou tournure fautive','→ '+s)));
+    const vuCli=[],libre=m=>{const a=m.index,b=a+m[0].length;if(vuCli.some(([x,y])=>x<b&&a<y))return false;vuCli.push([a,b]);return true};
+    CLICHES.forEach(([re,l])=>scan(re,m=>libre(m)&&I(U.id,p,m.index,m.index+m[0].length,'cli','Cliché : '+l,'Trouve une image qui n’appartient qu’à ton histoire')));
+    PLEO.forEach(([re,s])=>scan(re,m=>libre(m)&&I(U.id,p,m.index,m.index+m[0].length,'cli','Pléonasme ou tournure fautive','→ '+s)));
     scan(FILT,m=>I(U.id,p,m.index,m.index+m[0].length,'filt','Verbe filtre','Montre directement ce qui est perçu, sans passer par « elle vit / sentit… »'));
     TELL.forEach(([re,msg,sug])=>scan(re,m=>I(U.id,p,m.index,m.index+m[0].length,'filt',msg,sug)));
     scan(PASS,m=>I(U.id,p,m.index,m.index+m[0].length,'pass','Voix passive','Mets l’agent en sujet pour dynamiser'));
@@ -235,7 +247,7 @@ function analyze(units,opt={}){
     for(let i=0;i+2<toks.length;i++){const isA=k=>ADJ.has(k.lw)||(k.lw.length>5&&ADJ_SUF.test(k.lw));const win5=toks.slice(i,i+5).filter(isA);if(win5.length>=3&&isA(toks[i])){const end=toks.slice(i,i+5).filter(isA).pop();I(U.id,p,toks[i].s,end.e,'adj','Adjectifs accumulés','Garde le plus juste ; un seul détail fort vaut trois adjectifs');i+=4}}
   });if(qo.length>0){const[p,k]=qo[qo.length-1];if(qo.length>1||!U.paras.slice(p+1).length)I(U.id,p,k,k+1,'typo','Guillemet ouvrant jamais refermé','Ajoute « » en fin de réplique')}});
   // répétitions
-  R.rep=[];R.cats.rep=repGroups.size;repGroups.forEach(g=>{R.rep.push({w:g.w,n:g.items.length,min:g.min,name:g.name,items:g.items});g.items.forEach(it=>I(it.u,it.p,it.s,it.e,'rep',(g.name?'Prénom répété':'Répétition')+' : « '+g.w+' » ('+g.items.length+'× en peu de mots)',g.name?'Remplace par un pronom ou une périphrase si le sujet est clair':'Synonyme, pronom, ou reformulation',{grp:g.key}))});
+  R.rep=[];R.cats.rep=repGroups.size;repGroups.forEach(g=>{R.rep.push({key:g.key,w:g.w,n:g.items.length,min:g.min,items:g.items});g.items.forEach(it=>I(it.u,it.p,it.s,it.e,'rep','Répétition : « '+g.w+' » ('+g.items.length+'× en peu de mots)','Synonyme, pronom, ou reformulation',{grp:g.key}))});
   R.rep.sort((a,b)=>b.n-a.n||a.min-b.min);
   // expressions répétées (n-grammes)
   R.ngrams=ngrams(units,opt.minNg||(units.length>3?3:2));

@@ -12,14 +12,80 @@ const CATS={homophones:['Homophones','Deux mots se prononcent pareil mais ne s�
  variante:['Orthographe ancienne ou variante','Cette graphie a existé ou reste admise ; la forme moderne est proposée à côté. Ce n’est pas forcément une faute.']};
 /* graphies anciennes ou variantes admises : rangées à part, elles ne comptent pas comme des fautes */
 const VARIANTE=i=>{const r=i.rule||'';return/anciennes_graphies|maj_(?:Moyen|État|Église|minist|Assembl|Voie|Dieu|accents|gentil|jours)|tu_lorsque|eleu_(?:quelque|presque)|num_grand_nombre/.test(r)||/tu_(?:mots_grammaticaux|locutions|pas_de_trait)/.test(r)&&/(?:^|-)(?:delà|dehors|dedans|devant|derrière|fait|coup)$|^(?:tout à|à peu|peu à|vis-à|là-|au-delà|par-derr)/i.test((i.fix||[])[0]||'')||/conf_à_a|a_accent|a\|à/.test(r)&&/^À$/.test((i.fix||[])[0]||'')};
+/* astuce propre à chaque paire d'homophones : un remplacement à essayer. Clé : les deux formes dans l'ordre alphabétique. */
+const ASTUCES={};`a/à|« a » = verbe avoir (essaie « avait ») ; « à » = préposition.
+ou/où|« ou » = « ou bien » ; « où » indique le lieu ou le moment.
+est/et|« est » = verbe être (essaie « était ») ; « et » = « et puis ».
+ces/ses|« ses » = les siens ; « ces » = ceux-là.
+c'est/s'est|« c’est » = « cela est » ; « s’est » va avec un verbe (il s’est levé).
+c'est/ses|« c’est » = « cela est » ; « ses » = les siens.
+c'est/ces|« c’est » = « cela est » ; « ces » = ceux-là.
+c'était/s'était|« c’était » = « cela était » ; « s’était » va avec un verbe (il s’était levé).
+son/sont|« sont » = verbe être (essaie « étaient ») ; « son » = le sien.
+on/ont|« ont » = verbe avoir (essaie « avaient ») ; « on » = « il », « quelqu’un ».
+on/on n'|« on n’ » : essaie « il », la négation s’entend (« il n’est »).
+ce/se|« se » va avec un verbe (il se lève) ; « ce » = « ceci », ou devant un nom (ce soir).
+la/là|« là » = à cet endroit ; « la » accompagne un nom.
+l'a/la|« l’a » = verbe avoir (essaie « l’avait ») ; « la » accompagne un nom.
+l'a/là|« l’a » = verbe avoir (essaie « l’avait ») ; « là » = à cet endroit.
+leur/leurs|« leur » devant un verbe = « lui », jamais de s ; devant un nom, il s’accorde.
+peu/peut|« peut » = verbe pouvoir (essaie « pouvait ») ; « peu » = pas beaucoup.
+peut/peux|« je peux », « tu peux », mais « il peut ».
+pret/pres|« prêt » = préparé (on peut dire « prête ») ; « près » = proche.
+tord/tort|« tort » = contraire de raison, dommage ; « tord » = verbe tordre (essaie « tordait »).
+tords/tort|« tort » = contraire de raison, dommage ; « tords » = verbe tordre.
+tords/torts|« torts » = dommages, erreurs ; « tords » = verbe tordre.
+voir/voire|« voire » = « et même » ; « voir » = le verbe (regarder).
+sans/s'en|« sans » marque l’absence ; « s’en » va avec un verbe (il s’en va).
+c'en/sans|« sans » marque l’absence ; « c’en » = « cela en » (c’en est trop).
+n'y/ni|« ni » = « et pas » ; « n’y » = « ne… y » devant un verbe.
+d'en/dans|« dans » = à l’intérieur ; « d’en » = « de… en » (d’en haut).
+ça/sa|« ça » = « cela » ; « sa » = la sienne.
+quand/quant|« quand » = lorsque ; « quant » est toujours suivi de « à ».
+qu'en/quand|« quand » = lorsque ; « qu’en » = « que… en ».
+qu'elle/quelle|« qu’elle » : essaie « qu’il » ; « quelle » accompagne un nom.
+qu'elle/quel|« qu’elle » : essaie « qu’il » ; « quel » accompagne un nom.
+qu'elles/quelles|« qu’elles » : essaie « qu’ils » ; « quelles » accompagne un nom.
+plus tôt/plutôt|« plus tôt » ≠ « plus tard » ; « plutôt » = de préférence.
+du/dû|« dû » = participe de devoir ; « du » = « de le ».
+sur/sûr|« sûr » = certain (on peut dire « sûre ») ; « sur » = dessus.
+sure/sûre|« sûre » = certaine ; « sure » = acide.
+mais/mes|« mais » = « pourtant » ; « mes » = les miens.
+mais/mets|« mais » = « pourtant » ; « mets » = verbe mettre.
+m'est/mes|« mes » = les miens ; « m’est » = « est à moi ».
+ma/m'a|« m’a » = verbe avoir (essaie « m’avait ») ; « ma » = la mienne.
+mon/m'ont|« m’ont » = verbe avoir (essaie « m’avaient ») ; « mon » = le mien.
+ta/t'a|« t’a » = verbe avoir (essaie « t’avait ») ; « ta » = la tienne.
+ton/t'ont|« t’ont » = verbe avoir ; « ton » = le tien.
+censé/sensé|« censé » = supposé ; « sensé » = plein de bon sens.
+fois/foi|« fois » = le nombre de fois ; « foi » = la croyance.
+poing/point|« poing » = la main fermée ; « point » = le signe, ou « pas ».
+conte/compte|« compte » = calcul ; « conte » = histoire.
+chair/chère|« chair » = la peau, le corps ; « chère » = aimée, coûteuse.
+tache/tâche|« tâche » = travail ; « tache » = salissure.
+hauteur/auteur|« hauteur » = taille ; « auteur » = celui qui écrit.
+encre/ancre|« encre » = pour écrire ; « ancre » = du bateau.
+pause/pose|« pause » = arrêt ; « pose » = verbe poser, attitude.
+davantage/d'avantage|« davantage » = plus ; « d’avantage » = de bénéfice.
+fond/fonds|« fond » = le bas ; « fonds » = l’argent, le terrain.
+parti/partie|« partie » = morceau, match ; « parti » = groupe politique, décision (prendre parti).
+fut/fût|« fut » = passé simple ; « fût » = subjonctif (essaie « soit »).
+eut/eût|« eut » = passé simple ; « eût » = subjonctif (essaie « aurait » ou « ait »).`.split('\n').forEach(l=>{const[p,x]=l.split('|');ASTUCES[p.split('/').map(cleH).sort().join('|')]=x});
+function cleH(x){return String(x||'').toLowerCase().replace(/’/g,"'").replace(/^(?:prêt|prête|prêts|prêtes|pret)$/,'pret').replace(/^près$/,'pres').trim()}
+const astuce=i=>i.txt&&i.fix&&i.fix[0]?ASTUCES[[cleH(i.txt),cleH(i.fix[0])].sort().join('|')]||'':'';
 const CATFINE={'homophones':'homophones','accord sujet-verbe':'accords','adjectif':'accords','participe passé':'participes','pronominaux':'participes','conjugaison':'conjugaison','concordance des temps':'conjugaison','orthographe':'orthographe','accents':'orthographe','négation':'negation','impropriété':'impropriete','majuscules':'majuscules',"trait d'union":'trait','typographie':'typographie','variante':'variante'};
 /* catégorie précise : donnée par les règles maison, déduite du nom de la règle ou du message pour les autres */
 function catFine(i){
-  if(i.t==='gram'&&VARIANTE(i))return'variante';if(i.cat)return i.cat;if(i.t==='spell')return'orthographe';if(i.t==='cli')return'impropriété';
+  if(i.t==='gram'&&VARIANTE(i))return'variante';
+  /* accord d'un adjectif rangé par Grammalecte avec les participes (« heureux », « froide ») */
+  if((i.cat==='participe passé'||!i.cat&&/ppas/.test(i.rule||''))&&i.txt&&/être|état|rue_mouillee|appose|attribut/.test(i.rule||'')&&!/(?:é|i|u|is|it|us|ert|ort|os|[aeo]int)(?:e|s|es)?$/i.test(i.txt))return'adjectif';
+  if(i.cat)return i.cat;if(i.t==='spell')return'orthographe';if(i.t==='cli')return'impropriété';
   if(i.t==='typo')return/majuscule/i.test(i.msg)&&!/minuscule/i.test(i.msg)||/Minuscule après/.test(i.msg)?'majuscules':/ligature/i.test(i.msg)?'accents':'typographie';
   const r=i.rule||'',m=i.msg||'';
   if(i.t==='err')return/Conjugaison|participe|infinitif/i.test(m)?'conjugaison':/Élision|Orthographe/.test(m)?'orthographe':/«/.test(m)?'homophones':'orthographe';
-  if(/_conj_|^Conjugaison erronée/.test(r+m))return'accord sujet-verbe';if(/ppas/.test(r))return'participe passé';if(/_conf_/.test(r))return'homophones';
+  /* mauvaise personne (« tu est ») ou mauvaise forme (« il marché ») : conjugaison ; singulier pour pluriel, ou l'inverse : accord */
+  if(/_conj_|^Conjugaison erronée/.test(r+m))return/[12](?:ʳᵉ|ᵉ|re|e) personne/.test(m)||/3ᵉ personne du singulier/.test(m)&&i.txt&&!/(?:nt|ont)$/i.test(i.txt)?'conjugaison':'accord sujet-verbe';
+  if(/peut_être2/.test(r))return"trait d'union";if(/euphonie|élision/.test(r))return'orthographe';if(/ppas/.test(r))return'participe passé';if(/_conf_/.test(r))return'homophones';
   if(/^tu_|_tu_|union/.test(r)||/traits? d.union/.test(m))return"trait d'union";if(/maj/.test(r)||/majuscule/i.test(m))return'majuscules';
   if(/_gn_/.test(r))return'adjectif';if(/vmode/.test(r))return'concordance des temps';if(/infi_|imp_/.test(r))return'conjugaison';if(/neg_|négation/.test(r+m))return'négation';
   if(/pleo|_bs_|_loc_|tournure|locution/i.test(r+m))return'impropriété';if(/typo|virg|esp|num|guill/i.test(r))return'typographie';return'orthographe'}
@@ -27,7 +93,9 @@ const catOf=i=>CATFINE[catFine(i)]||'orthographe';
 const catVisible=i=>['gram','spell','err'].includes(i.t);
 const catTag=i=>i.t==='doute'?'<span class="tag">À vérifier</span>':catVisible(i)?`<span class="tag">${CATS[catOf(i)][0]}</span>`:'';
 /* courte explication : celle de la règle, complétée par celle de la catégorie quand elle ne dit presque rien */
-const explique=i=>i.t==='spell'?'Mot absent du dictionnaire : faute de frappe, nom propre ou mot rare.':catVisible(i)&&(i.msg||'').length<45?i.msg.replace(/([^.!?])$/,'$1.')+' '+CATS[catOf(i)][1]:i.msg;
+const explique=i=>i.t==='spell'?'Mot absent du dictionnaire : faute de frappe, nom propre ou mot rare.':catOf(i)==='homophones'&&(catVisible(i)||i.t==='doute')?i.msg+((i.msg||'').length<90&&astuce(i)?(/[.!?…]$/.test(i.msg)?' ':'. ')+astuce(i):''):catVisible(i)&&(i.msg||'').length<45&&i.rule!=='doublon'?i.msg.replace(/([^.!?])$/,'$1.')+' '+CATS[catOf(i)][1]:i.msg;
+/* titre et conseil : toujours séparés par une ponctuation */
+const avecConseil=i=>{const m=explique(i)||'',c=i.sug&&i.t!=='spell'?i.sug:'';return!c?m:m+(/^→/.test(c)||/[.!?…]$/.test(m)?' ':' — ')+c};
 
 /* ================== CORRECTEUR GRAMMALECTE (orthographe + grammaire) ================== */
 const GL=(()=>{
@@ -59,7 +127,7 @@ const GL=(()=>{
     if(window.onNeurone)onNeurone([],0)}
     catch(e){nrEtat='error';attente.clear();console.warn('Modèle neuronal indisponible, les règles continuent seules :',e.message||e)}
     finally{tourne=false}}
-  const suggest=(word,texte,pos)=>call('suggest',{w:word,avant:texte?texte.slice(Math.max(0,pos-60),pos):''}).catch(()=>[]);
+  const suggest=(word,texte,pos)=>call('suggest',{w:word,avant:texte?texte.slice(Math.max(0,pos-240),pos):''}).catch(()=>[]);
   /* suggestions pour une remarque surlignée : le début de la phrase aide à choisir la nature du mot */
   const suggestAt=h=>{const n=h.r.startContainer,av=n.nodeType===3?n.data.slice(0,h.r.startOffset):'';return suggest(h.i.w,av,av.length)};
   const lemma=word=>call('lemma',{w:word}).catch(()=>[]);
@@ -69,12 +137,24 @@ const GL=(()=>{
     P.characters.forEach(c=>{add(c.name);add(c.aliases)});P.world.forEach(x=>add(x.name));(P.dict||[]).forEach(add);add(P.settings.ignore);return s}
   /* convertit les résultats en remarques au format de l'analyse */
   function toIssues(unitId,paras,res,lex){const out=[];res.forEach((r,p)=>{const t=paras[p]||'';
-    r.g.forEach(g=>{const i={u:unitId,p,s:g.s,e:g.e,t:g.doute?'doute':'gram',msg:g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule,cat:g.cat};if(P.settings.oral&&catOf(i)==='negation')return;out.push(i)});
+    r.g.forEach(g=>{const i={u:unitId,p,s:g.s,e:g.e,txt:t.slice(g.s,g.e),t:g.doute?'doute':'gram',msg:g.rule==='doublon'?'Mot répété deux fois de suite':g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule,cat:g.rule==='doublon'?'typographie':g.cat};if(P.settings.oral&&catOf(i)==='negation')return;out.push(i)});
     r.sp.forEach(k=>{if(lex.has(k.w.toLowerCase()))return;out.push({u:unitId,p,s:k.s,e:k.e,t:'spell',msg:'Mot inconnu du dictionnaire : « '+k.w+' »',sug:'Clique le mot pour voir les suggestions, ou ajoute-le à ton dictionnaire',w:k.w})})});return out}
   /* fusionne avec une analyse existante (les règles maison doublonnées sont retirées) */
-  function merge(R,issues){if(!issues.length)return R;const key=i=>i.u+'|'+i.p;const by=new Map();issues.forEach(i=>{const k=key(i);(by.get(k)||by.set(k,[]).get(k)).push(i)});
-    R.issues=R.issues.filter(i=>{if(i.t!=='err'&&!(i.t==='cli'&&/tournure fautive/.test(i.msg))&&!(i.t==='typo'&&/doublé/.test(i.msg)))return true;const l=by.get(key(i));return!l||!l.some(g=>g.s<i.e&&i.s<g.e)});
-    R.issues.push(...issues);['gram','spell','err','doute'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
+  /* une seule remarque par faute : la plus utile. Le correcteur passe devant les règles simples ; la typographie garde « A » → « À » et « coeur » → « cœur », dont la correction est exacte. */
+  function unique(R){const k=i=>i.u+'|'+i.p,by=new Map(),ote=new Set(),CORR=/^(?:spell|gram|err|typo|doute)$/;R.issues.forEach(i=>{if(CORR.test(i.t)&&!i.minor||i.t==='rep'||i.t==='cli'&&/tournure fautive/.test(i.msg))(by.get(k(i))||by.set(k(i),[]).get(k(i))).push(i)});
+    for(const l of by.values()){const F=l.filter(i=>i.t!=='rep');for(const x of F)if(x.t==='typo'&&!ote.has(x))for(const y of F){if(y===x||ote.has(y)||!(y.s<x.e&&x.s<y.e))continue;
+        const exact=/ligature|non accentuée/i.test(x.msg)&&(y.t==='spell'||y.t==='doute'||y.t==='err'||(y.fix||[])[0]===undefined||(y.fix||[])[0]===(x.fix||[])[0]);if(exact)ote.add(y);else if(y.t==='gram'&&(y.rule==='doublon'||(y.fix||[])[0]===(x.fix||[])[0]||/ligature|non accentuée/i.test(x.msg))){ote.add(x);break}}
+      for(const x of F)if(x.t==='doute'&&F.some(y=>y!==x&&!ote.has(y)&&(y.t==='gram'||y.t==='spell')&&y.s<x.e&&x.s<y.e))ote.add(x);
+      /* un mot fautif n'est pas la répétition de son voisin correct (« prêt » écrit pour « près ») */
+      for(const x of l)if(x.t==='rep')for(const y of F)if(!ote.has(y)&&y.s<x.e&&x.s<y.e&&(y.t==='spell'||y.t==='gram'&&y.s===x.s&&y.e===x.e&&y.fix&&y.fix[0]&&NLP.stem(y.fix[0])!==NLP.stem(y.txt||'')||y.t==='doute'&&y.cat==='homophones'))ote.add(x)}
+    if(!ote.size)return R;
+    const g=new Map();R.issues=R.issues.filter(i=>{if(!ote.has(i))return true;if(i.t==='rep')(g.get(i.grp)||g.set(i.grp,new Set()).get(i.grp)).add(i.u+'|'+i.p+'|'+i.s);return false});
+    if(g.size&&R.rep){const fini=new Set();R.rep=R.rep.filter(r=>{const o=g.get(r.key);if(!o)return true;r.items=r.items.filter(i=>!o.has(i.u+'|'+i.p+'|'+i.s));r.n=r.items.length;if(r.n<2)fini.add(r.key);return r.n>1});const nb=new Map(R.rep.map(r=>[r.key,r]));
+      R.issues=R.issues.filter(i=>i.t!=='rep'||!fini.has(i.grp));R.issues.forEach(i=>{if(i.t==='rep'&&g.has(i.grp))i.msg='Répétition : « '+nb.get(i.grp).w+' » ('+nb.get(i.grp).n+'× en peu de mots)'});R.cats.rep=R.rep.length}
+    R.cats.typo=R.issues.filter(i=>i.t==='typo'&&!i.minor).length;return R}
+  function merge(R,issues){if(!issues.length)return unique(R);const key=i=>i.u+'|'+i.p;const by=new Map();issues.forEach(i=>{const k=key(i);(by.get(k)||by.set(k,[]).get(k)).push(i)});
+    R.issues=R.issues.filter(i=>{if(i.t!=='err'&&!(i.t==='cli'&&/tournure fautive/.test(i.msg))&&!(i.t==='typo'&&/^Mot répété/.test(i.msg)))return true;const l=by.get(key(i));return!l||!l.some(g=>g.s<i.e&&i.s<g.e)});
+    R.issues.push(...issues);unique(R);['gram','spell','err','doute'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
     const k=1000/Math.max(1,R.words);R.score.parts.err=100-clamp(((R.cats.err||0)+(R.cats.gram||0)+(R.cats.spell||0)*.5)*k*30,0,100);const v=Object.values(R.score.parts);R.score.total=Math.round(v.reduce((a,b)=>a+b,0)/v.length);return R}
   return{avail,on,start,check,suggest,suggestAt,lemma,morph,lexicon,toIssues,merge,get state(){return state},get neurone(){return{etat:nrEtat,reste:attente.size,tourne}}};
 })();
@@ -88,7 +168,7 @@ async function issueMenu(x,y,hit){
   items.push({label:'Ignorer cette remarque',icon:'x',fn:()=>{const s=curS();s.ign.push(hit.key);touch();runHL()}});
   menu(x,y,[{label:it.msg.length>70?it.msg.slice(0,68)+'…':it.msg,icon:'scan',fn:()=>{}},'-',...items]);
 }
-function applyFix(hit,v){const ed=$('#ed');if(!ed||!hit.r)return;const sel=getSelection();sel.removeAllRanges();sel.addRange(hit.r);v?document.execCommand('insertText',false,v):document.execCommand('delete');onEdInput();toast('Corrigé.',null,null,1200)}
+function applyFix(hit,v){const ed=$('#ed');if(!ed||!hit.r)return;const sel=getSelection();sel.removeAllRanges();sel.addRange(hit.r);v?document.execCommand('insertText',false,v):document.execCommand('delete');onEdInput();ISS=ISS.filter(h=>h!==hit);scheduleHL(60);toast('Corrigé.',null,null,1200)}
 
 /* ================== SYNONYMES (thésaurus libre de Grammalecte / LibreOffice, LGPL) ================== */
 const SYN=(()=>{let data=null,loading=null;

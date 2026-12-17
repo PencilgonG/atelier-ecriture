@@ -91,7 +91,7 @@ function menu(x,y,items){
   setTimeout(()=>document.addEventListener('mousedown',function h(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('mousedown',h)}}),0);
 }
 const tipEl=()=>$('#tip');
-function showTip(x,y,html){const t=tipEl();t.innerHTML=html;t.className='';const r=t.getBoundingClientRect();t.style.left=clamp(x+12,8,innerWidth-r.width-8)+'px';t.style.top=(y+18+r.height>innerHeight?y-r.height-10:y+18)+'px'}
+function showTip(x,y,html){const t=tipEl();t.innerHTML=html;t.className='';t.style.left=t.style.top='0px';/* mesurée à gauche : à son ancienne place, près du bord droit, elle serait écrasée */const r=t.getBoundingClientRect();t.style.left=clamp(x+12,8,innerWidth-r.width-8)+'px';t.style.top=(y+18+r.height>innerHeight?y-r.height-10:y+18)+'px'}
 function hideTip(){tipEl().classList.add('hidden')}
 
 /* ============ graphiques SVG ============ */

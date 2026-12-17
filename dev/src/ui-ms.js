@@ -224,8 +224,9 @@ async function runHL(){
   const ed=$('#ed'),s=curS();if(!ed||!s)return;const my=++_hlSeq;
   const paras=edBlocks(ed).map(bl=>bl.textContent);const sig=paras.join('\n');
   let R=await analyzeAsync([{id:s.id,paras}],{names:namesOpt(),ignore:P.settings.ignore,window:P.settings.repWindow});
-  if(my!==_hlSeq||curS()!==s)return;paintHL(R,sig);
-  if(GL.on()){try{const res=await GL.check(paras);if(my!==_hlSeq||curS()!==s)return;R=GL.merge(R,GL.toIssues(s.id,paras,res,GL.lexicon()));paintHL(R,sig)}catch(e){}}
+  /* pendant la relecture guidée, on attend le résultat complet : la liste partielle ferait sauter la remarque en cours */
+  if(my!==_hlSeq||curS()!==s)return;const guidee=REV&&GL.on()&&GL.state==='ready';if(!guidee)paintHL(R,sig);
+  if(GL.on()){try{const res=await GL.check(paras);if(my!==_hlSeq||curS()!==s)return;R=GL.merge(R,GL.toIssues(s.id,paras,res,GL.lexicon()));if(REV)REV.debut=false;paintHL(R,sig)}catch(e){if(REV)REV.debut=false;if(guidee&&my===_hlSeq&&curS()===s)paintHL(R,sig)}}
 }
 /* le modèle neuronal a relu des paragraphes : on rafraîchit la scène ouverte si elle est concernée, sans gêner la frappe, et l'analyse à la fin du passage */
 let _nrT=null,_nrA=false;
@@ -272,27 +273,37 @@ function hoverIssue(e){
   const hit=issueAt(e.clientX,e.clientY);if(!hit.length){hideTip();return}
   showTip(e.clientX,e.clientY,hit.slice(0,3).map(h=>`${catTag(h.i)}<b>${esc(explique(h.i))}</b>${h.i.t==='spell'?'':esc(h.i.sug||'')}${h.i.t==='spell'||h.i.fix?.length?'<div class="sg">Clic droit pour corriger</div>':''}`).join('<hr style="border:0;border-top:1px solid #ffffff22;margin:6px 0">'));
 }
-function focusIssue(sceneId,p,s,e){
+/* garde : pendant la relecture guidée, le surlignage reste tant que la remarque est affichée */
+function focusIssue(sceneId,p,s,e,garde){
   const go2=()=>{const ed=$('#ed');if(!ed)return;const bl=edBlocks(ed)[p];if(!bl)return;const r=rangeIn(bl,s,e);if(!r)return;
-    const rect=r.getBoundingClientRect(),sc=$('#edscroll');sc.scrollBy({top:rect.top-sc.getBoundingClientRect().top-sc.clientHeight*.38,behavior:'smooth'});
-    if(hlSupported()){CSS.highlights.set('hl-focus',new Highlight(r));clearTimeout(focusIssue._t);focusIssue._t=setTimeout(()=>CSS.highlights.delete('hl-focus'),2600)}
+    const rect=r.getBoundingClientRect(),sc=$('#edscroll'),haut=sc.getBoundingClientRect().top,bar=garde&&$('#revbar');if(bar)bar.classList.remove('bas');
+    /* le passage arrive sous la barre, jamais derrière elle ; s'il est tout en haut de la scène, c'est la barre qui descend */
+    const sous=bar?bar.getBoundingClientRect().bottom-haut+28:0;sc.scrollTo({top:sc.scrollTop+rect.top-haut-Math.max(sc.clientHeight*.38,sous),behavior:garde?'auto':'smooth'});
+    if(bar)bar.classList.toggle('bas',r.getBoundingClientRect().top<bar.getBoundingClientRect().bottom+6);
+    if(hlSupported()){CSS.highlights.set('hl-focus',new Highlight(r));clearTimeout(focusIssue._t);if(!garde)focusIssue._t=setTimeout(()=>CSS.highlights.delete('hl-focus'),2600)}
     const sl=getSelection();sl.removeAllRanges();sl.addRange(r);ed.focus({preventScroll:true})};
   if(CUR!==sceneId||VIEW!=='manuscrit'){CUR=sceneId;go('manuscrit');setTimeout(go2,90)}else go2();
 }
 /* ---------- relecture guidée ---------- */
-function startReview(mode){const s=curS();if(!s)return;stopRead();REV={mode:mode||(P.settings.hl==='none'?'all':P.settings.hl),i:0};runHL();if(!ISS.length){toast('Rien à revoir dans cette scène. Bravo !');REV=null;runHL();return}reviewRefresh(true)}
-function stopReview(){if(!REV)return;REV=null;$('#revbar')?.remove();runHL()}
+async function startReview(mode){const s=curS();if(!s)return;stopRead();const rev=REV={mode:mode||(P.settings.hl==='none'?'all':P.settings.hl),i:0,saut:{p:0,s:0},debut:true};await runHL();if(REV!==rev)return;if(!GL.on())REV.debut=false;if(!REV.debut&&!ISS.length){toast('Rien à revoir dans cette scène. Bravo !');REV=null;runHL();return}if(!$('#revbar'))reviewRefresh()}
+function stopReview(){if(!REV)return;REV=null;$('#revbar')?.remove();hideTip();if(hlSupported())CSS.highlights.delete('hl-focus');runHL()}
+/* La liste change pendant la relecture (frappe, correcteur ou modèle qui finit en arrière-plan) : la remarque en cours est retrouvée par elle-même, jamais par son numéro.
+   REV.cur = remarque affichée ; REV.saut = aller à la première remarque à partir de cet endroit (après une correction ou « Ignorer »). */
 function reviewRefresh(jump){
-  const col=$('#edcol');if(!col||!REV)return;const list=ISS.slice().sort((a,b)=>a.i.p-b.i.p||a.i.s-b.i.s);REV.list=list;
+  const col=$('#edcol');if(!col||!REV)return;const list=ISS.slice().sort((a,b)=>a.i.p-b.i.p||a.i.s-b.i.s||a.i.e-b.i.e);REV.list=list;if(!list.length&&REV.debut)return;
+  const apres=x=>{const j=list.findIndex(h=>h.i.p>x.p||h.i.p===x.p&&h.i.s>=x.s);return j<0?list.length-1:j};
+  if(REV.saut){REV.i=apres(REV.saut);if(!REV.debut)REV.saut=null;jump=true}
+  else if(!jump&&REV.cur){const c=REV.cur;let j=-1,d=1e9;list.forEach((h,n)=>{if(h.key===c.key){const e=Math.abs(h.i.p-c.i.p)*1e4+Math.abs(h.i.s-c.i.s);if(e<d){d=e;j=n}}});if(j<0)j=list.findIndex(h=>h.i.p===c.i.p&&h.i.s<c.i.e&&c.i.s<h.i.e);const perdue=j<0;REV.i=perdue?apres(c.i):j;jump=perdue}
   if(!list.length){$('#revbar')?.remove();toast('Relecture terminée : plus aucun point dans cette scène.');REV=null;runHL();return}
-  REV.i=clamp(REV.i,0,list.length-1);const it=list[REV.i];
+  REV.i=clamp(REV.i,0,list.length-1);const it=REV.cur=list[REV.i];if(jump)hideTip();
   let bar=$('#revbar');if(!bar){bar=document.createElement('div');bar.id='revbar';bar.className='floatbar';col.appendChild(bar)}
-  bar.innerHTML=`<span class="sw" style="background:${TYPES[it.i.t].c}"></span><div class="msg"><b>${esc(explique(it.i))}</b><span>${catTag(it.i)} ${esc(it.i.t==='spell'?'« '+it.i.w+' »':it.i.sug||'')}</span></div><span class="cnt">${REV.i+1} / ${list.length}</span><span id="rvF" class="row" style="gap:4px"></span><button class="btn sm ic" id="rvP" data-tip="Précédent">${ic('chev','i s')}</button><button class="btn sm" id="rvI" data-tip="Ne plus signaler ce point">Ignorer</button><button class="btn sm dark" id="rvN">Suivant</button><button class="btn sm ic ghost" id="rvX" data-tip="Terminer la relecture">${ic('x','i s')}</button>`;
+  bar.innerHTML=`<span class="sw" style="background:${TYPES[it.i.t].c}"></span><div class="msg"><b>${esc(explique(it.i))}</b><span>${catTag(it.i)} ${esc(it.i.t==='spell'?'« '+it.i.w+' »':it.i.sug||'')}</span></div><div class="act"><span class="cnt">${REV.i+1} / ${list.length}</span><span id="rvF" class="row"></span><button class="btn sm ic" id="rvP" data-tip="Précédent">${ic('chev','i s')}</button><button class="btn sm" id="rvI" data-tip="Ne plus signaler ce point">Ignorer</button><button class="btn sm dark" id="rvN">Suivant</button><button class="btn sm ic ghost" id="rvX" data-tip="Terminer la relecture">${ic('x','i s')}</button></div>`;
   $('#rvP svg',bar).style.transform='rotate(90deg)';
-  (async()=>{const sug=it.i.t==='spell'?await GL.suggestAt(it):(it.i.fix||[]);const f=$('#rvF');if(!f||REV?.list?.[REV.i]!==it)return;f.innerHTML=sug.slice(0,3).map((v,k)=>`<button class="btn sm on" data-fx="${k}">${esc(v.trim()||'Corriger')}</button>`).join('');$$('[data-fx]',f).forEach(b=>b.onclick=()=>{applyFix(it,sug[+b.dataset.fx]);setTimeout(()=>reviewRefresh(true),900)})})();
-  $('#rvP').onclick=()=>{REV.i--;reviewRefresh(true)};$('#rvN').onclick=()=>{REV.i++;if(REV.i>=list.length){toast('Dernier point atteint.');REV.i=list.length-1}reviewRefresh(true)};
-  $('#rvI').onclick=()=>{const s=curS();s.ign.push(it.key);touch();runHL();reviewRefresh(true)};$('#rvX').onclick=stopReview;
-  if(jump){const ed=$('#ed');const bl=edBlocks(ed);const p=bl.indexOf(it.r.startContainer.parentElement?.closest('#ed>*'));focusIssue(CUR,p<0?it.i.p:p,it.i.s,it.i.e)}
+  (async()=>{const sug=it.i.t==='spell'?await GL.suggestAt(it):(it.i.fix||[]);const f=$('#rvF');if(!f||REV?.list?.[REV.i]!==it)return;f.innerHTML=sug.slice(0,3).map((v,k)=>`<button class="btn sm on" data-fx="${k}">${esc(v.trim()||'Corriger')}</button>`).join('');$$('[data-fx]',f).forEach(b=>b.onclick=()=>{const v=sug[+b.dataset.fx];REV.debut=false;REV.saut={p:it.i.p,s:it.i.s+v.length};$$('[data-fx]',f).forEach(x=>x.disabled=true);applyFix(it,v)})})();
+  const bouge=()=>{REV.debut=false;REV.saut=null};$('#rvP').onclick=()=>{bouge();REV.i--;reviewRefresh(true)};$('#rvN').onclick=()=>{bouge();REV.i++;if(REV.i>=list.length){toast('Dernier point atteint.');REV.i=list.length-1}reviewRefresh(true)};
+  $('#rvI').onclick=()=>{const s=curS();s.ign.push(it.key);touch();REV.debut=false;REV.saut={p:it.i.p,s:it.i.s};ISS=ISS.filter(h=>h.key!==it.key);reviewRefresh();runHL()};$('#rvX').onclick=stopReview;
+  if(jump)focusIssue(CUR,it.i.p,it.i.s,it.i.e,true);
+  else if(hlSupported()){const bl=edBlocks($('#ed'))[it.i.p],r=bl&&rangeIn(bl,it.i.s,it.i.e);if(r){clearTimeout(focusIssue._t);CSS.highlights.set('hl-focus',new Highlight(r))}}
 }
 /* ---------- lecture à voix haute ---------- */
 function frVoice(){const v=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));return v.find(x=>/natural|neural|google|denise|henri|amélie|audrey|thomas/i.test(x.name))||v[0]||null}

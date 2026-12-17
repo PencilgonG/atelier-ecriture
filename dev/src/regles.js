@@ -176,7 +176,7 @@ const ETRE_OU=/^(?:moi|toi|lui|nous|vous|eux|un|une|le|la|l'|les|des|pour|trop|b
 regle('ces_cest','homophones','« c’est » = cela est ; « ces » et « ses » accompagnent un nom pluriel.',chaque((i,at,T,c)=>{
   if(/^[cs]es$/.test(at(0).lw)&&ETRE_OU.test(at(1).lw)&&!/^(?:de|d')$/.test(at(-1).lw)&&!/^(?:à|bien)$/.test(at(1).lw)||/^[cs]es$/.test(at(0).lw)&&at(1).lw==='bien'&&!nom(at(2)))c(at(0),'c’est')}));
 regle('se_ce','homophones','« ce » montre ou annonce (ce matin, ce qu’il) ; « se » accompagne un verbe.',chaque((i,at,T,c)=>{
-  if(at(0).lw!=='se')return;const n=at(1);if(/^(?:que|qu'|qui|dont|à)$/.test(n.lw)&&!(n.lw==='à')||nomSeul(n)&&gn(n,/:N/).m&&gn(n,/:N/).s||/^(?:n'|ne)$/.test(n.lw)&&ETRE(at(2))||ETRE(n)&&!ppas(at(2))&&!estAdv(at(2))&&debut(at(-1))&&at(-1).lw!==',')c(at(0),'ce')}));
+  if(at(1).lw==='tort')return;if(at(0).lw!=='se')return;const n=at(1);if(/^(?:que|qu'|qui|dont|à)$/.test(n.lw)&&!(n.lw==='à')||nomSeul(n)&&gn(n,/:N/).m&&gn(n,/:N/).s||/^(?:n'|ne)$/.test(n.lw)&&ETRE(at(2))||ETRE(n)&&!ppas(at(2))&&!estAdv(at(2))&&debut(at(-1))&&at(-1).lw!==',')c(at(0),'ce')}));
 regle('ce_se','homophones','« se » accompagne un verbe pronominal ; « ce » accompagne un nom.',chaque((i,at,T,c)=>{
   if(at(0).lw!=='ce')return;const v=at(1);if(finiSeul(v)&&!/^(?:être|devoir|pouvoir|sembler|faire|dire)$/.test(lemme(v))&&!v.suf&&(SUJ3.has(at(-1).lw)||nom(at(-1))||at(-1).maj||at(-1).lw==='ne'))c(at(0),'se')}));
 regle('ont_on','homophones','« on » est un pronom sujet ; « ont » est le verbe avoir.',chaque((i,at,T,c)=>{
@@ -210,6 +210,15 @@ regle('quelque_soit','homophones','« quel que soit » s’écrit en trois mots 
   if(!/^quel(?:le)?s?ques?$|^quelques?$/.test(at(0).lw)||!/^(?:soit|soient|fût|fussent)$/.test(at(1).lw))return;const g=groupe(T,i+2);const f=g&&g.g==='f',p=/ent$/.test(at(1).lw);c({s:at(0).s,e:at(1).e,w:at(0).w},'quel'+(f?'le':'')+(p?'s':'')+' que '+at(1).lw)}));
 regle('pres_pret','homophones','« prêt à » = disposé à ; « près de » = à côté de, sur le point de.',chaque((i,at,T,c)=>{
   if(at(0).lw!=='près'||at(1).lw!=='à'||!(vEtat(at(-1))||estAdv(at(-1))&&vEtat(at(-2))))return;const s=sujetDe(T,i);c(at(0),'prêt'+(s.g==='f'?'e':'')+(s.n==='p'?'s':''))}));
+
+/* « tort » (dommage, contraire de raison) et « tord » (verbe tordre) : « réparer ton tord », « il a tord », « à tord », « il se tort de rire » */
+regle('tort_tord','homophones','« tort » = contraire de raison, dommage ; « tord » est le verbe tordre (on peut dire « tordait »).',chaque((i,at,T,c)=>{
+  const k=at(0),p=at(-1),q=at(-2);
+  if(/^tords?$/.test(k.lw)){const pl=/s$/.test(k.lw);
+    if(/^(?:mon|ton|son|notre|votre|un|ce|quel|aucun|du|au|grand|petit|seul|moindre)$/.test(p.lw)||/^(?:mes|tes|ses|nos|vos|leurs|des|ces|aux|quelques)$/.test(p.lw)||p.lw==='le'&&(inf(q)||/^(?:pour|par|de|sur|dans|avec|sans|à)$/.test(q.lw)||debut(q))&&!SUJ.has(q.lw)||p.lw==='leur'&&(inf(q)||/^(?:pour|par|de|sur|dans|avec|sans|à)$/.test(q.lw))&&!det(at(1))||p.lw==='les'&&inf(q))return c(k,/^(?:mes|tes|ses|nos|vos|leurs|des|ces|aux|quelques|les)$/.test(p.lw)?'torts':'tort');
+    if(p.lw==='à'&&!SUJ.has(at(1).lw))return c(k,'tort');
+    let j=-1;while(estAdv(at(j))||/^(?:pas|plus|point|jamais|bien|tout|grand)$/.test(at(j).lw))j--;if(/^(?:avoir|donner|faire)$/.test(lemme(at(j)))&&!pl)return c(k,'tort')}
+  if(/^torts?$/.test(k.lw)){let j=-1;while(/^(?:me|m'|te|t'|se|s'|nous|vous|lui|leur|le|la|l'|les)$/.test(at(j).lw)&&j>-4)j--;if(/^(?:il|elle|on)$/.test(at(j).lw)&&k.lw==='tort')return c(k,'tord');if(/^(?:je|tu)$/.test(at(j).lw))return c(k,'tords')}}));
 
 /* ===== accents qui changent le mot ===== */
 const CONFUS=[
@@ -1152,13 +1161,18 @@ const BARBARISMES={pécunier:'pécuniaire',pécuniers:'pécuniaires',infractus:'
 function suggere(mot,ctx){
   const w=mot.toLowerCase().replace(/’/g,"'"),out=[];const put=x=>{x=comme(mot,x);if(x&&x!==mot&&!out.includes(x))out.push(x)};
   if(BARBARISMES[w])put(BARBARISMES[w]);
-  const D=ctx?decoupe(ctx.slice(-60)):[],p=(D[D.length-1]||VIDE);
+  const D=ctx?decoupe(ctx.slice(-240)):[],p=(D[D.length-1]||VIDE);
   const veutNom=DETS.has(p.lw)&&!(/^(?:l'|la|leur)$/.test(p.lw)&&SUJ.has((D[D.length-2]||VIDE).lw))||DETP.has(p.lw)||/^(?:du|au|aux)$/.test(p.lw),veutVerbe=SUJ.has(p.lw);
   let x=D.length-1;while(x>=0&&(estAdv(D[x])||/^(?:pas|plus|point|été|peut-être|ainsi|aussitôt|complètement)$/.test(D[x].lw)))x--;
   const veutPP=lemmes(D[x]||VIDE).some(v=>/^(?:avoir|être)$/.test(v))||/^été$/.test(p.lw);
   const bonus=x=>{const m=mor(x.toLowerCase());let b=0;if(veutNom&&m.length){b+=m.some(y=>/:N\b/.test(y))?-.25:m.some(y=>/:A\b/.test(y))?0:.3;const g=gn({m},/:[NA]\b/);if(DETP.has(p.lw)&&!g.p)b+=.5;if(DETS.has(p.lw)&&!g.s)b+=.5;if(DETF.has(p.lw)&&!g.f||DETM.has(p.lw)&&!g.m)b+=.4}
     if(veutVerbe&&m.length)b+=m.some(y=>FINI.test(y))?-.3:.3;if(veutPP&&m.length)b+=m.some(y=>/:Q\b|:A\b/.test(y))?-.5:.2;return b-(COURANTS.has(x.toLowerCase())?.3:0)};
-  const tri=l=>l.map((x,i)=>[x,distance(w,x.toLowerCase())+bonus(x),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
+  /* temps du récit : après un sujet, ou après « et », « puis »…, le verbe suit le temps (et souvent la personne) du dernier verbe conjugué */
+  let suite=D.length-1;while(suite>=0&&(CLIT.has(D[suite].lw)||NEG.has(D[suite].lw)||D[suite].lw==='ne'||D[suite].lw==="n'"))suite--;const coord=/^(?:et|ou|puis|mais|,|;)$/.test((D[suite]||VIDE).lw),suj=SUJ.has((D[suite]||VIDE).lw)||veutVerbe;
+  let vb=null;if(coord||suj)for(let j=suite-1;j>=0&&suite-j<40;j--){const k=D[j];if(estFini(k)&&!(nom(k)||adj(k)||gram(k))&&!/^(?:le|la|les|l'|un|une|des|du|de|d'|ce|son|sa|ses)$/.test((D[j-1]||VIDE).lw)){vb=k;break}if(coord&&/^[.!?…]$/.test(k.lw))break}
+  const tv=vb?tempsDe(vb):'',pv=vb?['1s','2s','3s','1p','2p','3p'].find(q=>pers(vb,q)):'';
+  const recit=x=>{if(!tv)return 0;const k={m:mor(x.toLowerCase()),lw:x.toLowerCase()};if(!k.m.some(y=>FINI.test(y)))return 0;const meme=temps(k,tv);return meme?(coord&&pv&&!pers(k,pv)?-.1:-.45):0};
+  const tri=l=>l.map((x,i)=>[x,distance(w,x.toLowerCase())+bonus(x)+recit(x),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
   /* mot composé mal accentué : chaque partie séparément */
   if(w.includes('-')){const c=accentuations(w);if(c.length)tri(c).forEach(put);else{const q=w.split('-').map(x=>BON(x)?x:(tri(accentuations(x))[0]||''));if(q.every(Boolean)&&BON(q.join('-')))put(q.join('-'))}}
   tri(accentuations(w)).forEach(put);          // ne diffère que par les accents, cédilles ou ligatures
