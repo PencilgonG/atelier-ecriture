@@ -12,7 +12,8 @@ LIT = """()=>{const S=P.chapters[0].scenes,o={};S.forEach((s,k)=>{const ps=scene
 
 
 async def principal(p, b):
-    subprocess.run(['node', str(ICI / 'correction' / 'dump.js'), str(DUMP)], check=True, stdout=subprocess.DEVNULL)
+    # dans l'app, les textes sont chargés dans un seul livre : le banc doit les juger de la même façon (un mot écrit 3 fois dans le livre va dans « À vérifier »)
+    subprocess.run(['node', str(ICI / 'correction' / 'dump.js'), str(DUMP)], check=True, stdout=subprocess.DEVNULL, env=dict(os.environ, LIVRE='1'))
     D = json.loads(DUMP.read_text(encoding='utf8'))
     pg = await (await b.new_context()).new_page()
     await pg.goto(URL)

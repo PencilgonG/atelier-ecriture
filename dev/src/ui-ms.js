@@ -149,7 +149,7 @@ function renderEditor(keepScroll){
   ed.addEventListener('keyup',caretFx);ed.addEventListener('mouseup',caretFx);
   ed.addEventListener('mousemove',hoverIssue);ed.addEventListener('mouseleave',hideTip);
   ed.addEventListener('keydown',e=>{if(e.key==='Tab')e.preventDefault()});
-  const corr=(e,force)=>{const hit=issueAt(e.clientX,e.clientY);if(!hit.length)return false;const h=hit.find(x=>x.i.t==='spell'||x.i.t==='gram'||x.i.fix?.length)||hit[0];if(!force&&!['spell','gram','doute'].includes(h.i.t))return false;e.preventDefault();hideTip();issueMenu(e.clientX,e.clientY,h);return true};
+  const corr=(e,force)=>{const hit=issueAt(e.clientX,e.clientY);if(!hit.length)return false;const h=hit.find(x=>motInconnu(x.i)||x.i.t==='gram'||x.i.fix?.length)||hit[0];if(!force&&!['spell','gram','doute'].includes(h.i.t))return false;e.preventDefault();hideTip();issueMenu(e.clientX,e.clientY,h);return true};
   ed.addEventListener('contextmenu',e=>{if(corr(e,true))return;const r=wordRangeAt(e.clientX,e.clientY);if(r&&SYN.avail()){e.preventDefault();synonymsMenu(e.clientX,e.clientY,r)}});
   ed.addEventListener('click',e=>{if(matchMedia('(pointer:coarse)').matches)corr(e,true)});
   ed.addEventListener('click',e=>{const cm=e.target.closest('span.cm');if(cm){ITAB='comments';renderInsp();setTimeout(()=>$(`[data-cid="${cm.dataset.c}"] textarea`)?.focus(),30)}const f=e.target.closest('figure.fig');if(f)figMenu(f,e.clientX,e.clientY);const fn=e.target.closest('sup.fn');if(fn)editFootnote(fn)});
@@ -238,7 +238,7 @@ const hlSupported=()=>typeof CSS!=='undefined'&&CSS.highlights&&typeof Highlight
 let _hlT=null;function scheduleHL(ms=700){clearTimeout(_hlT);_hlT=setTimeout(runHL,ms)}
 function edBlocks(ed){return[...ed.children].filter(el=>/^(P|DIV|H\d|BLOCKQUOTE|LI)$/.test(el.tagName)&&el.textContent.trim())}
 function rangeIn(el,s,e){const doc=el.ownerDocument;const w=doc.createTreeWalker(el,NodeFilter.SHOW_TEXT);let pos=0,n,r=doc.createRange(),ok=0;while((n=w.nextNode())){const L=n.data.length;if(!(ok&1)&&s<=pos+L){r.setStart(n,s-pos);ok|=1}if(ok&1&&e<=pos+L){r.setEnd(n,e-pos);ok|=2;break}pos+=L}return ok===3?r:null}
-const issKey=(i,t)=>i.t+'|'+t.slice(i.s,i.e).toLowerCase()+'|'+t.slice(Math.max(0,i.s-14),i.s);
+const issKey=(i,t)=>(i.inconnu?'spell':i.t)+'|'+t.slice(i.s,i.e).toLowerCase()+'|'+t.slice(Math.max(0,i.s-14),i.s);
 let _hlSeq=0;
 async function runHL(){
   const ed=$('#ed'),s=curS();if(!ed||!s)return;const my=++_hlSeq;
@@ -246,7 +246,7 @@ async function runHL(){
   let R=await analyzeAsync([{id:s.id,paras}],{names:namesOpt(),ignore:P.settings.ignore,window:P.settings.repWindow});
   /* pendant la relecture guidée, on attend le résultat complet : la liste partielle ferait sauter la remarque en cours */
   if(my!==_hlSeq||curS()!==s)return;const guidee=REV&&GL.on()&&GL.state==='ready';if(!guidee)paintHL(R,sig);
-  if(GL.on()){try{const res=await GL.check(paras);if(my!==_hlSeq||curS()!==s)return;R=GL.merge(R,GL.toIssues(s.id,paras,res,GL.lexicon()));if(REV)REV.debut=false;paintHL(R,sig)}catch(e){if(REV)REV.debut=false;if(guidee&&my===_hlSeq&&curS()===s)paintHL(R,sig)}}
+  if(GL.on()){try{const res=await GL.check(paras);if(my!==_hlSeq||curS()!==s)return;const iss=GL.toIssues(s.id,paras,res,GL.lexicon());await GL.trieInconnus(iss,ctxInconnus(i=>paras[i.p]));if(my!==_hlSeq||curS()!==s)return;R=GL.merge(R,iss);if(REV)REV.debut=false;paintHL(R,sig)}catch(e){if(REV)REV.debut=false;if(guidee&&my===_hlSeq&&curS()===s)paintHL(R,sig)}}
 }
 /* le modèle neuronal a relu des paragraphes : on rafraîchit la scène ouverte si elle est concernée, sans gêner la frappe, et l'analyse à la fin du passage */
 let _nrT=null,_nrA=false;
@@ -292,7 +292,7 @@ let _hovT=0;
 function hoverIssue(e){
   if(!ISS.length)return;const now=performance.now();if(now-_hovT<50)return;_hovT=now;
   const hit=issueAt(e.clientX,e.clientY);if(!hit.length){hideTip();return}
-  showTip(e.clientX,e.clientY,hit.slice(0,3).map(h=>`${catTag(h.i)}<b>${esc(explique(h.i))}</b>${h.i.t==='spell'?'':esc(h.i.sug||'')}${h.i.t==='spell'||h.i.fix?.length?'<div class="sg">Clic droit pour corriger</div>':''}`).join('<hr style="border:0;border-top:1px solid #ffffff22;margin:6px 0">'));
+  showTip(e.clientX,e.clientY,hit.slice(0,3).map(h=>`${catTag(h.i)}<b>${esc(explique(h.i))}</b>${motInconnu(h.i)?'':esc(h.i.sug||'')}${motInconnu(h.i)||h.i.fix?.length?'<div class="sg">Clic droit pour corriger</div>':''}`).join('<hr style="border:0;border-top:1px solid #ffffff22;margin:6px 0">'));
 }
 /* garde : pendant la relecture guidée, le surlignage reste tant que la remarque est affichée */
 function focusIssue(sceneId,p,s,e,garde){
@@ -318,9 +318,9 @@ function reviewRefresh(jump){
   if(!list.length){$('#revbar')?.remove();toast('Relecture terminée : plus aucun point dans cette scène.');REV=null;runHL();return}
   REV.i=clamp(REV.i,0,list.length-1);const it=REV.cur=list[REV.i];if(jump)hideTip();
   let bar=$('#revbar');if(!bar){bar=document.createElement('div');bar.id='revbar';bar.className='floatbar';col.appendChild(bar)}
-  bar.innerHTML=`<span class="sw" style="background:${TYPES[it.i.t].c}"></span><div class="msg"><b>${esc(explique(it.i))}</b><span>${catTag(it.i)} ${esc(it.i.t==='spell'?'« '+it.i.w+' »':it.i.sug||'')}</span></div><div class="act"><span class="cnt">${REV.i+1} / ${list.length}</span><span id="rvF" class="row"></span><button class="btn sm ic" id="rvP" data-tip="Précédent">${ic('chev','i s')}</button><button class="btn sm" id="rvI" data-tip="Ne plus signaler ce point">Ignorer</button><button class="btn sm dark" id="rvN">Suivant</button><button class="btn sm ic ghost" id="rvX" data-tip="Terminer la relecture">${ic('x','i s')}</button></div>`;
+  bar.innerHTML=`<span class="sw" style="background:${TYPES[it.i.t].c}"></span><div class="msg"><b>${esc(explique(it.i))}</b><span>${catTag(it.i)} ${esc(motInconnu(it.i)?'« '+it.i.w+' »':it.i.sug||'')}</span></div><div class="act"><span class="cnt">${REV.i+1} / ${list.length}</span><span id="rvF" class="row"></span><button class="btn sm ic" id="rvP" data-tip="Précédent">${ic('chev','i s')}</button><button class="btn sm" id="rvI" data-tip="Ne plus signaler ce point">Ignorer</button><button class="btn sm dark" id="rvN">Suivant</button><button class="btn sm ic ghost" id="rvX" data-tip="Terminer la relecture">${ic('x','i s')}</button></div>`;
   $('#rvP svg',bar).style.transform='rotate(90deg)';
-  (async()=>{const sug=it.i.t==='spell'?await GL.suggestAt(it):(it.i.fix||[]);const f=$('#rvF');if(!f||REV?.list?.[REV.i]!==it)return;f.innerHTML=sug.slice(0,3).map((v,k)=>`<button class="btn sm on" data-fx="${k}">${esc(v.trim()||'Corriger')}</button>`).join('');$$('[data-fx]',f).forEach(b=>b.onclick=()=>{const v=sug[+b.dataset.fx];REV.debut=false;REV.saut={p:it.i.p,s:it.i.s+v.length};$$('[data-fx]',f).forEach(x=>x.disabled=true);applyFix(it,v)})})();
+  (async()=>{const sug=motInconnu(it.i)?await GL.suggestAt(it):(it.i.fix||[]);const f=$('#rvF');if(!f||REV?.list?.[REV.i]!==it)return;f.innerHTML=sug.slice(0,3).map((v,k)=>`<button class="btn sm on" data-fx="${k}">${esc(v.trim()||'Corriger')}</button>`).join('');$$('[data-fx]',f).forEach(b=>b.onclick=()=>{const v=sug[+b.dataset.fx];REV.debut=false;REV.saut={p:it.i.p,s:it.i.s+v.length};$$('[data-fx]',f).forEach(x=>x.disabled=true);applyFix(it,v)})})();
   const bouge=()=>{REV.debut=false;REV.saut=null};$('#rvP').onclick=()=>{bouge();REV.i--;reviewRefresh(true)};$('#rvN').onclick=()=>{bouge();REV.i++;if(REV.i>=list.length){toast('Dernier point atteint.');REV.i=list.length-1}reviewRefresh(true)};
   $('#rvI').onclick=()=>{const s=curS();s.ign.push(it.key);touch();REV.debut=false;REV.saut={p:it.i.p,s:it.i.s};ISS=ISS.filter(h=>h.key!==it.key);reviewRefresh();runHL()};$('#rvX').onclick=stopReview;
   if(jump)focusIssue(CUR,it.i.p,it.i.s,it.i.e,true);
@@ -430,16 +430,16 @@ function inspReview(p,s){
   if(!LASTR){p.innerHTML='<div class="muted">Analyse en cours…</div>';runHL();return}
   const cur=rqIndex(),n=RQL.length;
   p.innerHTML=(n?`<div class="rqp"><div class="rqh"><b id="rqT">${cur<0?plural(n,'remarque'):'Remarque '+(cur+1)+' sur '+n}</b><span class="grow"></span><button class="btn sm ic" id="rqP" aria-label="Remarque précédente" data-tip="Remarque précédente · Maj+F8">‹</button><button class="btn sm ic" id="rqN" aria-label="Remarque suivante" data-tip="Remarque suivante · F8">›</button></div>
-   <div class="rql" role="list">${RQL.map((h,k)=>`<div class="rqi ${k===cur?'on':''}" data-rq="${k}" role="listitem" tabindex="0"><span class="rqn">${k+1}</span><div class="grow"><div class="rqb">${badgeRemarque(h.i)} <q>${esc(h.mot.length>48?h.mot.slice(0,46)+'…':h.mot)}</q></div><div class="rqx">${esc(explique(h.i))}</div>${k===cur?`<div class="rqa"><span id="rqF" class="row wrap"></span><button class="btn sm" data-rqv>Voir dans le texte</button><button class="btn sm ghost" data-rqi>Ignorer</button></div>`:''}</div></div>`).join('')}</div></div>`
+   <div class="rql" role="list">${RQL.map((h,k)=>`<div class="rqi ${k===cur?'on':''}" data-rq="${k}" role="listitem" tabindex="0"><span class="rqn">${k+1}</span><div class="grow"><div class="rqb">${badgeRemarque(h.i)} <q>${esc(h.mot.length>48?h.mot.slice(0,46)+'…':h.mot)}</q></div><div class="rqx">${esc(explique(h.i))}</div>${k===cur?`<div class="rqa"><span id="rqF" class="row wrap"></span><button class="btn sm" data-rqv>Voir dans le texte</button>${motInconnu(h.i)?'<button class="btn sm" data-rql>Ajouter au lexique du livre</button>':''}<button class="btn sm ghost" data-rqi>Ignorer</button></div>`:''}</div></div>`).join('')}</div></div>`
    :vide('check','Aucune remarque dans cette scène','Ton texte respire. Rien à faire ici.','',1))+
    `<details class="acc" id="rqOut" ${UI.acc.outils?'open':''}><summary>Mesures et outils de la scène</summary><div class="bd" id="rqOutB"></div></details>`;
   const det=$('#rqOut',p);det.ontoggle=()=>{UI.acc.outils=det.open;if(det.open)inspOutils($('#rqOutB',p),s)};if(det.open)inspOutils($('#rqOutB',p),s);
   if($('#rqP',p)){$('#rqP',p).onclick=()=>rqPas(-1);$('#rqN',p).onclick=()=>rqPas(1)}
   $$('.rqi',p).forEach(el=>{const k=+el.dataset.rq;el.onclick=e=>{if(e.target.closest('button'))return;rqVa(k)};el.onkeydown=e=>{if(e.key==='Enter'&&e.target===el)rqVa(k)}});
   const it=RQL[cur];if(!it)return;
-  $('[data-rqv]',p).onclick=()=>rqVa(cur);
+  $('[data-rqv]',p).onclick=()=>rqVa(cur);if($('[data-rql]',p))$('[data-rql]',p).onclick=()=>{ajouteLexique(it.i.w);RQL=RQL.filter(h=>!(motInconnu(h.i)&&h.i.w.toLowerCase()===it.i.w.toLowerCase()));RQ.key=null;renderInsp();renderMarques();runHL()};
   $('[data-rqi]',p).onclick=()=>{s.ign.push(it.key);touch();const suiv=RQL[cur+1]||RQL[cur-1];RQ.key=suiv?suiv.key:null;RQ.pos=suiv?[suiv.i.p,suiv.i.s]:null;RQL=RQL.filter(h=>h!==it);renderInsp();renderMarques();runHL()};
-  (async()=>{const sug=it.i.t==='spell'?await GL.suggestAt(it):(it.i.fix||[]);const f=$('#rqF',p);if(!f||RQL[rqIndex()]!==it)return;f.innerHTML=sug.slice(0,3).map((v,k)=>`<button class="btn sm on" data-fx="${k}">${esc(v.trim()||'Corriger')}</button>`).join('');
+  (async()=>{const sug=motInconnu(it.i)?await GL.suggestAt(it):(it.i.fix||[]);const f=$('#rqF',p);if(!f||RQL[rqIndex()]!==it)return;f.innerHTML=sug.slice(0,3).map((v,k)=>`<button class="btn sm on" data-fx="${k}">${esc(v.trim()||'Corriger')}</button>`).join('');
     $$('[data-fx]',f).forEach(b=>b.onclick=()=>{const v=sug[+b.dataset.fx];$$('[data-fx]',f).forEach(x=>x.disabled=true);const suiv=RQL[cur+1];RQ.key=suiv?suiv.key:null;RQ.pos=null;applyFix(it,v)})})();
 }
 function inspOutils(p,s){

@@ -75,10 +75,10 @@ async def principal(p, b):
     verifie('copie de sécurité faite avant l’import', await nv.evaluate("tx('kv','readonly',s=>s.getAllKeys()).then(k=>k.some(x=>String(x).startsWith('avant-import:')))"))
     verifie('rien d’effacé sur l’ancien site', await pg.evaluate(LIVRES) == avant)
     await nv.click('#demO')
-    await nv.wait_for_selector('#ptitle', timeout=20000)
+    await nv.wait_for_selector('.welcome .mgrid', timeout=20000)          # l'app s'ouvre sur « Mes livres »
     h = [await pg.evaluate('EDITEUR.hebergeur.nom'), await nv.evaluate('EDITEUR.hebergeur.nom')]
     verifie('mentions légales : GitHub sur l’ancienne adresse, Cloudflare sur la nouvelle', h == ['GitHub, Inc.', 'Cloudflare, Inc.'], h)
-    verifie('le nouveau site s’ouvre sur les livres', not await nv.query_selector('#demV') and d['titre'] in await nv.inner_text('#ptitle'))
+    verifie('le nouveau site s’ouvre sur les livres', not await nv.query_selector('#demV') and d['titre'] in await nv.inner_text('.welcome .mgrid'))
 
     # 4. recommencer ne crée pas de doublon
     await pg.click('.modal [data-f]')
@@ -113,7 +113,7 @@ async def principal(p, b):
     async with nv.expect_file_chooser() as fc:
         await nv.click('#wbk')
     await (await fc.value).set_files(f)
-    await nv.wait_for_selector('#ptitle', timeout=20000)
+    await nv.wait_for_function("typeof P==='object'&&!!P&&!document.querySelector('.welcome')", timeout=20000)
     l3 = await nv.evaluate(LIVRES)
     verifie('repli par fichier : tous les livres, images comprises', [(x['titre'], x['mots'], x['images']) for x in l3] == [(x['titre'], x['mots'], x['images']) for x in avant], l3)
     verifie('aucune erreur JavaScript', not erreurs, erreurs[:3] or '')

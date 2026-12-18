@@ -236,7 +236,7 @@ async function welcome(){
   <main class="mc">${list.length?`<div class="mtop"><h1>Bon retour à l’atelier</h1>${objectif}</div>${reprendre}
     <div class="mlh"><h2>Mes livres <span>· ${list.length}</span></h2><div class="seg" id="wtri" role="group" aria-label="Classer les livres">${[['recents','Récents'],['titre','Titre']].map(([k,l])=>`<button data-k="${k}" class="${tri===k?'on':''}" aria-pressed="${tri===k}">${l}</button>`).join('')}</div></div>
     <div class="mgrid">${livres.map(p=>`<button class="mliv" data-open="${p.id}">${couv(p)}<b>${esc(p.title)}</b><span>${fmt(mots.get(p.id))} mots · ${quandLivre(quand(p))}</span></button>`).join('')}<button class="mliv mnew" id="wnew"><span class="mcov">${ic('plus')}Nouveau livre</span><span>Titre, genre, c’est tout.</span></button></div>`
-   :`<div class="mdeb"><h1>Ton atelier d’écriture</h1><p>Écrire, construire, relire et publier ton livre au même endroit. Pas de compte, pas d’abonnement, pas besoin d’internet.</p>${formulaire}</div>`}
+   :`<div class="mdeb"><h1>Ton atelier d’écriture</h1><p>Écrire, construire, relire et publier ton livre au même endroit. Tes livres restent sur ton ordinateur.</p>${formulaire}</div>`}
     <div class="mimp"><span>Tu as déjà un texte ?</span><button class="btn" id="wimp">Importer un brouillon Word</button><button class="btn" id="wbk">Ouvrir une sauvegarde</button><span class="grow"></span><button class="btn ghost" id="wdemo">Explorer un exemple</button></div></main>
   <footer class="mf"><span>Tes livres restent sur ton ordinateur.</span><span class="wleg">${LEGAL.liens()}</span></footer>`;
   document.body.appendChild(w);
@@ -340,7 +340,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>P&&appl
   ROUTE.depart();
   const last=await kvGet('last').catch(()=>null);const p=last&&await projGet(last);
   if(SYNC._justLinked&&p){VIEW='reglages'}
-  if(p)openProject(p.id);else{const all=await projAll();if(all.length)openProject(all.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0].id);else welcome()}
+  /* l'app s'ouvre sur « Mes livres » (« Continuer d'écrire » y est à un clic). Elle ne rouvre directement le dernier livre que si l'adresse désigne un endroit précis
+     (rechargement de la page, lien vers une scène) ou au retour de la connexion Dropbox. */
+  if(p&&(ROUTE.attend()||SYNC._justLinked))openProject(p.id);else welcome()
 })();
 
 /* ---- carte Réglages : synchronisation ---- */

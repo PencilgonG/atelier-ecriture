@@ -43,7 +43,7 @@ const ROUTE=(()=>{
     if(!VIEWS[r.v])return;VIEW=r.v;
     if(r.v==='manuscrit'){if(r.s&&findScene(r.s))CUR=r.s}else if(r.v==='personnages')CH_SEL=r.s||null;else if(r.v==='univers')W_SEL=r.s||null;else if(r.v==='projet')PJ=ONGLETS.projet[r.s]?r.s:'apercu';else if(r.v==='analyse')AN.tab=ONGLETS.analyse[r.s]?r.s:'apercu'}
   addEventListener('popstate',()=>{applique()});
-  return{maj,applique,retour,depart,reprend,adresse,fil}})();
+  return{maj,applique,retour,depart,reprend,adresse,fil,attend:()=>!!attente}})();
 
 /* ================== MENTIONS LÉGALES, CONFIDENTIALITÉ, SIGNALEMENT ==================
    TOUT CE QUI EST À COMPLÉTER EST ICI :

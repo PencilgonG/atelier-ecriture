@@ -91,11 +91,19 @@ function catFine(i){
   if(/pleo|_bs_|_loc_|tournure|locution/i.test(r+m))return'impropriété';if(/typo|virg|esp|num|guill/i.test(r))return'typographie';return'orthographe'}
 const catOf=i=>CATFINE[catFine(i)]||'orthographe';
 const catVisible=i=>['gram','spell','err'].includes(i.t);
+/* mot absent du dictionnaire, qu'il soit classé faute certaine (spell) ou « À vérifier » (doute + inconnu) */
+const motInconnu=i=>i.t==='spell'||!!i.inconnu;
+/* ce que le tri des mots inconnus doit savoir du livre : le texte du paragraphe, combien de fois le mot est écrit dans le livre, les noms des fiches */
+function ctxInconnus(texte){const noms=[...P.characters.flatMap(c=>[c.name,...String(c.aliases||'').split(/[,;]/)]),...P.world.map(x=>x.name)].flatMap(n=>String(n||'').toLowerCase().split(/[\s’'\-]+/)).filter(n=>n.length>2);
+  const freq=w=>{let n=0;for(const{s}of allScenes()){if(s._fqh!==s.html){s._fqh=s.html;const m=new Map();for(const x of sceneText(s).toLowerCase().matchAll(/[\p{L}\p{N}]+/gu))m.set(x[0],(m.get(x[0])||0)+1);s._fq=m}n+=s._fq.get(w)||0}return n};
+  return{texte,freq,noms}}
+/* « Ajouter au lexique du livre » : le mot n'est plus jamais signalé dans ce livre */
+function ajouteLexique(w){if(!w)return;P.dict=P.dict||[];if(!P.dict.some(x=>x.toLowerCase()===w.toLowerCase()))P.dict.push(w);touch();toast('« '+w+' » ajouté au lexique du livre : il ne sera plus signalé.')}
 const catTag=i=>i.t==='doute'?badge('verif'):catVisible(i)?badge(catOf(i)==='variante'?'variante':catOf(i)==='typographie'?'typo':'ortho',CATS[catOf(i)][0]):'';
 /* courte explication : celle de la règle, complétée par celle de la catégorie quand elle ne dit presque rien */
-const explique=i=>i.t==='spell'?'Mot absent du dictionnaire : faute de frappe, nom propre ou mot rare.':catOf(i)==='homophones'&&(catVisible(i)||i.t==='doute')?i.msg+((i.msg||'').length<90&&astuce(i)?(/[.!?…]$/.test(i.msg)?' ':'. ')+astuce(i):''):catVisible(i)&&(i.msg||'').length<45&&i.rule!=='doublon'?i.msg.replace(/([^.!?])$/,'$1.')+' '+CATS[catOf(i)][1]:i.msg;
+const explique=i=>i.t==='spell'?'Mot absent du dictionnaire : faute de frappe probable.':i.inconnu?'Mot absent du dictionnaire : nom propre, mot rare ou faute de frappe ? S’il est voulu, ajoute-le au lexique du livre.':catOf(i)==='homophones'&&(catVisible(i)||i.t==='doute')?i.msg+((i.msg||'').length<90&&astuce(i)?(/[.!?…]$/.test(i.msg)?' ':'. ')+astuce(i):''):catVisible(i)&&(i.msg||'').length<45&&i.rule!=='doublon'?i.msg.replace(/([^.!?])$/,'$1.')+' '+CATS[catOf(i)][1]:i.msg;
 /* titre et conseil : toujours séparés par une ponctuation */
-const avecConseil=i=>{const m=explique(i)||'',c=i.sug&&i.t!=='spell'?i.sug:'';return!c?m:m+(/^→/.test(c)||/[.!?…]$/.test(m)?' ':' — ')+c};
+const avecConseil=i=>{const m=explique(i)||'',c=i.sug&&!i.inconnu?i.sug:'';return!c?m:m+(/^→/.test(c)||/[.!?…]$/.test(m)?' ':' — ')+c};
 
 /* ================== CORRECTEUR GRAMMALECTE (orthographe + grammaire) ================== */
 const GL=(()=>{
@@ -138,7 +146,61 @@ const GL=(()=>{
   /* convertit les résultats en remarques au format de l'analyse */
   function toIssues(unitId,paras,res,lex){const out=[];res.forEach((r,p)=>{const t=paras[p]||'';
     r.g.forEach(g=>{const i={u:unitId,p,s:g.s,e:g.e,txt:t.slice(g.s,g.e),t:g.doute?'doute':'gram',msg:g.rule==='doublon'?'Mot répété deux fois de suite':g.msg.replace(/[“”]/g,m=>m==='“'?'« ':' »'),sug:g.sug.length?'→ '+g.sug.join(' · '):'',fix:g.sug,rule:g.rule,cat:g.rule==='doublon'?'typographie':g.cat};if(P.settings.oral&&catOf(i)==='negation')return;out.push(i)});
-    r.sp.forEach(k=>{if(lex.has(k.w.toLowerCase()))return;out.push({u:unitId,p,s:k.s,e:k.e,t:'spell',msg:'Mot inconnu du dictionnaire : « '+k.w+' »',sug:'Clique le mot pour voir les suggestions, ou ajoute-le à ton dictionnaire',w:k.w})})});return out}
+    r.sp.forEach(k=>{if(lex.has(k.w.toLowerCase()))return;out.push({u:unitId,p,s:k.s,e:k.e,t:'spell',msg:'Mot inconnu du dictionnaire : « '+k.w+' »',sug:'Clique le mot pour voir les suggestions, ou ajoute-le au lexique du livre',w:k.w})})});return out}
+  /* ---------- mots inconnus du dictionnaire : faute certaine ou « À vérifier » ----------
+     Un mot absent du dictionnaire n'est une FAUTE CERTAINE que si le dictionnaire propose, parmi ses premières corrections, un mot tout proche :
+     accent oublié, lettre doublée ou non, deux lettres inversées, une lettre en trop ou en moins, une lettre confondue avec sa voisine de son (c/s, m/n, t/d, g/j…),
+     ou une forme de verbe inventée (« disa », « croivons ») dont la bonne forme est proposée.
+     « À VÉRIFIER » sinon, et toujours pour : majuscule hors début de phrase, mot écrit pareil au moins 3 fois dans le livre, mot proche d'un nom des fiches,
+     anglicisme ou argot, mot dont le dictionnaire connaît une autre forme (selfie → selfies), mot composé sans correction toute proche. */
+  const sansPonct=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,''),nu=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe'),plat=s=>nu(s).replace(/([b-df-hj-np-tv-z])\1/g,'$1');   /* sans accents, consonnes doublées ramenées à une seule */
+  const JUMEAUX=new Set('cs sc sz zs ck kc qk kq cq qc mn nm td dt jg gj iy yi xs sx st ts ei ie'.split(' '));
+  /* nature de l'écart entre deux mots déjà mis à plat : egal, inversion, trop, manque, jumelle (lettre confondue avec sa voisine de son), lettre (une autre lettre), autre */
+  function ecart(a,b){if(a===b)return'egal';const la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return'autre';let i=0;while(i<la&&i<lb&&a[i]===b[i])i++;
+    if(la===lb){if(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))return'inversion';if(a.slice(i+1)!==b.slice(i+1))return'autre';return JUMEAUX.has(a[i]+b[i])||/[ae]/.test(a[i])&&/[ae]/.test(b[i])&&/[nm]/.test(a[i+1]||'')?'jumelle':'lettre'}
+    return la>lb?(a.slice(i+1)===b.slice(i)?'trop':'autre'):(a.slice(i)===b.slice(i+1)?'manque':'autre')}
+  /* deux écarts d'une lettre (mots longs seulement) */
+  function deux(a,b){if(Math.abs(a.length-b.length)>2||a.slice(0,3)!==b.slice(0,3))return false;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+    for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]<=2}
+  /* deux consonnes échangées à distance (rénumération / rémunération) */
+  const anagramme=(a,b)=>{if(a.length!==b.length)return false;const d=[];for(let k=0;k<a.length;k++)if(a[k]!==b[k])d.push(k);return d.length===2&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]]&&!/[aeiouy]/.test(a[d[0]]+a[d[1]])};
+  const lettres=s=>nu(s).replace(/[\s’'-]/g,'');
+  /* mots collés (aujourdhui, quelquechose, biensûr) : la correction en plusieurs mots n'est retenue que si chacun est un mot courant */
+  const courant=m=>NLP.STOP.has(m)||typeof COURANTES!=='undefined'&&COURANTES.has(NLP.stem(m)),separes=p=>p==="aujourd’hui"||p.split(/[\s’'-]+/).every(m=>m.length>1&&(courant(m)||m==='sûr')||/^[cdjlmnst]$|^qu$/.test(m));
+  const VERBAL=/(?:âmes|èrent|aient|irent|urent|ront|rons|rez|rai|ras|ons|ais|ait|ent|ez|ai|as|ât|it|is|ut|us|ra|a|e|es)$/,DERIVE=/(?:eurs?|euses?|ages?|ements?|eries?|ettes?|istes?|ismes?|ables?|ités?)$/;
+  const accents=x=>(x.normalize('NFD').match(/[\u0300-\u036f]/g)||[]).length;
+  const ARGOT=new Set('cool fun job look mail mails chat tchat wifi web blog post like live show staff team best boss buzz cash deal flirt geek hype punch rush score spoiler squat swag vibe zen crush selfie smartphone coach coachs mamie mamies mamy papi papis papy tata tonton nan ouais bah ben hein pff pfff mouais euh heu hum bof beurk waouh wow yes ok okay bro mec meuf keuf teuf ouf relou chelou zarbi daron daronne bolos boloss wesh seum thune thunes fric pote potes gosse gosses bouquin flic flics taf boulot kif kiffe mytho'.split(' '));
+  const ARGOT_DEB=/^(?:kiff|tchip|spoil|chill|crush|ghost|scroll|swip|stalk|textot|googl|flipp|lik|bugg|geek|flirt|boost|coach|check|zapp|zoom|tchat|chatt|blogu|twitt|snap|stream)/;
+  const etranger=w=>ARGOT.has(w)||ARGOT_DEB.test(w)||/[wk]|sh|ing$|oo|ee|ck|th$|y$/.test(w);
+  const _sugg=new Map();
+  async function trieInconnus(issues,{texte=()=>'',freq=()=>0,noms=[]}={}){
+    for(const i of issues){if(i.t!=='spell'||!i.w)continue;const w=i.w,lw=w.toLowerCase(),pw=plat(lw),t=texte(i)||'',av=t.slice(0,i.s).replace(/[\s\u00a0\u202f]+$/,'');
+      const debut=!av||/[.!?…:«»“”"—–(]$/.test(av),doute=pourquoi=>{i.t='doute';i.inconnu=true;i.cat='orthographe';i.pourquoi=pourquoi;i.msg='Mot absent du dictionnaire : nom propre, mot rare ou faute de frappe ? S’il est voulu, ajoute-le au lexique du livre.'};
+      if(/^\p{Lu}/u.test(w)&&!debut){doute('majuscule');continue}
+      if(freq(lw)>=3){doute('répété');continue}
+      if(noms.some(n=>n.length>2&&(ecart(pw,plat(n))!=='autre'||lw.length>3&&n.length>3&&(lw.startsWith(n)||n.startsWith(lw))))){doute('fiche');continue}
+      let s=_sugg.get(lw);if(!s){s=await suggest(w,t,i.s);_sugg.set(lw,s);if(_sugg.size>4000)_sugg.delete(_sugg.keys().next().value)}
+      const P3=s.slice(0,3).map(x=>x.toLowerCase()),p0=P3[0]||'',certain=(p,regle)=>{i.regle=regle;i.fix=[p===p0?s[0]:s[P3.indexOf(p)],...s.filter(x=>x.toLowerCase()!==p)].slice(0,3);i.sug='→ '+i.fix[0];i.msg='Mot absent du dictionnaire : faute de frappe probable.'};
+      /* accent ou lettre doublée seulement : c'est le même mot, mal écrit */
+      const cap=/^\p{Lu}/u.test(w),compose=/[-’']/.test(w);
+      const meme=P3.find(p=>compose?sansPonct(p)===sansPonct(lw)||p===lw+'s':plat(p)===pw&&!/[\s’'-]/.test(p)&&accents(lw)<=accents(p)||/[\s’'-]/.test(p)&&lettres(p)===lettres(lw)&&p===p0&&separes(p));if(meme){certain(meme,/[\s’'-]/.test(meme)&&!compose?'mots collés':'accent ou lettre doublée');continue}
+      if(compose){doute('composé');continue}
+      /* majuscule en début de phrase : presque toujours un nom. Faute certaine seulement si la correction toute proche est un mot-outil (Malgrès → Malgré) ou un mot long et courant */
+      if(cap){const e=ecart(pw,plat(p0));if(/^(?:trop|manque|inversion|jumelle)$/.test(e)&&(NLP.STOP.has(p0)||pw.length>=7&&courant(p0))&&!/[\s’'-]/.test(p0))certain(p0,'mot courant en début de phrase');else doute('majuscule');continue}
+      if(etranger(lw)){doute('argot');continue}
+      /* le dictionnaire connaît ce mot sous une autre forme (pluriel, féminin) : c'est un vrai mot qui lui manque */
+      if(p0.startsWith(lw)&&/^(?:s|e|es|x)$/.test(p0.slice(lw.length))&&!/-/.test(w)){doute('autre forme connue');continue}
+      if(!p0){doute('sans proposition');continue}
+      const long=pw.length>=7;let ok='';
+      /* féminin d'un mot connu (bourgeonnée), dérivé en -eur, -age, -ement… : de vrais mots que le dictionnaire n'a pas */
+      const forme=p=>/[éiutsdnl]$/.test(p)&&(lw===p+'e'||lw===p+'es')||DERIVE.test(lw)&&DERIVE.exec(lw)[0].replace(/s$/,'')!==(DERIVE.exec(p)||[''])[0].replace(/s$/,'');let regle='';
+      for(const p of P3){if(/[\s’']/.test(p)||forme(p))continue;const q=plat(p),e=ecart(pw,q);if(/^(?:inversion|trop|manque|jumelle)$/.test(e)&&pw.length>=4){ok=p;regle=e;break}}
+      if(!ok&&!/\s/.test(p0)&&!forme(p0)){const q=plat(p0);let c=0;while(c<pw.length&&pw[c]===q[c])c++;if(anagramme(pw,q)&&long){ok=p0;regle='lettres échangées'}else if(pw.length>=8&&c>=6&&Math.abs(pw.length-q.length)<=2){ok=p0;regle='début identique'}
+        else if(pw.length>=4&&VERBAL.test(lw)&&q[0]===pw[0]){const fin=VERBAL.exec(lw)[0],rad=lw.slice(0,-fin.length),m=rad.length>1?await morph([p0,...['ons','ait','ent','ez','re','er','ir'].map(x=>rad+x)]):[],verbe=x=>(x||[]).some(y=>/:V/.test(y));
+          /* forme de verbe inventée : le radical existe (disa : disons), ou la proposition a la même terminaison (croivons → croyons) */
+          if(verbe(m[0])&&(m.slice(1).some(verbe)||p0.endsWith(fin)&&p0.slice(0,3)===lw.slice(0,3)&&Math.abs(p0.length-lw.length)<=1)){ok=p0;regle='verbe inventé'}}}
+      if(ok)certain(ok,regle);else doute('éloigné')}
+    return issues}
   /* fusionne avec une analyse existante (les règles maison doublonnées sont retirées) */
   /* une seule remarque par faute : la plus utile. Le correcteur passe devant les règles simples ; la typographie garde « A » → « À » et « coeur » → « cœur », dont la correction est exacte. */
   function unique(R){const k=i=>i.u+'|'+i.p,by=new Map(),ote=new Set(),CORR=/^(?:spell|gram|err|typo|doute)$/;R.issues.forEach(i=>{if(CORR.test(i.t)&&!i.minor||i.t==='rep'||i.t==='cli'&&/tournure fautive/.test(i.msg))(by.get(k(i))||by.set(k(i),[]).get(k(i))).push(i)});
@@ -157,14 +219,14 @@ const GL=(()=>{
     R.issues=R.issues.filter(i=>{if(i.t!=='err'&&!(i.t==='cli'&&/tournure fautive/.test(i.msg))&&!(i.t==='typo'&&/^Mot répété/.test(i.msg)))return true;const l=by.get(key(i));return!l||!l.some(g=>g.s<i.e&&i.s<g.e)});
     R.issues.push(...issues);unique(R);['gram','spell','err','doute'].forEach(t=>R.cats[t]=R.issues.filter(i=>i.t===t&&!i.minor).length);
     const k=1000/Math.max(1,R.words);R.score.parts.err=100-clamp(((R.cats.err||0)+(R.cats.gram||0)+(R.cats.spell||0)*.5)*k*30,0,100);const v=Object.values(R.score.parts);R.score.total=Math.round(v.reduce((a,b)=>a+b,0)/v.length);return R}
-  return{avail,on,start,check,suggest,suggestAt,lemma,morph,lexicon,toIssues,merge,get state(){return state},get neurone(){return{etat:nrEtat,reste:attente.size,tourne}}};
+  return{avail,on,start,check,suggest,suggestAt,lemma,morph,lexicon,toIssues,trieInconnus,merge,get state(){return state},get neurone(){return{etat:nrEtat,reste:attente.size,tourne}}};
 })();
 /* menu de correction au clic sur un mot surligné */
 async function issueMenu(x,y,hit){
   const it=hit.i;const items=[];let sug=it.fix||[];
-  if(it.t==='spell')sug=await GL.suggestAt(hit)
+  if(motInconnu(it))sug=await GL.suggestAt(hit)
   sug.slice(0,6).forEach(v=>items.push({label:v.trim()?'Remplacer par « '+v.trim()+' »':'Corriger l’espace',icon:'check',fn:()=>applyFix(hit,v)}));
-  if(it.t==='spell')items.push({label:'Ajouter « '+it.w+' » à mon dictionnaire',icon:'plus',fn:()=>{P.dict=P.dict||[];if(!P.dict.includes(it.w))P.dict.push(it.w);touch();runHL();toast('Ajouté au dictionnaire du livre.')}});
+  if(motInconnu(it))items.push({label:'Ajouter « '+it.w+' » au lexique du livre',icon:'plus',fn:()=>{ajouteLexique(it.w);runHL()}});
   if(['rep','weak','adv','adj'].includes(it.t)&&SYN.avail())items.push({label:'Voir des synonymes',icon:'spark',fn:()=>synonymsMenu(x,y,hit.r)});
   items.push({label:'Ignorer cette remarque',icon:'x',fn:()=>{const s=curS();s.ign.push(hit.key);touch();runHL()}});
   menu(x,y,[{label:it.msg.length>70?it.msg.slice(0,68)+'…':it.msg,icon:'scan',fn:()=>{}},'-',...items]);
