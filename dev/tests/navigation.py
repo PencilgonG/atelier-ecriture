@@ -16,7 +16,8 @@ async def principal(p, b):
     ecoute(pg, erreurs)
     await pg.goto(URL)
     await pg.wait_for_timeout(800)
-    await sans_sw(pg)
+    await pg.wait_for_function("navigator.serviceWorker.controller", timeout=60000)   # première visite : le site s’installe puis se recharge une fois ; on attend que ce soit fait
+    await pg.wait_for_timeout(2500)
 
     # écran d'accueil : liens légaux, sans livre ouvert
     await pg.click('.wleg a[href="#/mentions"]')
