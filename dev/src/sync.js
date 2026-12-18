@@ -84,7 +84,7 @@ const SYNC=(()=>{
       if(rem&&rem.meta.rev!==st.rev){const j=JSON.parse(rem.text);let R=migrate(j.project);
         let next;if(!localChanged)next=R;else next=merge(P,R,st.rev?st.sigs||{}:{});
         const conf=next._conf;delete next._conf;if(P.id!==pid)break;
-        P=next;SIG.clear();await projPut(P);P.chapters.forEach(c=>c.scenes.forEach(s=>SIG.set(s.id,sceneSig(s))));
+        P=next;SIG.clear();SIG_PID=null;await projPut(P);sigDe(P);
         const na=await pullAssets(pid,j.assetIds);if(na)ASSETS=new Map((await assetsOf(pid)).map(a=>[a.id,a]));
         if(!$('.ov'))go(VIEW);
         toast(conf?`Synchronisé : ${conf} scène${conf>1?'s':''} modifiée${conf>1?'s':''} sur les deux appareils. La version la plus récente est gardée, l’autre est dans « Versions ».`:'Le livre a été mis à jour depuis ton autre appareil.',null,null,conf?9000:3500);

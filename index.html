@@ -142,7 +142,7 @@ svg.i.s{width:16px;height:16px}
 .searchbtn{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink3);cursor:pointer;min-width:240px}
 .searchbtn:hover{border-color:var(--line2);color:var(--ink2)}
 .ring{display:flex;align-items:center;gap:8px;font:inherit;font-size:13px;color:var(--ink2);white-space:nowrap;cursor:pointer;border:0;background:none;padding:4px 8px;border-radius:10px}.ring:hover{background:var(--panel2)}
-.bkp{display:flex;align-items:center;gap:6px;font:inherit;font-size:13px;color:var(--ink3);white-space:nowrap;cursor:pointer;border:1px solid var(--line);background:none;padding:4px 10px;border-radius:99px}.bkp[hidden]{display:none}.bkp:hover{color:var(--ink);border-color:var(--line2)}.bkp.vieux{color:var(--ink2);border-color:var(--line2)}.bkp.alerte{color:var(--avertissement);border-color:color-mix(in srgb,var(--avertissement) 45%,var(--surface));background:var(--avert-doux)}
+.bkp{display:flex;align-items:center;gap:6px;font:inherit;font-size:13px;color:var(--ink3);white-space:nowrap;cursor:pointer;border:1px solid var(--line);background:none;padding:4px 10px;border-radius:99px}.bkp[hidden]{display:none}.bkp:hover{color:var(--ink);border-color:var(--line2)}.bkp.alerte{color:var(--avertissement);border-color:color-mix(in srgb,var(--avertissement) 45%,var(--surface));background:var(--avert-doux)}
 .navleg{font-size:13px;color:var(--ink3);padding:8px 10px 2px;white-space:nowrap}.navleg a,.wleg a{color:inherit}.mini .navleg{display:none}.wleg{color:var(--ink3);margin-top:18px}
 .bkpnote{position:fixed;z-index:60;max-width:300px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--sh2);padding:12px 14px;font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:10px;animation:fi .2s}
 .kpi.clic{cursor:pointer}.kpi.clic:hover{border-color:var(--line2)}
@@ -210,7 +210,7 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .kpi b{display:block;font:600 30px/1.1 var(--ui);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.kpi span{color:var(--texte-2);font-size:14px}
+.kpi>span{color:var(--texte-2);font-size:14px}
 /* états vides : une icône, un titre, une phrase, une action. .ok = bonne nouvelle (rien à corriger), en vert */
 .empty{padding:28px 20px;text-align:center;color:var(--texte-2);border:1px dashed var(--bordure-forte);border-radius:var(--r-carte);display:flex;flex-direction:column;align-items:center;gap:6px}
 .empty b{display:block;color:var(--encre);font:600 17px/1.3 var(--serif);margin-bottom:2px}
@@ -518,20 +518,11 @@ body.focus .focusx{display:flex}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:400}
 
 /* accueil */
-.welcome{position:fixed;inset:0;z-index:90;background:var(--bg);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);overflow:auto}
-.welcome .l{padding:clamp(28px,6vw,84px);display:flex;flex-direction:column;justify-content:center;gap:22px}
-.welcome h1{font:700 clamp(34px,4.6vw,56px)/1.05 var(--serif);letter-spacing:-.02em}
-.welcome p{color:var(--ink2);font-size:17px;max-width:520px;margin:0}
-.welcome .r{background:#2e1a36;position:relative;overflow:hidden;display:grid;place-items:center}
-.welcome .feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;font-size:14px;color:var(--ink2);max-width:540px}
-.welcome .feat div{display:flex;gap:9px;align-items:center}
-.welcome .feat svg{color:var(--progression)}
-.welcome .in{height:44px;font-size:16px}
-.welcome .btn{height:44px}
+.welcome{position:fixed;inset:0;z-index:90;background:var(--fond);display:flex;flex-direction:column;overflow:auto}
 
 @media (max-width:1180px){.ms{grid-template-columns:240px minmax(0,1fr)}.ms .insp{display:none}.ms.showi{grid-template-columns:240px minmax(0,1fr) 310px}.ms.showi .insp{display:flex}.split,.detail{grid-template-columns:1fr}.searchbtn{min-width:0}.searchbtn span,.searchbtn kbd{display:none}.ring span{display:none}}
 @media (max-width:900px){#app{grid-template-columns:64px minmax(0,1fr)}#app .navg,#app .ni span,#app .brand b,#app .ni .bd{display:none}#app .ni{justify-content:center;padding:0}.hero{grid-template-columns:120px 1fr;gap:18px}}
-@media (max-width:760px){.welcome{grid-template-columns:1fr}.welcome .r{display:none}.ms{grid-template-columns:minmax(0,1fr)}.ms .binder{display:none}.crumbs,.savestate span{display:none}}
+@media (max-width:760px){.ms{grid-template-columns:minmax(0,1fr)}.ms .binder{display:none}.crumbs,.savestate span{display:none}}
 @container (max-width:820px){.edtools .lb{display:none}}
 
 #print-root{display:none}
@@ -570,7 +561,6 @@ body.focus .focusx{display:flex}
   .graphwrap{height:60vh}
   #toasts{bottom:calc(16px + env(safe-area-inset-bottom));width:calc(100% - 24px)}
   .toast{width:100%}
-  .welcome .l{padding:calc(30px + env(safe-area-inset-top)) 22px 40px}
   .banner{flex-wrap:wrap;padding:10px 14px;gap:8px}.banner .grow{flex-basis:calc(100% - 30px)}.banner .btn{flex:1 1 auto;justify-content:center}
   .vhead{align-items:stretch}.vhead>.grow{flex-basis:100%}.vhead>label.f{flex:1 1 100%}.vhead>label.f .in,.vhead>label.f select{width:100%!important}
   .edtools>*{flex:none}
@@ -601,6 +591,72 @@ body.focus .focusx{display:flex}
 .searchbtn{white-space:nowrap;flex:0 20 300px;min-width:44px;overflow:hidden}.searchbtn span{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left}
 kbd{white-space:nowrap;flex:none}
 .in,select.in,textarea.in{font-weight:400}
+
+/* ================== ÉTAPE 2 : MES LIVRES, MENU, BARRE DU HAUT, TABLEAU DE BORD ================== */
+/* menu : retour aux livres, titre du livre, entrées sans icône quand le menu est large (les icônes servent au menu réduit) */
+.nhead{display:flex;align-items:center;gap:8px;padding:0 2px 4px;min-height:36px}
+.nhead .lg{width:36px;height:36px;border-radius:10px;background:var(--encre);color:var(--sur-encre);font:700 18px var(--serif);border:0;cursor:pointer;display:none;place-items:center;flex:none}
+.nback{border:0;background:none;color:var(--texte-2);cursor:pointer;padding:6px 8px;border-radius:8px;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.nback:hover{color:var(--encre);background:var(--surface-douce)}
+.nbook{border:0;background:none;text-align:left;cursor:pointer;padding:6px 10px 10px;margin-bottom:6px;border-radius:10px;display:flex;flex-direction:column;gap:2px;width:100%}.nbook:hover{background:var(--surface-douce)}
+.nbook b{font:600 17px/1.3 var(--serif);color:var(--encre);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.nbook span{font-size:13px;color:var(--texte-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app:not(.mini) .nav .ni>svg{display:none}
+#app.mini .nhead{justify-content:center}#app.mini .nhead .lg{display:grid}#app.mini .nback,#app.mini .nbook{display:none}
+.navleg{font-size:13px}
+@media (max-width:900px){#app .nav .ni>svg{display:block}#app .nhead{justify-content:center}#app .nhead .lg{display:grid}#app .nback,#app .nbook{display:none}}
+@media (max-width:760px){#app .nav .ni>svg{display:none}#app .nhead{justify-content:flex-start}#app .nhead .lg{display:none}#app .nback{display:inline-flex}#app .nbook{display:flex}}
+/* barre du haut : fil d'Ariane sur UNE ligne (chaque morceau se raccourcit par « … »), recherche, état, copie de sécurité */
+.topbar{gap:10px}
+.crumbs{flex:1 1 auto;min-width:40px;white-space:nowrap;overflow:hidden;font-size:14px;gap:6px;color:var(--texte-2)}
+.crumbs>*{flex:0 1 auto}.crumbs>span[aria-hidden]{flex:none}
+.crumbs a,.crumbs span[aria-current]{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:2.5ch;max-width:26ch;color:var(--texte-2)}
+.crumbs span[aria-current]{color:var(--encre);font-weight:600;max-width:34ch;flex-shrink:.4}
+.topbar>.grow{flex:0 1 0}
+.searchbtn{height:38px;background:var(--surface);border-color:var(--bordure);border-radius:var(--r-moyen);flex:1 9999 150px;max-width:340px;min-width:120px}
+.topbar>.crumbs{flex:0 1 auto}
+.etat{display:flex;align-items:center;height:38px;border:1px solid var(--bordure);border-radius:var(--r-pilule);background:var(--surface);padding-left:12px;white-space:nowrap;overflow:hidden}
+.etat .savestate{font-size:14px;color:var(--encre)}.etat .ring{height:100%;border-radius:0;border-left:1px solid var(--bordure);margin-left:10px;padding:0 12px 0 10px;font-size:14px;color:var(--encre)}.etat .ring:hover{background:var(--surface-douce)}.etat .ring.ok b{color:var(--succes)}
+.bkp{height:38px;padding:0 14px;font-size:14px;gap:8px;color:var(--texte-2);background:var(--surface)}
+@media (max-width:1180px){.etat .ring{display:none}.etat{padding-right:12px}}
+@media (max-width:760px){.crumbs{display:flex!important}.crumbs a,.crumbs span[aria-hidden]{display:none}.crumbs span[aria-current]{font-size:15px;max-width:none}.etat{border:0;background:none;padding:0 4px}.bkp{padding:0 10px}}
+/* accueil « Mes livres » */
+.mh{display:flex;align-items:center;gap:8px;min-height:72px;padding:env(safe-area-inset-top) clamp(18px,3.4vw,48px) 0;border-bottom:1px solid var(--bordure);flex:none}
+.mh .brand{padding:0}.mh .brand b{font:600 16px var(--serif)}
+.mc{width:min(1200px,100%);margin:0 auto;padding:40px clamp(18px,3.4vw,48px) 48px;flex:1}
+.mtop{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:20px}.mtop h1{font:700 36px/1.15 var(--serif);flex:1 1 320px}
+.mobj{display:flex;align-items:center;gap:12px;border:1px solid var(--bordure);background:var(--surface);border-radius:var(--r-carte);padding:10px 10px 10px 16px}
+.mobj small{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--texte-2)}.mobj b{font:600 17px/1.3 var(--ui)}.mobj .btn{background:var(--surface-douce);border-color:transparent}
+.mrep{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;align-items:center;background:var(--surface);border:1px solid var(--bordure);border-radius:var(--r-carte);padding:28px;margin-bottom:36px}
+.mrep .eb{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.mrep h2{font:700 28px/1.2 var(--serif);margin:8px 0 10px}
+.mrep .ex{font:italic 15px/1.5 var(--serif);color:var(--texte-2);margin:0 0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrep .mav{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--texte-2);margin-bottom:18px}.mrep .mav .bar{flex:0 1 320px}
+.mlh{display:flex;align-items:center;gap:12px;margin-bottom:18px}.mlh h2{font:700 24px/1.3 var(--serif);flex:1}.mlh h2 span{font:400 15px var(--ui);color:var(--texte-2)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,200px));gap:28px}
+.mliv{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;border-radius:8px;color:var(--encre)}
+.mcov{display:flex;aspect-ratio:2/3;width:100%;border-radius:4px 10px 10px 4px;background:var(--tc,#3a2344) center/cover no-repeat;color:var(--tt,#fff);flex-direction:column;justify-content:space-between;padding:16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(46,26,54,.2)}
+.mcov b{font:600 17px/1.25 var(--serif);overflow-wrap:anywhere}.mcov span{font-size:13px}.mcov.img>*{visibility:hidden}.mcov.g{margin:0}.mcov.g b{font-size:16px}
+.mliv:hover .mcov{box-shadow:0 1px 3px rgba(46,26,54,.2),0 0 0 2px var(--bordure-forte)}
+.mliv>b{font-weight:600;font-size:15px}.mliv>span:not(.mcov){font-size:14px;color:var(--texte-2)}
+.mnew .mcov{background:none;border:2px dashed var(--bordure-forte);box-shadow:none;color:var(--accent);align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px}.mnew:hover .mcov{box-shadow:none;border-color:var(--encre)}
+.mimp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--bordure);margin-top:36px;padding-top:24px;color:var(--texte-2)}
+.mdeb{max-width:520px;display:flex;flex-direction:column;gap:18px}.mdeb h1{font:700 36px/1.15 var(--serif)}.mdeb p{margin:0;color:var(--texte-2);font-size:17px}
+.mf{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:18px clamp(18px,3.4vw,48px) calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--bordure);font-size:14px;color:var(--texte-2);flex:none}.mf .wleg{margin:0;color:inherit}.mf a{color:var(--accent)}
+ul.aide{padding-left:20px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px;color:var(--texte-2)}ul.aide b{color:var(--encre)}
+@media (max-width:760px){.mc{padding:24px 16px 32px}.mtop h1{font-size:28px}.mrep{grid-template-columns:96px minmax(0,1fr);gap:16px;padding:18px}.mrep h2{font-size:22px}.mrep .ex{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mrep .mav{flex-wrap:wrap}.mrep .mav .bar{flex-basis:100%}.mrep .btn{flex:1 1 100%;justify-content:center}.mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.mobj{flex:1 1 100%}.mobj>div{flex:1}.mimp .btn{flex:1 1 100%;justify-content:center}.mimp .grow{display:none}}
+/* tableau de bord */
+.rappel{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--avert-doux);border:1px solid color-mix(in srgb,var(--avertissement) 30%,var(--surface));border-radius:var(--r-carte);padding:14px 18px;margin-bottom:24px}
+.rappel>svg{color:var(--avertissement);flex:none}.rappel .grow{flex:1 1 320px}.rappel .btn.ghost{color:var(--encre)}
+.hero{grid-template-columns:132px minmax(0,1fr);gap:28px;align-items:start;margin-bottom:24px}
+.hero .logl{font:italic 17px/1.5 var(--serif);color:var(--texte-2);margin:10px 0 0;max-width:680px}
+.cover{padding:14px 12px}.cover b{font-size:15px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.kpi{position:relative;padding:20px 22px;border-radius:var(--r-carte)}.kpi .bar{margin-top:14px}.kpi b small{font:400 17px var(--ui);color:var(--texte-2)}.kpi .cr{position:absolute;top:14px;right:14px;color:var(--texte-2)}.kpi.clic:hover{border-color:var(--bordure-forte);background:var(--surface)}
+.sug .sgi{background:var(--fond)}.sug .sgi b{font-weight:600}
+.lien{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:flex-start}
+.chbars{display:flex;flex-direction:column}.chbars .r{display:grid;grid-template-columns:minmax(110px,200px) minmax(0,1fr) 90px;gap:16px;align-items:center;padding:6px 4px;border:0;background:none;text-align:left;cursor:pointer;border-radius:8px;color:var(--encre)}.chbars .r:hover{background:var(--surface-douce)}
+.chbars .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chbars .v{text-align:right;color:var(--texte-2);font-variant-numeric:tabular-nums}.chbars .bar{display:block}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.hero{grid-template-columns:96px minmax(0,1fr);gap:16px}.chbars .r{grid-template-columns:minmax(0,1fr) 84px;gap:4px 12px}.chbars .bar{grid-column:1/-1;order:3}}
 </style></head><body>
 <div id="app"></div><div id="toasts" aria-live="polite"></div><div id="tip" class="hidden" role="tooltip"></div><div id="print-root"></div>
 <script>
@@ -643,7 +699,7 @@ const pickFile=(accept)=>new Promise(res=>{const i=document.createElement('input
 const shrinkImage=(dataUrl,max=480)=>new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};im.onerror=()=>res(dataUrl);im.src=dataUrl});
 
 /* ============ icônes ============ */
-const IP={
+const IP={shield:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',back:'M19 12H5M11 6l-6 6 6 6',info:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.5',
  book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7',
  board:'M3 4h7v7H3zM14 4h7v4h-7zM14 12h7v8h-7zM3 15h7v5H3z',
  users:'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
@@ -749,18 +805,20 @@ const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
 const kvDel=k=>tx('kv','readwrite',s=>s.delete(k));
 /* Le projet est stocké sans le texte des scènes ; chaque scène (texte + versions) a son propre enregistrement :
    on n'écrit que ce qui a changé, même sur un roman de 100 000 mots. */
-const SIG=new Map();
+const SIG=new Map();let SIG_PID=null;   /* le livre que SIG décrit */
+function sigDe(p){SIG.clear();SIG_PID=p.id;if(p.v===3)p.chapters.forEach(c=>c.scenes.forEach(s=>SIG.set(s.id,sceneSig(s))))}
 const fnv=t=>{let h=2166136261;for(let i=0;i<t.length;i+=3)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0).toString(36)+t.length};
 const sceneSig=s=>fnv(s.html||'')+'/'+(s.snapshots||[]).length+'/'+((s.snapshots||[])[0]?.t||0);
 const metaJSON=p=>JSON.parse(JSON.stringify(p,(k,v)=>k[0]==='_'?undefined:v),(k,v)=>v);
 function stripScenes(p){const o=JSON.parse(JSON.stringify(p,(k,v)=>k[0]==='_'?undefined:v));o.chapters.forEach(c=>c.scenes.forEach(s=>{delete s.html;delete s.snapshots}));o.v=3;return o}
 const sceneRows=p=>p.chapters.flatMap(c=>c.scenes.map(s=>({id:s.id,pid:p.id,html:s.html||'',snapshots:s.snapshots||[]})));
-async function projPut(p){if(p===P&&SIG.size){const now=Date.now();p.chapters.forEach(c=>c.scenes.forEach(s=>{if(SIG.get(s.id)!==sceneSig(s))s.t=now}))}const meta=stripScenes(p),rows=sceneRows(p);const d=await idb();
+async function projPut(p){if(p===P&&SIG_PID===p.id&&SIG.size){const now=Date.now();p.chapters.forEach(c=>c.scenes.forEach(s=>{if(SIG.get(s.id)!==sceneSig(s))s.t=now}))}const meta=stripScenes(p),rows=sceneRows(p);const d=await idb();
   await new Promise((res,rej)=>{const t=d.transaction(['projects','scenes'],'readwrite');t.objectStore('projects').put(meta);const ss=t.objectStore('scenes');rows.forEach(r=>ss.put(r));const idx=ss.index('pid').getAllKeys(p.id);idx.onsuccess=()=>{const keep=new Set(rows.map(r=>r.id));idx.result.forEach(k=>{if(!keep.has(k))ss.delete(k)})};t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('écriture annulée'))});
-  if(p===P)P.chapters.forEach(c=>c.scenes.forEach(s=>SIG.set(s.id,sceneSig(s))))}
-async function projPutFast(p){const dirty=[];const ids=new Set();const now=Date.now();p.chapters.forEach(c=>c.scenes.forEach(s=>{ids.add(s.id);const g=sceneSig(s);if(SIG.get(s.id)!==g){dirty.push([s,g]);if(SIG.has(s.id)||!s.t)s.t=now}}));const meta=stripScenes(p);const gone=[...SIG.keys()].filter(k=>!ids.has(k));const d=await idb();
+  if(p===P){if(SIG_PID!==p.id){SIG.clear();SIG_PID=p.id}p.chapters.forEach(c=>c.scenes.forEach(s=>SIG.set(s.id,sceneSig(s))))}}
+async function projPutFast(p){if(SIG_PID!==p.id){await projPut(p);return 0}   /* SIG parle d'un autre livre : écriture complète, qui ne touche qu'aux scènes de CE livre */
+  const dirty=[];const ids=new Set();const now=Date.now();p.chapters.forEach(c=>c.scenes.forEach(s=>{ids.add(s.id);const g=sceneSig(s);if(SIG.get(s.id)!==g){dirty.push([s,g]);if(SIG.has(s.id)||!s.t)s.t=now}}));const meta=stripScenes(p);const gone=[...SIG.keys()].filter(k=>!ids.has(k));const d=await idb();
   await new Promise((res,rej)=>{const t=d.transaction(['projects','scenes'],'readwrite');t.objectStore('projects').put(meta);const ss=t.objectStore('scenes');dirty.forEach(([s])=>ss.put({id:s.id,pid:p.id,html:s.html||'',snapshots:s.snapshots||[]}));gone.forEach(k=>ss.delete(k));t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('écriture annulée'))});
-  dirty.forEach(([s,g])=>SIG.set(s.id,g));gone.forEach(k=>SIG.delete(k));return dirty.length}
+  if(SIG_PID===p.id){dirty.forEach(([s,g])=>SIG.set(s.id,g));gone.forEach(k=>SIG.delete(k))}return dirty.length}   /* le livre a pu changer pendant l'écriture : on ne touche alors plus à SIG */
 async function projGet(id){const p=await tx('projects','readonly',s=>s.get(id));if(!p)return p;const rows=await tx('scenes','readonly',s=>s.index('pid').getAll(id));const m=new Map(rows.map(r=>[r.id,r]));p._missing=0;
   p.chapters.forEach(c=>c.scenes.forEach(s=>{const r=m.get(s.id);if(r){s.html=r.html;s.snapshots=r.snapshots}else if(p.v===3){s.html=s.html||'';p._missing++}}));return p}
 const projAll=()=>tx('projects','readonly',s=>s.getAll());
@@ -874,9 +932,11 @@ const sceneText=s=>sceneParas(s).join('\n');
 let _saveT=null,_bkT=null;
 function setSave(state,msg){const el=$('#savestate');if(!el)return;el.className='savestate '+(state||'');$('span',el).textContent=msg}
 function touch(){if(!P)return;P.updatedAt=Date.now();setSave('busy','Enregistrement…');clearTimeout(_saveT);_saveT=setTimeout(saveNow,700)}
-async function saveNow(){
-  clearTimeout(_saveT);_saveT=null;if(!P)return;
-  try{trackWords();if(SIG.size)await projPutFast(P);else await projPut(P);setSave('','Enregistré');safetyCopy();
+let _saveQ=Promise.resolve();
+function saveNow(){clearTimeout(_saveT);_saveT=null;if(!P)return _saveQ;const p=P,suite=()=>p===P?_saveNow():projPut(p).catch(e=>console.error(e));return _saveQ=_saveQ.then(suite,suite)}
+async function _saveNow(){
+  if(!P)return;
+  try{trackWords();if(SIG_PID===P.id&&SIG.size)await projPutFast(P);else await projPut(P);setSave('','Enregistré');safetyCopy();
     clearTimeout(_bkT);_bkT=setTimeout(()=>autoBackup(),20000);
     window.onSaved&&onSaved();window.SYNC&&SYNC.soon();
   }catch(e){console.error(e);setSave('err','Erreur d’enregistrement');toast('Impossible d’enregistrer : '+e.message+'. Télécharge une sauvegarde par précaution.')}
@@ -1953,7 +2013,7 @@ const SYNC=(()=>{
       if(rem&&rem.meta.rev!==st.rev){const j=JSON.parse(rem.text);let R=migrate(j.project);
         let next;if(!localChanged)next=R;else next=merge(P,R,st.rev?st.sigs||{}:{});
         const conf=next._conf;delete next._conf;if(P.id!==pid)break;
-        P=next;SIG.clear();await projPut(P);P.chapters.forEach(c=>c.scenes.forEach(s=>SIG.set(s.id,sceneSig(s))));
+        P=next;SIG.clear();SIG_PID=null;await projPut(P);sigDe(P);
         const na=await pullAssets(pid,j.assetIds);if(na)ASSETS=new Map((await assetsOf(pid)).map(a=>[a.id,a]));
         if(!$('.ov'))go(VIEW);
         toast(conf?`Synchronisé : ${conf} scène${conf>1?'s':''} modifiée${conf>1?'s':''} sur les deux appareils. La version la plus récente est gardée, l’autre est dans « Versions ».`:'Le livre a été mis à jour depuis ton autre appareil.',null,null,conf?9000:3500);
@@ -2936,8 +2996,9 @@ const RELIRE=(()=>{
     const ign=new Set(f.x.s.ign),l=R.issues.filter(i=>(['gram','spell','err','typo','doute'].includes(i.t)&&!i.minor)&&i.s>=f.s&&i.s<f.e&&!ign.has(issKey(i,t))).sort((a,b)=>a.s-b.s);
     for(const i of l)if(i.t==='spell')i.fix=await GL.suggest(i.w,t,i.s);
     if(!box||my!==seq||edition)return;
-    const T=$('#rlT',box);let h='',p=f.s;l.forEach(i=>{if(i.s<p)return;h+=esc(t.slice(p,i.s))+'<mark>'+esc(t.slice(i.s,Math.min(i.e,f.e)))+'</mark>';p=Math.min(i.e,f.e)});T.innerHTML=h+esc(t.slice(p,f.e));
-    $('#rlI',box).innerHTML=l.map((i,k)=>`<div class="rr">${catTag(i)||'<span class="tag">Typographie</span>'}<span class="grow">${esc(explique(i))}</span>${(i.fix||[]).slice(0,3).map((v,n)=>`<button class="btn sm on" data-fx="${k}" data-n="${n}">${esc(v.trim()||'Corriger')}</button>`).join('')}</div>`).join('');
+    const T=$('#rlT',box),I=$('#rlI',box);if(!T||!I)return;   /* l'écran a changé pendant l'analyse (fin du livre, fermeture) */
+    let h='',p=f.s;l.forEach(i=>{if(i.s<p)return;h+=esc(t.slice(p,i.s))+'<mark>'+esc(t.slice(i.s,Math.min(i.e,f.e)))+'</mark>';p=Math.min(i.e,f.e)});T.innerHTML=h+esc(t.slice(p,f.e));
+    I.innerHTML=l.map((i,k)=>`<div class="rr">${catTag(i)||badge('typo')}<span class="grow">${esc(explique(i))}</span>${(i.fix||[]).slice(0,3).map((v,n)=>`<button class="btn sm on" data-fx="${k}" data-n="${n}">${esc(v.trim()||'Corriger')}</button>`).join('')}</div>`).join('');
     box._l=l;const n=L[at+1];if(n&&GL.on())GL.check([sceneParas(n.x.s)[n.p]||'']).catch(()=>{})}
   function change(f,a,b,v){const s=f.x.s,avant=s.html;if(!remplace(s,f.p,a,b,v)){dessine();return}const apres=s.html;
     L=tout();at=Math.min(Math.max(0,pos(f)<0?at:pos(f)),L.length-1);dessine();
@@ -2996,16 +3057,20 @@ async function pickCover(){if(/^https?:$/.test(location.protocol)&&innerWidth>=9
 function pjBody(){
   const b=$('#pjb');if(!b)return;ROUTE.maj();const tw=totalWords(),st=P.settings,ci=curStage(),S=allScenes();
   if(PJ==='apercu'){
-    const today=P.stats.daily[dayKey()]?.a||0,last=findScene(P.meta.lastScene)||S[0];const sg=suggestions();
+    const today=todayWords(),last=findScene(P.meta.lastScene)||S[0];const sg=suggestions();
     const stCount=s=>S.filter(x=>x.s.status===s).length;
-    b.innerHTML=`<div class="hero">${coverHtml()}<div><div class="small muted">${esc(P.genre||genreOf().l)}${P.author?' · '+esc(P.author):''}</div><h1>${esc(P.title)}</h1>${P.pitch.logline?`<p style="font:italic 17px/1.5 var(--serif);color:var(--ink2);margin:10px 0 0;max-width:640px">${esc(P.pitch.logline)}</p>`:''}
-      <div class="stepper" data-tip="Étape ${ci+1} sur ${PIPE.length}">${PIPE.map((s,i)=>`<i class="${P.pipe[s.k].done?'done':i===ci?'cur':''}"></i>`).join('')}</div>
-      <div class="row wrap small"><span class="stb" style="background:var(--acc-s);color:var(--acc-ink)">${ci<0?'Projet terminé':'Étape '+(ci+1)+' · '+esc(PIPE[ci].l)}</span><span class="muted">${ci>=0?Math.round(stagePct(PIPE[ci])*100)+' % des tâches de l’étape':''}</span></div>
-      <div class="row wrap" style="margin-top:18px"><button class="btn pri" id="cont">${ic('book','i s')}${last?'Continuer : '+esc(last.s.title.slice(0,40)):'Commencer à écrire'}</button><button class="btn" id="spr2">${ic('timer','i s')}Sprint d’écriture</button><button class="btn" id="couvB">${ic('img','i s')}Couverture</button></div></div></div>
-    <div class="kpis"><div class="kpi hl"><b data-count="${tw}">${fmt(tw)}</b><span>mots sur ${fmt(st.goalTotal)} (${pct(tw,st.goalTotal)} %)</span></div><div class="kpi clic" id="kpiJ" role="button" tabindex="0" data-tip="Modifier mes objectifs"><b data-count="${today}">${fmt(today)}</b><span>aujourd’hui sur ${fmt(st.goalDaily)}</span></div><div class="kpi"><b>${streakOf()}</b><span>jours d’affilée</span></div><div class="kpi"><b>${P.chapters.length} · ${S.length}</b><span>chapitres · scènes</span></div><div class="kpi"><b>${stCount('fini')} / ${S.length}</b><span>scènes terminées</span></div></div>
-    <div class="grid2"><div class="card"><h3>${ic('spark','i s')}Prochaines actions</h3>${sg.length?`<div class="sug">${sg.map((s,i)=>`<div class="sgi"><span class="ico">${ic(s[0],'i s')}</span><span class="grow"><b>${s[1]}</b><br><span class="small muted">${esc(s[2])}</span></span><button class="btn sm" data-sg="${i}">Y aller</button></div>`).join('')}</div>`:'<p class="muted">Tout est à jour. Il ne reste plus qu’à écrire.</p>'}</div>
-     <div class="card"><h3>${ic('flag','i s')}Étape en cours</h3>${ci<0?'<p>Toutes les étapes sont terminées. Félicitations !</p>':`<b style="font-size:16px">${esc(PIPE[ci].l)}</b><p class="small" style="color:var(--ink2);margin:6px 0 12px">${esc(PIPE[ci].d)}</p><div class="col" style="gap:7px">${P.pipe[PIPE[ci].k].tasks.map((t,i)=>`<label class="chk"><input type="checkbox" data-tk="${i}" ${t.d?'checked':''}>${esc(t.t)}</label>`).join('')}</div><button class="btn sm ghost" id="allSt" style="margin-top:10px">Voir toutes les étapes →</button>`}</div></div>
-    <div class="card sect"><h3>Avancement du manuscrit</h3><div class="bar" style="height:12px"><i style="width:${Math.min(100,pct(tw,st.goalTotal))}%"></i></div><div class="povstrip" style="margin-top:14px;height:20px" aria-label="Statut des scènes">${S.map(x=>`<i data-tip="${esc(x.s.title)} · ${STATUS.find(t=>t.k===x.s.status).l}" data-open="${x.s.id}" style="background:${{idee:'var(--piste)',brouillon:'var(--avertissement)',revision:'var(--info)',fini:'var(--succes)'}[x.s.status]};flex-grow:${Math.max(200,sceneWords(x.s))}"></i>`).join('')}</div><div class="row wrap small muted" style="margin-top:10px;gap:14px">${STATUS.map(s=>`<span class="row st-${s.k}" style="gap:5px"><span class="sdot"></span>${s.l} : ${stCount(s.k)}</span>`).join('')}</div></div>`;
+    const nf=stCount('fini'),serie=streakOf(),pj=Math.min(100,pct(today,st.goalDaily)),taches=ci<0?[]:P.pipe[PIPE[ci].k].tasks,faites=taches.filter(t=>t.d).length;
+    b.innerHTML=`<div id="rappel"></div><div class="hero">${coverHtml()}<div><div class="small muted">${esc(P.genre||genreOf().l)}${P.author?' · '+esc(P.author):''}</div><h1>${esc(P.title)}</h1>${P.pitch.logline?`<p class="logl">${esc(P.pitch.logline)}</p>`:''}
+      <div class="row wrap" style="margin-top:18px"><button class="btn pri" id="cont">${last?'Continuer : '+esc(last.s.title.slice(0,40)):'Commencer à écrire'}</button><button class="btn" id="spr2">Lancer un sprint</button><button class="btn ghost" id="couvB">${ic('img','i s')}Couverture</button></div></div></div>
+    <div class="kpis"><div class="kpi"><b data-count="${tw}">${fmt(tw)}</b><span>mots sur ${fmt(st.goalTotal)}</span><div class="bar" role="img" aria-label="${pct(tw,st.goalTotal)} % de l’objectif du livre"><i style="width:${Math.min(100,pct(tw,st.goalTotal))}%"></i></div></div>
+     <div class="kpi clic" id="kpiJ" role="button" tabindex="0" aria-label="Objectif du jour : ${fmt(today)} mots sur ${fmt(st.goalDaily)}. Modifier mes objectifs" data-tip="Modifier mes objectifs"><span class="cr">${ic('edit','i s')}</span><b><span data-count="${today}">${fmt(today)}</span> <small>/ ${fmt(st.goalDaily)}</small></b><span>mots aujourd’hui</span><div class="bar"><i style="width:${pj}%"></i></div></div>
+     <div class="kpi"><b>${serie}</b><span>jour${serie>1?'s':''} d’écriture d’affilée</span></div>
+     <div class="kpi"><b>${P.chapters.length} · ${S.length}</b><span>chapitres · scènes, ${!nf?'aucune terminée':nf===S.length?'toutes terminées':nf+' terminée'+(nf>1?'s':'')}</span></div></div>
+    <div class="grid2"><div class="card"><h3>Prochaines actions</h3>${sg.length?`<div class="sug">${sg.map((s,i)=>`<div class="sgi"><span class="grow"><b>${s[1]}</b><br><span class="small muted">${esc(s[2])}</span></span><button class="btn sm" data-sg="${i}">Y aller</button></div>`).join('')}</div>`:vide('check','Tout est à jour','Il ne reste plus qu’à écrire.','',1)}</div>
+     <div class="card"><div class="row" style="align-items:baseline;margin-bottom:10px"><h3 class="grow" style="margin:0">${ci<0?'Étapes du livre':'Étape '+(ci+1)+' : '+esc(PIPE[ci].l.toLowerCase())}</h3>${ci<0?'':`<span class="small muted">${faites} sur ${taches.length} fait${faites>1?'s':''}</span>`}</div>${ci<0?'<p>Toutes les étapes sont terminées. Félicitations !</p>':`<p style="color:var(--ink2);margin:0 0 14px">${esc(PIPE[ci].d)}</p><div class="col" style="gap:9px">${taches.map((t,i)=>`<label class="chk"><input type="checkbox" data-tk="${i}" ${t.d?'checked':''}>${esc(t.t)}</label>`).join('')}</div><button class="lien" id="allSt" style="margin-top:14px">Voir toutes les étapes →</button>`}</div></div>
+    <div class="card sect"><h3>Avancement du manuscrit</h3>${P.chapters.length?`<div class="chbars">${P.chapters.map((c,i)=>{const w=chWords(c);return`<button class="r" data-ch="${i}" aria-label="${esc(c.title)} : ${fmt(w)} mots. Ouvrir"><span class="t">${i+1}. ${esc(c.title)}</span><span class="bar"><i style="width:${tw?Math.max(.5,w/tw*100):0}%"></i></span><span class="v">${fmt(w)} mots</span></button>`}).join('')}</div>`:vide('book','Pas encore de chapitre','Le premier se crée dans le Manuscrit.')}
+     <details class="acc" style="margin-top:16px"><summary>Statut des scènes <span class="cnt">${nf} terminée${nf>1?'s':''} sur ${S.length}</span></summary><div class="bd"><div class="povstrip" style="height:20px" aria-label="Statut des scènes">${S.map(x=>`<i data-tip="${esc(x.s.title)} · ${STATUS.find(t=>t.k===x.s.status).l}" data-open="${x.s.id}" style="background:${{idee:'var(--piste)',brouillon:'var(--avertissement)',revision:'var(--info)',fini:'var(--succes)'}[x.s.status]};flex-grow:${Math.max(200,sceneWords(x.s))}"></i>`).join('')}</div><div class="row wrap small muted" style="gap:14px">${STATUS.map(s=>`<span class="row st-${s.k}" style="gap:5px"><span class="sdot"></span>${s.l} : ${stCount(s.k)}</span>`).join('')}</div></div></details></div>`;
+    rappelCopie();$$('[data-ch]',b).forEach(x=>x.onclick=()=>{const c=P.chapters[+x.dataset.ch];c.scenes[0]?openScene(c.scenes[0].id):go('manuscrit')});
     $('#cov').onclick=pickCover;$('#couvB').onclick=pickCover;$('#kpiJ').onclick=objectifs;$('#kpiJ').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();objectifs()}};$('#cont').onclick=()=>last?openScene(last.s.id):go('manuscrit');$('#spr2').onclick=()=>startSprint();
     $$('[data-sg]',b).forEach(x=>x.onclick=()=>sg[+x.dataset.sg][3]());
     $$('[data-tk]',b).forEach(x=>x.onchange=()=>{P.pipe[PIPE[ci].k].tasks[+x.dataset.tk].d=x.checked;touch();if(P.pipe[PIPE[ci].k].tasks.every(t=>t.d)){P.pipe[PIPE[ci].k].done=true;touch();confetti();toast('Étape « '+PIPE[ci].l+' » terminée !')}pjBody()});
@@ -3185,11 +3250,13 @@ const ROUTE=(()=>{
     if(VIEW==='projet')return PJ!=='apercu'&&ONGLETS.projet[PJ]?[PJ,ONGLETS.projet[PJ]]:null;
     if(VIEW==='analyse')return AN.tab!=='apercu'&&ONGLETS.analyse[AN.tab]?[AN.tab,ONGLETS.analyse[AN.tab]]:null;
     return null}
-  const adresse=()=>{if(LEGAL.ouverte())return'#/'+LEGAL.ouverte();if(studio())return'#/couverture';if(!P)return'';const e=element();return'#/'+VIEW+(e?'/'+encodeURIComponent(e[0]):'')};
+  const adresse=()=>{if(LEGAL.ouverte())return'#/'+LEGAL.ouverte();if(studio())return'#/couverture';if(!P)return'';if($('.welcome'))return'#/livres';const e=element();return'#/'+VIEW+(e?'/'+encodeURIComponent(e[0]):'')};
   const lis=h=>{const m=/^#\/?([\p{L}-]+)(?:\/(.+))?$/u.exec(h||'');if(!m)return null;let s='';try{s=m[2]?decodeURIComponent(m[2]):''}catch(e){}return{v:m[1],s}};
   /* fil d'Ariane cliquable */
-  function fil(){const el=$('#crumbs');if(!el||!P)return;const e=element(),v=VIEWS[VIEW],L=[];if(VIEW!=='projet')L.push(['#/projet','Tableau de bord']);L.push(['#/'+VIEW,v.l]);if(studio()){L.push(['','Couverture'])}else if(e)L.push(['',e[1]]);
-    el.innerHTML=L.map(([h,l],i)=>i<L.length-1?`<a href="${h}">${esc(l)}</a><span aria-hidden="true">›</span>`:`<span aria-current="page">${esc(l.length>42?l.slice(0,40)+'…':l)}</span>`).join('')}
+  function fil(){const el=$('#crumbs');if(!el||!P)return;const e=element(),v=VIEWS[VIEW],L=[['#/projet',P.title]];
+    if(VIEW==='manuscrit'&&e){const x=findScene(e[0]);L.push(['#/manuscrit',x?x.c.title||'Chapitre':v.l])}else if(VIEW!=='projet'||e||studio())L.push(['#/'+VIEW,v.l]);
+    if(studio())L.push(['','Couverture']);else if(e)L.push(['',e[1]]);else if(VIEW==='projet')L.push(['','Tableau de bord']);else L[L.length-1][0]='';
+    el.innerHTML=L.map(([h,l],i)=>i<L.length-1?`<a href="${h}" title="${esc(l)}">${esc(l)}</a><span aria-hidden="true">›</span>`:`<span aria-current="page" title="${esc(l)}">${esc(l)}</span>`).join('')}
   /* à appeler après tout changement de vue ou d'élément : inscrit l'adresse dans l'historique */
   function maj(){fil();setTimeout(ongletsDefilants,0);if(muet)return;const a=adresse();if(!a||location.hash===a)return;
     if(!history.state||!history.state.atelier)history.replaceState({atelier:1,n:0},'',a);else{depuis=(history.state.n||0)+1;history.pushState({atelier:1,n:depuis},'',a)}}
@@ -3197,6 +3264,7 @@ const ROUTE=(()=>{
   async function applique(){if(history.state&&history.state.atelier)depuis=history.state.n||0;else history.replaceState({atelier:1,n:++depuis},'');   // arrivé par un lien : un cran de plus
     const r=lis(location.hash);if(!r){LEGAL.ferme();return}muet=true;try{
       if(r.v==='mentions'||r.v==='confidentialite'){LEGAL.ouvre(r.v);return}LEGAL.ferme();if(!P)return;
+      if(r.v==='livres'){if(!$('.welcome'))await welcome();return}$('.welcome')?.remove();
       if(r.v==='couverture'){if(!studio())await pickCover();return}if(studio())await STUDIO.ferme();
       if(!VIEWS[r.v])return;if($('.relire'))RELIRE.ferme();$$('.ov').forEach(o=>o.remove());
       if(r.v==='manuscrit'){if(r.s&&findScene(r.s))CUR=r.s}else if(r.v==='personnages')CH_SEL=r.s||null;else if(r.v==='univers')W_SEL=r.s||null;else if(r.v==='projet')PJ=ONGLETS.projet[r.s]?r.s:'apercu';else if(r.v==='analyse')AN.tab=ONGLETS.analyse[r.s]?r.s:'apercu';
@@ -3204,7 +3272,7 @@ const ROUTE=(()=>{
   /* revenir d'un cran si on est arrivé ici depuis l'app, sinon faire « sinon » (Studio, pages légales) */
   function retour(sinon,encore){if(history.state&&history.state.atelier&&history.state.n>0){history.back();if(encore)setTimeout(()=>{if(encore())sinon()},350)}else sinon()}   // « encore » : toujours ouvert après le retour (deux fois la même adresse à la suite) → on ferme quand même
   /* au démarrage : l'adresse demandée est retenue, puis reprise une fois le livre ouvert */
-  function depart(){attente=lis(location.hash);if(attente&&/^(?:mentions|confidentialite)$/.test(attente.v)){LEGAL.ouvre(attente.v);attente=null}}
+  function depart(){attente=lis(location.hash);if(attente&&attente.v==='livres')attente=null;if(attente&&/^(?:mentions|confidentialite)$/.test(attente.v)){LEGAL.ouvre(attente.v);attente=null}}
   function reprend(){const r=attente;attente=null;if(!r)return;if(r.v==='couverture'){if(innerWidth<900||!/^https?:$/.test(location.protocol))return;   // pas de Studio sur téléphone : on reste au tableau de bord
       muet=true;const fin=()=>{muet=false;fil()};setTimeout(fin,8000);setTimeout(()=>Promise.resolve(pickCover()).finally(fin),300);return}   /* l'adresse reste #/couverture pendant que le livre s'ouvre */
     if(!VIEWS[r.v])return;VIEW=r.v;
@@ -3227,7 +3295,7 @@ const EDITEUR={
   contact:'',
   get hebergeur(){let nouveau=false;try{nouveau=location.origin===new URL(DEMENAGEMENT.nouveau).origin}catch(e){}return HEBERGEURS[nouveau?'cloudflare':'github']}
 };
-const VERSION_APP='202612181513';
+const VERSION_APP='202612181547';
 const LEGAL=(()=>{let box=null,quoi='';
   const PAGES={mentions:['Mentions légales',()=>`
     <h2>Éditeur</h2><p>L’Atelier d’écriture est édité par <b>${esc(EDITEUR.nom)}</b>, à titre non professionnel.<br>Directeur de la publication : ${esc(EDITEUR.nom)}.<br>Contact : ${EDITEUR.contact?`<a href="mailto:${esc(EDITEUR.contact)}">${esc(EDITEUR.contact)}</a>`:'à venir'}.</p>
@@ -3276,22 +3344,25 @@ function objectifs(){const s=P.settings;const m=modal(`<h2>Mes objectifs</h2><di
 const ilYA=t=>{if(!t)return'jamais';const j=Math.floor((Date.now()-t)/864e5);return j<=0?'aujourd’hui':j===1?'hier':'il y a '+j+' jours'};
 async function pastilleSauvegarde(){const b=$('#bkp');if(!b||!P)return;const dir=await kvGet('dir:'+P.id).catch(()=>null);let perm='';if(dir){perm='prompt';try{perm=await dir.queryPermission({mode:'readwrite'})}catch(_){}}
   const last=P.meta.lastBackup||0,auto=dir&&perm==='granted',areactiver=dir&&perm!=='granted',vieux=!auto&&totalWords()>300&&Date.now()-last>7*864e5;
-  b.hidden=!!P.settings.sansPastille&&!areactiver;b.className='bkp'+(areactiver?' alerte':vieux?' vieux':'');
-  b.innerHTML=ic('save','i s')+`<span>Sauvegarde : ${areactiver?'à réactiver':auto?'automatique':ilYA(last)}</span>`;b.setAttribute('aria-label','Sauvegarde : '+(areactiver?'à réactiver':auto?'automatique, dernière '+ilYA(last):ilYA(last)));
-  b.onclick=()=>{const r=b.getBoundingClientRect(),L=[{label:auto?'Automatique dans « '+dir.name+' » · '+ilYA(last):'Dernière sauvegarde : '+ilYA(last),icon:'save',fn:()=>{}},'-'];
+  const ambre=areactiver||!auto&&Date.now()-last>7*864e5;b.hidden=!!P.settings.sansPastille&&!areactiver;b.className='bkp'+(ambre?' alerte':'');
+  b.innerHTML=ic('shield','i s')+`<span>Copie de sécurité : ${areactiver?'à réactiver':auto?'automatique':ilYA(last)}</span>`;b.setAttribute('aria-label','Copie de sécurité : '+(areactiver?'à réactiver':auto?'automatique, dernière '+ilYA(last):ilYA(last)));
+  b.onclick=()=>{const r=b.getBoundingClientRect(),L=[{label:auto?'Automatique dans « '+dir.name+' » · '+ilYA(last):'Dernière copie : '+ilYA(last),icon:'save',fn:()=>{}},'-'];
     if(areactiver)L.push({label:'Réactiver la sauvegarde automatique',icon:'folder',fn:async()=>{await autoBackup(true);pastilleSauvegarde();toast('Sauvegarde automatique réactivée.')}});
-    if(fsOK()&&!dir)L.push({label:'Sauvegarde automatique dans un dossier…',icon:'folder',fn:async()=>{if(await chooseBackupDir()){pastilleSauvegarde();toast('Sauvegarde automatique activée.')}}});
+    if(fsOK()&&!dir)L.push({label:'Copie automatique dans un dossier…',icon:'folder',fn:async()=>{if(await chooseBackupDir()){pastilleSauvegarde();toast('Sauvegarde automatique activée.')}}});
     L.push({label:fsOK()?'Télécharger une copie maintenant':'Enregistrer une copie maintenant',icon:'down',fn:()=>downloadBackup()},{label:'Tous les réglages de sauvegarde',icon:'cog',fn:()=>go('reglages')});
-    if(!areactiver)L.push('-',{label:'Ne plus afficher',icon:'x',fn:()=>{P.settings.sansPastille=true;touch();pastilleSauvegarde();toast('Pastille masquée. Les sauvegardes restent dans les Réglages.','Annuler',()=>{P.settings.sansPastille=false;touch();pastilleSauvegarde()},6000)}});
+    if(!areactiver)L.push('-',{label:'Ne plus afficher',icon:'x',fn:()=>{P.settings.sansPastille=true;touch();pastilleSauvegarde();toast('Pastille masquée. Les copies de sécurité restent dans les Réglages.','Annuler',()=>{P.settings.sansPastille=false;touch();pastilleSauvegarde()},6000)}});
     menu(Math.max(8,r.right-290),r.bottom+6,L)};
-  /* rappel doux : au plus une fois par semaine, jamais si la pastille est masquée. Une petite note sous la pastille, en haut de l'écran :
-     elle ne recouvre ni le texte ni les boutons, et s'efface toute seule. */
-  if(P.meta.motsDepart==null){P.meta.motsDepart=totalWords();touch()}                       // ce que le livre contenait à sa première ouverture ici
-  const exemple=!!P.meta.demo||/^Projet de démonstration/.test(P.subtitle||''),assez=!exemple&&(totalWords()-P.meta.motsDepart>=500||Object.keys(P.stats.daily||{}).length>=2);
-  if(assez&&vieux&&!P.settings.sansPastille&&Date.now()-(P.meta.rappelSauvegarde||0)>7*864e5){P.meta.rappelSauvegarde=Date.now();touch();setTimeout(()=>{const p=$('#bkp');if(!p||p.hidden||$('#bkpNote'))return;const r=p.getBoundingClientRect(),n=document.createElement('div');n.id='bkpNote';n.className='bkpnote';n.setAttribute('role','status');
-      n.innerHTML='<span>'+(last?'Dernière sauvegarde : '+ilYA(last)+'.':'Ton livre n’a pas encore de sauvegarde hors de cet appareil.')+' Une copie à l’abri ?</span><div class="row"><button class="btn sm dark" data-s>Sauvegarder</button><button class="btn sm ghost" data-p aria-label="Plus tard">Plus tard</button></div>';
-      if(innerWidth<760)n.classList.add('bas');else{n.style.top=r.bottom+8+'px';n.style.right=Math.max(8,innerWidth-r.right)+'px'}   /* téléphone : bandeau fin en bas, la barre du haut reste libre */
-      document.body.appendChild(n);const fin=()=>n.remove();n.querySelector('[data-s]').onclick=()=>{fin();downloadBackup()};n.querySelector('[data-p]').onclick=fin;setTimeout(fin,12000)},1500)}}
+  rappelCopie()}
+/* Rappel de copie de sécurité : UNE seule fois par livre, dans le tableau de bord (jamais par-dessus le texte ni la barre du haut).
+   Jamais sur le livre d'exemple ni à la première ouverture : seulement après 500 mots écrits ici ou 2 jours d'utilisation.
+   Une fois « Plus tard » ou le dossier choisi, il ne revient plus : la pastille ambre « Copie de sécurité » prend le relais. */
+async function rappelCopie(){const el=$('#rappel');if(!P)return;const m=P.meta;if(m.motsDepart==null){m.motsDepart=totalWords();touch()}if(!el)return;
+  const dir=await kvGet('dir:'+P.id).catch(()=>null),exemple=!!m.demo||/^Projet de démonstration/.test(P.subtitle||''),assez=totalWords()-m.motsDepart>=500||Object.keys(P.stats.daily||{}).length>=2;
+  if(exemple||!assez||m.rappelSauvegarde||m.lastBackup||dir||P.settings.sansPastille){el.innerHTML='';return}
+  const dossier=fsOK();
+  el.innerHTML=`<div class="rappel" role="status">${ic('shield')}<span class="grow"><b>Tu as déjà écrit ${fmt(totalWords())} mots : mets-les à l’abri.</b> ${dossier?'Choisis un dossier synchronisé (Google Drive, OneDrive, Dropbox) et une copie s’y fera toute seule.':'Télécharge une copie et range-la dans un dossier synchronisé (Google Drive, OneDrive, iCloud, Dropbox).'}</span><button class="btn" id="rpOk">${dossier?'Choisir un dossier':'Télécharger une copie'}</button><button class="btn ghost" id="rpNon">Plus tard</button></div>`;
+  const fin=()=>{m.rappelSauvegarde=Date.now();touch();el.innerHTML='';pastilleSauvegarde()};
+  $('#rpNon',el).onclick=fin;$('#rpOk',el).onclick=async()=>{if(dossier){if(await chooseBackupDir())toast('Copie automatique activée.')}else await downloadBackup();fin()}}
 
 /* ================== ONGLETS QUI DÉFILENT (téléphone) ================== */
 function ongletsDefilants(){for(const a of $$('.anav')){const maj=()=>a.classList.toggle('suite',a.scrollWidth-a.clientWidth-a.scrollLeft>6);if(!a._def){a._def=1;a.addEventListener('scroll',maj,{passive:true});a.addEventListener('click',()=>setTimeout(()=>{const o=$('.on',a);o&&o.scrollIntoView({block:'nearest',inline:'nearest'});maj()},30))}
@@ -3312,17 +3383,21 @@ const visibleViews=()=>Object.keys(VIEWS).filter(k=>!MODULES.some(([m])=>m===k)|
 function go(v){if(!VIEWS[v]||!visibleViews().includes(v))v='projet';if(VIEW==='manuscrit'&&_dirtyFromEd)flushEd();if(v!=='manuscrit'){stopRead();REV=null}hideTip();VIEW=v;
   $$('.nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   const host=$('#view');host.innerHTML='<div class="view"></div>';VIEWS[v].f(host.firstChild);if(v!=='manuscrit'&&hlSupported())[...Object.values(TYPES).map(t=>t.hl),'hl-read','hl-focus'].forEach(h=>CSS.highlights.delete(h));ROUTE.maj()}
-function navHtml(){let h='',lg=null;const vis=visibleViews();Object.entries(VIEWS).forEach(([k,v])=>{if(!vis.includes(k))return;if(v.g==='_'){h+='<div class="sp"></div>'}else if(v.g!==lg&&v.g){h+=`<div class="navg">${v.g}</div>`}lg=v.g;const i=vis.indexOf(k);let bd='';if(k==='analyse'){}h+=`<button class="ni" data-v="${k}" ${P.settings.navMini?`data-tip="${v.l}"`:''} aria-label="${v.l}">${ic(v.i)}<span>${v.l}</span>${i<9?'':''}</button>`;if(k==='export')h+=`<button class="ni" data-act="couv" ${P.settings.navMini?'data-tip="Couverture"':''} aria-label="Couverture">${ic('img')}<span>Couverture</span></button>`});h+=`<button class="ni" id="miniB" aria-label="Réduire le menu">${ic('side')}<span>Réduire le menu</span></button><div class="navleg">${LEGAL.liens()}</div>`;return h}
+function navHtml(){let h='',lg=null;const vis=visibleViews(),mini=P.settings.navMini;Object.entries(VIEWS).forEach(([k,v])=>{if(!vis.includes(k))return;if(v.g==='_'){h+='<div class="sp"></div>'}else if(v.g!==lg&&v.g){h+=`<div class="navg">${v.g}</div>`}lg=v.g;h+=`<button class="ni" data-v="${k}" data-tip="${v.l}" aria-label="${v.l}">${ic(v.i)}<span>${v.l}</span></button>`;if(k==='export')h+=`<button class="ni" data-act="couv" data-tip="Couverture" aria-label="Couverture">${ic('img')}<span>Couverture</span></button>`});h+=`<button class="ni" id="miniB" data-tip="${mini?'Agrandir le menu':'Réduire le menu'}" aria-label="${mini?'Agrandir le menu':'Réduire le menu'}">${ic('side')}<span>Réduire le menu</span></button><div class="navleg">${LEGAL.liens()}</div>`;return h}
+/* sous le titre du livre, dans le menu : nombre de mots et étape en cours */
+function majNavLivre(){const el=$('#nmeta');if(!el||!P)return;const ci=curStage();el.textContent=fmt(totalWords())+' mots · '+(ci<0?'terminé':PIPE[ci].l.toLowerCase())}
 function buildShell(){
   $('#app').className=P.settings.navMini?'mini':'';
-  $('#app').innerHTML=`<nav class="nav" aria-label="Navigation"><div class="brand"><span class="lg">A</span><b>Atelier d’écriture</b></div><div id="navl" style="display:flex;flex-direction:column;flex:1">${navHtml()}</div></nav>
-  <div class="main"><header class="topbar"><button class="btn sm ic ghost" id="navB" aria-label="Menu">${ic('menu')}</button><button class="btn ghost ptitle" id="ptitle" data-tip="Changer de livre">${esc(P.title)} ${ic('chev','i s')}</button><nav class="crumbs" id="crumbs" aria-label="Fil d’Ariane"></nav><span class="grow"></span><span id="sprint"></span>
-   <button class="searchbtn" id="pal">${ic('search','i s')}<span>Rechercher, aller à…</span><span class="grow"></span><kbd>Ctrl K</kbd></button>
+  $('#app').innerHTML=`<nav class="nav" aria-label="Navigation"><div class="nhead"><button class="lg" id="navLogo" data-tip="Mes livres" aria-label="Mes livres">A</button><button class="nback" id="navHome">${ic('back','i s')}Mes livres</button></div>
+   <button class="nbook" id="ptitle" data-tip="Changer de livre" aria-haspopup="menu"><b>${esc(P.title)}</b><span id="nmeta"></span></button><div id="navl" style="display:flex;flex-direction:column;flex:1">${navHtml()}</div></nav>
+  <div class="main"><header class="topbar"><button class="btn sm ic ghost" id="navB" aria-label="Menu">${ic('menu')}</button><nav class="crumbs" id="crumbs" aria-label="Fil d’Ariane"></nav><span class="grow"></span><span id="sprint"></span>
+   <button class="searchbtn" id="pal">${ic('search','i s')}<span>Chercher, aller à…</span><kbd>Ctrl K</kbd></button>
    <button class="btn sm ic ghost" id="spr" data-tip="Sprint d’écriture">${ic('timer','i s')}</button><button class="btn sm ic ghost" id="qn" data-tip="Note rapide · Ctrl+Maj+N">${ic('note','i s')}</button>
-   <button class="ring" id="ring" aria-haspopup="dialog"></button><button class="bkp" id="bkp" hidden></button><div class="savestate" id="savestate" role="status" aria-live="polite"><i class="dot"></i><span>Enregistré</span></div><button class="syncst" id="syncst" hidden aria-label="Synchronisation Dropbox">${ic('cloud','i s')}</button></header>
+   <div class="etat"><div class="savestate" id="savestate" role="status" aria-live="polite"><i class="dot"></i><span>Enregistré</span></div><button class="ring" id="ring" aria-haspopup="dialog"></button></div><button class="bkp" id="bkp" hidden></button><button class="syncst" id="syncst" hidden aria-label="Synchronisation Dropbox">${ic('cloud','i s')}</button></header>
    <div id="banner"></div><main id="view"></main></div>`;
+  $('#navHome').onclick=$('#navLogo').onclick=()=>accueil();majNavLivre();
   $('#navB').onclick=()=>document.body.classList.toggle('navopen');
-  $('.nav').onclick=e=>{document.body.classList.remove('navopen');if(e.target.closest('#miniB')){P.settings.navMini=!P.settings.navMini;touch();buildShell();go(VIEW);return}if(e.target.closest('[data-act=couv]')){pickCover();return}const b=e.target.closest('[data-v]');if(b){if(document.body.classList.contains('focus'))toggleFocus(false);go(b.dataset.v)}};
+  $('.nav').onclick=e=>{document.body.classList.remove('navopen');if(e.target.closest('#miniB')){P.settings.navMini=!P.settings.navMini;touch();buildShell();go(VIEW);return}if(e.target.closest('#navHome,#navLogo,#ptitle'))return;if(e.target.closest('[data-act=couv]')){pickCover();return}const b=e.target.closest('[data-v]');if(b){if(document.body.classList.contains('focus'))toggleFocus(false);go(b.dataset.v)}};
   $('#pal').onclick=()=>palette();$('#spr').onclick=()=>startSprint();$('#qn').onclick=()=>quickNote();
   $('#ptitle').onclick=e=>projectMenu(e.currentTarget);
   if(!$('#navov')){const o=document.createElement('div');o.id='navov';o.onclick=()=>document.body.classList.remove('navopen');document.body.appendChild(o)}
@@ -3331,9 +3406,9 @@ function buildShell(){
 }
 function todayWords(){const tw=totalWords(),d=P.stats.daily[dayKey()];return Math.max(0,(d?.a||0)+Math.max(0,tw-(P.stats.last??tw)))}
 function renderRing(){const r=$('#ring');if(!r||!P)return;const v=todayWords();const g=P.settings.goalDaily||1,p=Math.min(1,v/g),C=2*Math.PI*11;
-  r.innerHTML=`<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="none" stroke="var(--line)" stroke-width="3.5"/><circle cx="14" cy="14" r="11" fill="none" stroke="${p>=1?'var(--teal)':'var(--acc)'}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 14 14)"/></svg><span><b>${fmt(v)}</b> / ${fmt(g)} aujourd’hui</span>`;r.dataset.tip='Objectif du jour : '+fmt(v)+' mots sur '+fmt(g)+'. Clique pour le modifier.';r.onclick=objectifs}
+  r.innerHTML=`<span><b>${fmt(v)}</b> / ${fmt(g)} aujourd’hui</span>`;r.classList.toggle('ok',p>=1);r.dataset.tip='Objectif du jour : '+fmt(v)+' mots sur '+fmt(g)+'. Clique pour le modifier.';r.onclick=objectifs}
 const MILESTONES=[1000,5000,10000,20000,30000,40000,50000,60000,75000,90000,100000,150000];
-window.onSaved=()=>{renderRing();if(!P)return;const m=P.meta;const tw=totalWords();
+window.onSaved=()=>{renderRing();majNavLivre();if(!P)return;const m=P.meta;const tw=totalWords();
   if(todayWords()>=P.settings.goalDaily&&P.settings.goalDaily>0&&m.celebrated!==dayKey()){m.celebrated=dayKey();confetti();toast('Objectif du jour atteint : '+fmt(todayWords())+' mots. Bravo !',null,null,5000);projPut(P)}
   const ms=MILESTONES.filter(x=>tw>=x&&x>(m.ms||0)).pop();if(ms&&tw-ms<3000){m.ms=ms;toast('Cap des '+fmt(ms)+' mots franchi !',null,null,5000);if(ms>=10000)confetti();projPut(P)}else if(ms)m.ms=ms};
 /* bandeau : seulement le déménagement du site. La sauvegarde a sa pastille dans la barre du haut (pastilleSauvegarde). */
@@ -3341,11 +3416,11 @@ async function renderBanner(){const b=$('#banner');if(!b||!P)return;b.innerHTML=
 async function projectMenu(btn){const list=(await projAll()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));const r=btn.getBoundingClientRect();
   menu(r.left,r.bottom+4,[...list.map(p=>({label:(p.id===P.id?'✓ ':'')+p.title,icon:'book',fn:()=>openProject(p.id)})),'-',{label:'Nouveau livre',icon:'plus',fn:()=>newProjectDialog()},{label:'Gérer mes livres',icon:'cog',fn:()=>go('reglages')}])}
 let BC=null;
-async function openProject(id){if(P){flushEd();await saveNow()}const p=await projGet(id);if(!p)return;const missing=p._missing;delete p._missing;P=migrate(p);SIG.clear();if(P.v===3)P.chapters.forEach(c=>c.scenes.forEach(s=>SIG.set(s.id,sceneSig(s))));
-  if(missing)setTimeout(async()=>{const l=await safetyList(P.id);modal(`<h2>Des scènes semblent incomplètes</h2><p>${missing} scène${missing>1?'s':''} de « ${esc(P.title)} » n’ont pas pu être relues. Rien n’est effacé : tu peux restaurer une copie de sécurité automatique ou ouvrir une sauvegarde.</p>${l.map(x=>`<button class="btn" data-sl="${x.slot}" style="margin:4px 6px 0 0">Copie du ${fdate(x.day)} · ${fmt(x.words)} mots</button>`).join('')}<div class="acts"><button class="btn" data-close>Continuer quand même</button></div>`,{onOpen:(m2,close)=>{$$('[data-sl]',m2).forEach(b=>b.onclick=async()=>{const r=await safetyRestore(P.id,+b.dataset.sl);close();if(r){P=null;openProject(r.id);toast('Copie de sécurité restaurée.')}})}})},400);CUR=null;CH_SEL=null;W_SEL=null;N_SEL=null;AN.R=null;AN.evo=null;PJ='apercu';ROUTE.reprend();await loadAssets();await kvSet('last',id);applyTheme();applyEdStyle();buildShell();go(VIEW);document.title=P.title+' · Atelier d’écriture';SYNC.start();setTimeout(()=>startTour(),900);$('#syncst').onclick=()=>{const s=SYNC.status();if(s.state==='err')toast('Synchronisation en échec : '+s.lastErr+'. Nouvel essai…');SYNC.run()};
+async function openProject(id){if(P){flushEd();await saveNow()}const p=await projGet(id);if(!p)return;const missing=p._missing;delete p._missing;P=migrate(p);sigDe(P);
+  if(missing)setTimeout(async()=>{const l=await safetyList(P.id);modal(`<h2>Des scènes semblent incomplètes</h2><p>${missing} scène${missing>1?'s':''} de « ${esc(P.title)} » n’ont pas pu être relues. Rien n’est effacé : tu peux restaurer une copie de sécurité automatique ou ouvrir une sauvegarde.</p>${l.map(x=>`<button class="btn" data-sl="${x.slot}" style="margin:4px 6px 0 0">Copie du ${fdate(x.day)} · ${fmt(x.words)} mots</button>`).join('')}<div class="acts"><button class="btn" data-close>Continuer quand même</button></div>`,{onOpen:(m2,close)=>{$$('[data-sl]',m2).forEach(b=>b.onclick=async()=>{const r=await safetyRestore(P.id,+b.dataset.sl);close();if(r){P=null;openProject(r.id);toast('Copie de sécurité restaurée.')}})}})},400);CUR=null;CH_SEL=null;W_SEL=null;N_SEL=null;AN.R=null;AN.evo=null;PJ='apercu';ROUTE.reprend();await loadAssets();await kvSet('last',id);noteOuverture(id);applyTheme();applyEdStyle();buildShell();go(VIEW);document.title=P.title+' · Atelier d’écriture';SYNC.start();setTimeout(()=>startTour(),900);$('#syncst').onclick=()=>{const s=SYNC.status();if(s.state==='err')toast('Synchronisation en échec : '+s.lastErr+'. Nouvel essai…');SYNC.run()};
   try{BC=BC||new BroadcastChannel('atelier');BC.onmessage=e=>{if(!P)return;if(e.data.t==='open'&&e.data.id===P.id)BC.postMessage({t:'here',id:P.id});if(e.data.t==='here'&&e.data.id===P.id&&!openProject._warned){openProject._warned=1;modal(`<h2>Ce livre est déjà ouvert ailleurs</h2><p>« ${esc(P.title)} » est ouvert dans un autre onglet ou une autre fenêtre. Écrire dans les deux en même temps ferait perdre des modifications.</p><p class="muted">Ferme l’autre onglet, puis recharge celui-ci.</p><div class="acts"><button class="btn" data-close>Compris</button><button class="btn dark" onclick="location.reload()">Recharger</button></div>`)}};BC.postMessage({t:'open',id:P.id})}catch(_){}}
 function newProjectDialog(){modal(`<h2>Nouveau livre</h2><div class="col"><label class="f">Titre<input class="in" id="nt" placeholder="Titre provisoire"></label><label class="f">Autrice / auteur<input class="in" id="na"></label><label class="f">Genre<select class="in" id="ng">${Object.entries(GENRES).map(([k,g])=>`<option value="${k}">${g.l}</option>`).join('')}</select><span class="h">Préremplit la structure, les courbes et les suggestions. Tout reste modifiable.</span></label></div><div class="acts"><button class="btn" data-close>Annuler</button><button class="btn pri" id="nok">Créer</button></div>`,{onOpen:(m,close)=>{$('#nok',m).onclick=async()=>{const p=newProject($('#nt',m).value.trim()||'Mon roman',$('#na',m).value.trim());applyGenre(p,$('#ng',m).value);await projPut(p);close();$('.welcome')?.remove();VIEW='projet';openProject(p.id)}}})}
-function applyTheme(){const t=P?.settings.theme||'light';const dark=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=t==='auto'?(dark?'dark':'light'):t}
+function applyTheme(){let t=P?.settings.theme;try{if(t)localStorage.setItem('atelier-theme',t);else t=localStorage.getItem('atelier-theme')}catch(e){}t=t||'light';const dark=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=t==='auto'?(dark?'dark':'light'):t}
 
 /* ================== PALETTE ================== */
 function palette(){
@@ -3491,21 +3566,66 @@ async function viewSettings(el){
 }
 
 /* ================== ACCUEIL ================== */
+/* ================== ACCUEIL « MES LIVRES » ==================
+   Première visite : le formulaire de création. Ensuite : carte « Reprendre », bibliothèque, objectif du jour.
+   S'ouvre aussi par-dessus un livre ouvert (« ← Mes livres » dans le menu) ; l'adresse est alors #/livres. */
+const TEINTES=[['#3a2344','#fff'],['#e8dfd3','#3b2a1f'],['#dde5e8','#22323a'],['#ebe1ea','#2e1a36'],['#e1e7da','#26331f']];
+const teinteDe=p=>p.meta?.demo?TEINTES[0]:TEINTES[[...String(p.id)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%TEINTES.length];
+const motsDuLivre=p=>(p.chapters||[]).reduce((a,c)=>a+(c.scenes||[]).reduce((b,s)=>b+(s.html!=null?sceneWords(s):(s.w||0)),0),0);
+const quandLivre=t=>{if(!t)return'';const j=Math.round((new Date(dayKey())-new Date(dayKey(new Date(t))))/864e5);return j<=0?'aujourd’hui':j===1?'hier':j<30?'il y a '+j+' jours':j<60?'le mois dernier':'le '+fdate(dayKey(new Date(t)))};
+const etapeDuLivre=p=>{const i=PIPE.findIndex(s=>!p.pipe?.[s.k]?.done);return i<0?'terminé':'étape '+(i+1)+' sur '+PIPE.length+', '+PIPE[i].l.toLowerCase()};
+/* « récent » : le dernier livre ouvert ou modifié (les ouvertures sont notées dans ce navigateur) */
+const OUVERTS=()=>{try{return JSON.parse(localStorage.getItem('atelier-ouverts')||'{}')}catch(e){return{}}};
+const noteOuverture=id=>{try{const o=OUVERTS();o[id]=Date.now();localStorage.setItem('atelier-ouverts',JSON.stringify(o))}catch(e){}};
+async function accueil(){if(P){flushEd();await saveNow()}await welcome();ROUTE.maj()}
 async function welcome(){
-  const list=(await projAll()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const vu=OUVERTS(),quand=p=>Math.max(p.updatedAt||0,vu[p.id]||0),list=(await projAll()).sort((a,b)=>quand(b)-quand(a));
+  let rec=null;if(list.length){rec=P&&P.id===list[0].id?P:await projGet(list[0].id);if(rec)delete rec._missing}
+  const mots=new Map(list.map(p=>[p.id,P&&P.id===p.id?totalWords():p.stats?.last??0]));if(rec)mots.set(rec.id,motsDuLivre(rec));
+  const tri=(()=>{try{return localStorage.getItem('atelier-tri')||'recents'}catch(e){return'recents'}})();
+  const livres=tri==='titre'?[...list].sort((a,b)=>(a.title||'').localeCompare(b.title||'','fr')):list;
+  const couv=(p,cls='')=>{const[t,c]=teinteDe(p);return`<span class="mcov ${cls}" data-couv="${p.id}" style="--tc:${t};--tt:${c}"><b>${esc(p.title)}</b><span>${esc(p.meta?.demo?'Exemple':p.genre||GENRES[p.genreKey]?.l||'')}</span></span>`};
+  const formulaire=`<div class="col mform"><label class="f">Titre du livre<input class="in" id="wt" placeholder="Provisoire, il se change"></label><label class="f">Ton nom ou pseudo<input class="in" id="wa" placeholder="Facultatif"></label><label class="f">Genre<select class="in" id="wg">${Object.entries(GENRES).map(([k,g])=>`<option value="${k}">${g.l}</option>`).join('')}</select></label><div class="row wrap"><button class="btn pri" id="wgo">Commencer mon livre</button></div></div>`;
+  let reprendre='',objectif='';
+  if(rec){const S=(rec.chapters||[]).flatMap((c,i)=>(c.scenes||[]).map(s=>({s,c,i}))),x=S.find(y=>y.s.id===rec.meta?.lastScene)||S[0],w=mots.get(rec.id),but=rec.settings?.goalTotal||70000,jour=rec.stats?.daily?.[dayKey()]?.a||0,g=rec.settings?.goalDaily||500;
+    const debut=x?(htmlParas(x.s.html||'')[0]||'').replace(/\s+/g,' ').trim():'',ext=debut.length>64?debut.slice(0,debut.lastIndexOf(' ',62))+'…':debut;
+    reprendre=`<section class="mrep" aria-label="Reprendre">${couv(rec,'g')}<div><div class="eb">Reprendre là où tu en étais</div><h2>${esc(rec.title)}</h2>${x?`<p class="ex">Chapitre ${x.i+1}, « ${esc(x.s.title||'Scène')} »${ext?' — « '+esc(ext)+' »':''}</p>`:''}
+      <div class="mav"><div class="bar"><i style="width:${Math.min(100,pct(w,but))}%"></i></div><span>${fmt(w)} mots · ${etapeDuLivre(rec)}</span></div>
+      <div class="row wrap"><button class="btn pri" id="wcont">Continuer d’écrire</button><button class="btn" id="wtab">Tableau de bord du livre</button></div></div></section>`;
+    const C=2*Math.PI*15,pc=Math.min(1,jour/g);
+    objectif=`<div class="mobj"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="var(--piste)" stroke-width="4"/><circle cx="19" cy="19" r="15" fill="none" stroke="var(--progression)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${Math.max(.01,C*pc)} ${C}" transform="rotate(-90 19 19)"/></svg><div><small>Objectif du jour</small><b id="wobj">${fmt(jour)} / ${fmt(g)} mots aujourd’hui</b></div><button class="btn ic" id="wobjB" aria-label="Modifier l’objectif du jour" data-tip="Modifier l’objectif du jour">${ic('edit','i s')}</button></div>`}
+  $('.welcome')?.remove();
   const w=document.createElement('div');w.className='welcome';
-  w.innerHTML=`<div class="l"><h1>Ton atelier<br>d’écriture.</h1><p>Écrire, construire, relire et publier ton livre au même endroit. Tout reste sur ton ordinateur : pas de compte, pas d’abonnement, pas besoin d’internet.</p>
-  <div class="feat">${[['book','Manuscrit en chapitres et scènes'],['scan','Relecture avancée en français'],['chart','Structure et courbes de tension'],['users','Personnages, relations, univers'],['home','Suivi du projet jusqu’à l’édition'],['out','Export Word, EPUB, PDF']].map(([i,l])=>`<div>${ic(i,'i s')}${l}</div>`).join('')}</div>
-  ${list.length?`<div class="col" style="max-width:460px;gap:6px"><b class="small muted">Reprendre</b>${list.slice(0,4).map(p=>`<button class="btn" data-open="${p.id}" style="justify-content:flex-start">${ic('book','i s')}${esc(p.title)}</button>`).join('')}</div>`:''}
-  <div class="col" style="max-width:460px"><input class="in" id="wt" placeholder="Titre de ton livre (provisoire, il se change)"><input class="in" id="wa" placeholder="Ton nom ou pseudo (facultatif)"><select class="in" id="wg" aria-label="Genre">${Object.entries(GENRES).map(([k,g])=>`<option value="${k}">${g.l}</option>`).join('')}</select><div class="row wrap"><button class="btn pri" id="wgo">Commencer mon livre</button><button class="btn ghost" id="wdemo">Explorer un exemple</button></div><div class="row wrap"><button class="btn ghost sm" id="wimp">${ic('up','i s')}Importer un brouillon Word</button><button class="btn ghost sm" id="wbk">${ic('folder','i s')}Ouvrir une sauvegarde</button></div></div><p class="small wleg">${LEGAL.liens()}</p></div>
-  <div class="r"><svg viewBox="0 0 400 500" style="width:78%;max-width:420px" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6456a"/><stop offset="1" stop-color="#8a4fb0"/></linearGradient></defs><rect x="96" y="70" width="220" height="320" rx="10" fill="#ffffff10" stroke="#ffffff30" stroke-width="2" transform="rotate(-6 200 230)"/><rect x="90" y="80" width="220" height="320" rx="10" fill="#fff"/><path d="M122 140h156M122 166h156M122 192h110M122 238h156M122 264h156M122 290h80" stroke="#d9d0de" stroke-width="6" stroke-linecap="round"/><path d="M122 238h70" stroke="#d6456a" stroke-width="6" stroke-linecap="round" opacity=".55"/><rect x="232" y="320" width="120" height="120" rx="60" fill="url(#gp)"/><path d="M268 382l14 14 30-30" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 70l40-40M318 92l52-12" stroke="#ffffff60" stroke-width="3" stroke-linecap="round"/></svg></div>`;
+  w.innerHTML=`<header class="mh"><span class="brand"><span class="lg">A</span><b>Atelier d’écriture</b></span><span class="grow"></span><button class="btn ghost" id="wAide">Aide</button><button class="btn ghost" id="wRegl">Réglages</button></header>
+  <main class="mc">${list.length?`<div class="mtop"><h1>Bon retour à l’atelier</h1>${objectif}</div>${reprendre}
+    <div class="mlh"><h2>Mes livres <span>· ${list.length}</span></h2><div class="seg" id="wtri" role="group" aria-label="Classer les livres">${[['recents','Récents'],['titre','Titre']].map(([k,l])=>`<button data-k="${k}" class="${tri===k?'on':''}" aria-pressed="${tri===k}">${l}</button>`).join('')}</div></div>
+    <div class="mgrid">${livres.map(p=>`<button class="mliv" data-open="${p.id}">${couv(p)}<b>${esc(p.title)}</b><span>${fmt(mots.get(p.id))} mots · ${quandLivre(quand(p))}</span></button>`).join('')}<button class="mliv mnew" id="wnew"><span class="mcov">${ic('plus')}Nouveau livre</span><span>Titre, genre, c’est tout.</span></button></div>`
+   :`<div class="mdeb"><h1>Ton atelier d’écriture</h1><p>Écrire, construire, relire et publier ton livre au même endroit. Pas de compte, pas d’abonnement, pas besoin d’internet.</p>${formulaire}</div>`}
+    <div class="mimp"><span>Tu as déjà un texte ?</span><button class="btn" id="wimp">Importer un brouillon Word</button><button class="btn" id="wbk">Ouvrir une sauvegarde</button><span class="grow"></span><button class="btn ghost" id="wdemo">Explorer un exemple</button></div></main>
+  <footer class="mf"><span>Tes livres restent sur ton ordinateur.</span><span class="wleg">${LEGAL.liens()}</span></footer>`;
   document.body.appendChild(w);
-  $$('[data-open]',w).forEach(b=>b.onclick=()=>{w.remove();openProject(b.dataset.open)});
-  $('#wgo',w).onclick=async()=>{const p=newProject($('#wt',w).value.trim()||'Mon roman',$('#wa',w).value.trim());applyGenre(p,$('#wg',w).value);await projPut(p);w.remove();VIEW='projet';await openProject(p.id)};
-  $('#wdemo',w).onclick=async()=>{const p=demoProject();await projPut(p);w.remove();VIEW='projet';await openProject(p.id)};
-  $('#wimp',w).onclick=async()=>{const f=await pickFile('.docx,.txt,.md,.html');if(!f)return;try{const chs=await importText(f);if(!chs.length)return toast('Aucun texte trouvé.');const p=newProject(f.name.replace(/\.\w+$/,''),$('#wa',w).value.trim());applyGenre(p,$('#wg',w).value);p.chapters=chs;migrate(p);P=p;p.stats.last=totalWords();await projPut(p);w.remove();VIEW='manuscrit';openProject(p.id);toast(plural(chs.length,'chapitre')+' importé'+(chs.length>1?'s':'')+'.')}catch(e){toast('Import impossible : '+e.message)}};
+  const ferme=()=>w.remove();
+  const ouvre=async(id,vue,scene)=>{ferme();if(!P||P.id!==id){VIEW=vue||'projet';await openProject(id)}if(scene&&findScene(scene))openScene(scene);else go(vue||'projet')};
+  $$('[data-open]',w).forEach(b=>b.onclick=()=>ouvre(b.dataset.open,'projet'));
+  if(rec){$('#wtab',w).onclick=()=>ouvre(rec.id,'projet');$('#wcont',w).onclick=()=>{const S=(rec.chapters||[]).flatMap(c=>c.scenes||[]),s=S.find(y=>y.id===rec.meta?.lastScene)||S[0];ouvre(rec.id,'manuscrit',s&&s.id)};
+    $('#wobjB',w).onclick=()=>{const g=rec.settings?.goalDaily||500,m=modal(`<h2>Objectif du jour</h2><label class="f">Nombre de mots par jour pour « ${esc(rec.title)} »<input class="in" type="number" min="50" step="50" id="woJ" value="${g}"><span class="h">Un objectif modeste et tenu chaque jour mène plus loin qu’un grand objectif abandonné.</span></label><div class="acts"><button class="btn" data-close>Annuler</button><button class="btn pri" id="woOk">Enregistrer</button></div>`);
+      const ok=async()=>{const j=Math.round(+$('#woJ',m.el).value);if(!(j>=1))return toast('Entre un nombre plus grand que zéro.');
+        if(P&&P.id===rec.id){P.settings.goalDaily=j;touch();renderRing()}else{const row=await tx('projects','readonly',s=>s.get(rec.id));if(row){row.settings.goalDaily=j;await tx('projects','readwrite',s=>s.put(row))}}   /* seule la fiche du livre est réécrite, jamais son texte */
+        m.close();toast('Objectif enregistré.',null,null,1800);welcome()};
+      $('#woOk',m.el).onclick=ok;m.el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}}
+  $('#wtri',w)&&($('#wtri',w).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;try{localStorage.setItem('atelier-tri',b.dataset.k)}catch(_){}welcome()});
+  $('#wnew',w)&&($('#wnew',w).onclick=()=>newProjectDialog());
+  $('#wgo',w)&&($('#wgo',w).onclick=async()=>{const p=newProject($('#wt',w).value.trim()||'Mon roman',$('#wa',w).value.trim());applyGenre(p,$('#wg',w).value);await projPut(p);ferme();VIEW='projet';await openProject(p.id)});
+  const auteur=()=>$('#wa',w)?.value.trim()||'',genre=()=>$('#wg',w)?.value||'contemporain';
+  $('#wdemo',w).onclick=async()=>{const deja=list.find(p=>p.meta?.demo);if(deja)return ouvre(deja.id,'projet');if(P){flushEd();await saveNow()}const p=demoProject();await projPut(p);ferme();VIEW='projet';await openProject(p.id)};
+  $('#wimp',w).onclick=async()=>{const f=await pickFile('.docx,.txt,.md,.html');if(!f)return;try{const chs=await importText(f);if(!chs.length)return toast('Aucun texte trouvé.');if(P){flushEd();await saveNow()}const p=newProject(f.name.replace(/\.\w+$/,''),auteur());applyGenre(p,genre());p.chapters=chs;migrate(p);p.stats.last=motsDuLivre(p);await projPut(p);ferme();VIEW='manuscrit';await openProject(p.id);toast(plural(chs.length,'chapitre')+' importé'+(chs.length>1?'s':'')+'.')}catch(e){toast('Import impossible : '+e.message)}};
   SYNC.cfg().then(c=>{if(!c)return;const b=document.createElement('button');b.className='btn';b.innerHTML=ic('cloud','i s')+'Récupérer depuis Dropbox';b.onclick=()=>remoteBooksDialog();$('#wbk',w).after(b)});
-  $('#wbk',w).onclick=async()=>{const f=await pickFile('.json');if(!f)return;const p=await importBackup(f);if(p){w.remove();openProject(p.id)}};
+  $('#wbk',w).onclick=async()=>{const f=await pickFile('.json');if(!f)return;const p=await importBackup(f);if(p){ferme();openProject(p.id)}};
+  $('#wAide',w).onclick=()=>modal(`<h2>Comment marche l’atelier</h2><ul class="aide"><li><b>Tout reste chez toi.</b> Tes livres sont enregistrés dans ce navigateur, sur cet appareil. Rien n’est envoyé ailleurs.</li><li><b>Chaque frappe est enregistrée.</b> Tu peux fermer l’onglet à tout moment.</li><li><b>Garde une copie.</b> Dans un livre, la pastille « Copie de sécurité » range une copie dans le dossier de ton choix.</li><li><b>Sans connexion.</b> Une fois ouvert une première fois, l’atelier marche hors ligne.</li></ul><p class="small muted">Dans un livre, « Chercher, aller à… » (Ctrl K) mène partout, et la visite guidée se relance depuis les Réglages.</p><div class="acts"><button class="btn pri" data-close>Compris</button></div>`);
+  $('#wRegl',w).onclick=()=>{const cur=document.documentElement.dataset.theme||'light',m=modal(`<h2>Réglages</h2><label class="f">Thème<div class="seg" id="wth" role="group" aria-label="Thème">${[['light','Clair'],['sepia','Sépia'],['dark','Sombre']].map(([k,l])=>`<button data-t="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div><span class="h">Les autres réglages (objectifs, police, sauvegardes) se trouvent dans chaque livre, entrée « Réglages » du menu.</span></label><div class="acts"><button class="btn pri" data-close>Fermer</button></div>`);
+    $('#wth',m.el).onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;e.preventDefault();try{localStorage.setItem('atelier-theme',b.dataset.t)}catch(_){}if(P){P.settings.theme=b.dataset.t;touch()}applyTheme();if(!P)document.documentElement.dataset.theme=b.dataset.t;$$('#wth button',m.el).forEach(x=>x.classList.toggle('on',x===b))}};
+  /* couvertures : l'image du Studio ou l'image choisie, chargée après coup */
+  for(const p of list){const id=p.meta?.couvRendu||p.meta?.cover;if(!id)continue;tx('assets','readonly',s=>s.get(id)).then(a=>{if(a&&a.data)$$('[data-couv="'+p.id+'"]',w).forEach(e=>{e.style.backgroundImage='url('+a.data+')';e.classList.add('img')})}).catch(()=>{})}
 }
 
 /* ================== INSTALLATION (application web) ================== */
@@ -3633,7 +3753,7 @@ Quand il retomba, il se retourna vers elle, et pour la première fois, il ne sou
   p.chapters[0].scenes[0].comments=[{id:'kdemo',text:'Trop de « elle » en début de phrase ? À relire à voix haute.',t:Date.now()-864e5,q:'Elle avait réservé en juin'}];p.chapters[0].scenes[0].html=p.chapters[0].scenes[0].html.replace('Elle l&#39;avait réservé en juin','<span class="cm" data-c="kdemo">Elle l&#39;avait réservé en juin</span>');
   p.pitch={logline:'Une passeuse rancunière doit faire équipe avec le capitaine qui lui a volé son créneau pour gagner le seul tournoi qui peut relancer sa carrière.'};p.pipe.prep.tasks.forEach(t=>t.d=true);p.pipe.prep.done=true;p.pipe.draft.tasks[0].d=true;p.betas=[{name:'Léa',sent:'',part:'Chapitres 1 à 3',st:'todo',notes:''}];
   p.notes=[{id:uid('n'),title:'Idée : la genouillère',body:'Et si Noah était le seul à remarquer qu’elle ne retire jamais sa genouillère, même quand elle ne joue pas ?',tag:'Idée',t:Date.now(),pin:true},{id:uid('n'),title:'Règles du 4×4',body:'Terrain plus petit, pas de libéro, rotations simplifiées. À vérifier avant le chapitre 5.',tag:'Recherche',t:Date.now()-3600e3}];
-  migrate(p);P=p;p.stats.last=totalWords();
+  migrate(p);p.stats.last=motsDuLivre(p);   /* le livre d'exemple ne prend plus la place du livre ouvert */
   const d=new Date();for(let i=12;i>0;i--){if(i%3===0)continue;d.setTime(Date.now()-i*864e5);p.stats.daily[dayKey(d)]={a:150+((i*137)%600),n:150,t:0}}
   return p;
 }

@@ -51,7 +51,7 @@ async def principal(p, b):
                     pb[k] += [f'{nom}/{v}{"/" + t if t else ""} {x}' for x in r[k]]
                 pb['nom'] += [f'{nom}/{v} {x}' for x in await pg.evaluate(SANS_NOM)] if cle == 'light' else []
             if cle == 'light' and v in ('projet', 'manuscrit', 'personnages', 'analyse', 'reglages', 'export'):
-                await pg.evaluate("go('%s')" % v)
+                await pg.evaluate("PJ='apercu';AN.tab='apercu';go('%s')" % v)
                 await pg.wait_for_timeout(600)
                 await pg.screenshot(path=sortie(f'v2-e1-{v}.png'))
             if v == 'manuscrit':
@@ -65,8 +65,14 @@ async def principal(p, b):
         await pg.wait_for_selector('.legal h1')
         r2 = await pg.evaluate(TEXTE, decor)
         await pg.evaluate("LEGAL.ferme()")
+        await pg.evaluate("accueil()")
+        await pg.wait_for_selector('.welcome .mgrid')
+        r3 = await pg.evaluate(TEXTE, decor)
+        if cle == 'dark':
+            await pg.screenshot(path=sortie('v2-e2-mes-livres-sombre.png'))
+        await pg.evaluate("$('.welcome').remove();go('projet')")
         for k in ('contraste', 'petit', 'accent'):
-            pb[k] += [f'{nom}/fenêtres {x}' for x in r[k] + r2[k]]
+            pb[k] += [f'{nom}/fenêtres {x}' for x in r[k] + r2[k] + r3[k]]
     for k, titre in (('petit', 'aucun texte sous 13 px'), ('accent', 'l’accent de décor ne sert jamais pour du texte'), ('contraste', 'contraste du texte au moins 4,5:1'), ('nom', 'chaque bouton-icône a un nom (aria-label ou titre)')):
         verifie(f'{titre} (3 thèmes, {len(VUES)} vues, tous les onglets)', not pb[k], pb[k][:10])
 
@@ -113,7 +119,7 @@ async def principal(p, b):
     await ouvre_demo(tel)
     pt = {'contraste': [], 'petit': [], 'accent': []}
     for v in VUES:
-        await tel.evaluate(f"go('{v}')")
+        await tel.evaluate(f"PJ='apercu';go('{v}')")
         await tel.wait_for_timeout(350 if v != 'analyse' else 2500)
         r = await tel.evaluate(TEXTE, J['clair']['accent-decor'])
         for k in pt:

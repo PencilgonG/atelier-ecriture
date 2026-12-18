@@ -15,11 +15,13 @@ const ROUTE=(()=>{
     if(VIEW==='projet')return PJ!=='apercu'&&ONGLETS.projet[PJ]?[PJ,ONGLETS.projet[PJ]]:null;
     if(VIEW==='analyse')return AN.tab!=='apercu'&&ONGLETS.analyse[AN.tab]?[AN.tab,ONGLETS.analyse[AN.tab]]:null;
     return null}
-  const adresse=()=>{if(LEGAL.ouverte())return'#/'+LEGAL.ouverte();if(studio())return'#/couverture';if(!P)return'';const e=element();return'#/'+VIEW+(e?'/'+encodeURIComponent(e[0]):'')};
+  const adresse=()=>{if(LEGAL.ouverte())return'#/'+LEGAL.ouverte();if(studio())return'#/couverture';if(!P)return'';if($('.welcome'))return'#/livres';const e=element();return'#/'+VIEW+(e?'/'+encodeURIComponent(e[0]):'')};
   const lis=h=>{const m=/^#\/?([\p{L}-]+)(?:\/(.+))?$/u.exec(h||'');if(!m)return null;let s='';try{s=m[2]?decodeURIComponent(m[2]):''}catch(e){}return{v:m[1],s}};
   /* fil d'Ariane cliquable */
-  function fil(){const el=$('#crumbs');if(!el||!P)return;const e=element(),v=VIEWS[VIEW],L=[];if(VIEW!=='projet')L.push(['#/projet','Tableau de bord']);L.push(['#/'+VIEW,v.l]);if(studio()){L.push(['','Couverture'])}else if(e)L.push(['',e[1]]);
-    el.innerHTML=L.map(([h,l],i)=>i<L.length-1?`<a href="${h}">${esc(l)}</a><span aria-hidden="true">›</span>`:`<span aria-current="page">${esc(l.length>42?l.slice(0,40)+'…':l)}</span>`).join('')}
+  function fil(){const el=$('#crumbs');if(!el||!P)return;const e=element(),v=VIEWS[VIEW],L=[['#/projet',P.title]];
+    if(VIEW==='manuscrit'&&e){const x=findScene(e[0]);L.push(['#/manuscrit',x?x.c.title||'Chapitre':v.l])}else if(VIEW!=='projet'||e||studio())L.push(['#/'+VIEW,v.l]);
+    if(studio())L.push(['','Couverture']);else if(e)L.push(['',e[1]]);else if(VIEW==='projet')L.push(['','Tableau de bord']);else L[L.length-1][0]='';
+    el.innerHTML=L.map(([h,l],i)=>i<L.length-1?`<a href="${h}" title="${esc(l)}">${esc(l)}</a><span aria-hidden="true">›</span>`:`<span aria-current="page" title="${esc(l)}">${esc(l)}</span>`).join('')}
   /* à appeler après tout changement de vue ou d'élément : inscrit l'adresse dans l'historique */
   function maj(){fil();setTimeout(ongletsDefilants,0);if(muet)return;const a=adresse();if(!a||location.hash===a)return;
     if(!history.state||!history.state.atelier)history.replaceState({atelier:1,n:0},'',a);else{depuis=(history.state.n||0)+1;history.pushState({atelier:1,n:depuis},'',a)}}
@@ -27,6 +29,7 @@ const ROUTE=(()=>{
   async function applique(){if(history.state&&history.state.atelier)depuis=history.state.n||0;else history.replaceState({atelier:1,n:++depuis},'');   // arrivé par un lien : un cran de plus
     const r=lis(location.hash);if(!r){LEGAL.ferme();return}muet=true;try{
       if(r.v==='mentions'||r.v==='confidentialite'){LEGAL.ouvre(r.v);return}LEGAL.ferme();if(!P)return;
+      if(r.v==='livres'){if(!$('.welcome'))await welcome();return}$('.welcome')?.remove();
       if(r.v==='couverture'){if(!studio())await pickCover();return}if(studio())await STUDIO.ferme();
       if(!VIEWS[r.v])return;if($('.relire'))RELIRE.ferme();$$('.ov').forEach(o=>o.remove());
       if(r.v==='manuscrit'){if(r.s&&findScene(r.s))CUR=r.s}else if(r.v==='personnages')CH_SEL=r.s||null;else if(r.v==='univers')W_SEL=r.s||null;else if(r.v==='projet')PJ=ONGLETS.projet[r.s]?r.s:'apercu';else if(r.v==='analyse')AN.tab=ONGLETS.analyse[r.s]?r.s:'apercu';
@@ -34,7 +37,7 @@ const ROUTE=(()=>{
   /* revenir d'un cran si on est arrivé ici depuis l'app, sinon faire « sinon » (Studio, pages légales) */
   function retour(sinon,encore){if(history.state&&history.state.atelier&&history.state.n>0){history.back();if(encore)setTimeout(()=>{if(encore())sinon()},350)}else sinon()}   // « encore » : toujours ouvert après le retour (deux fois la même adresse à la suite) → on ferme quand même
   /* au démarrage : l'adresse demandée est retenue, puis reprise une fois le livre ouvert */
-  function depart(){attente=lis(location.hash);if(attente&&/^(?:mentions|confidentialite)$/.test(attente.v)){LEGAL.ouvre(attente.v);attente=null}}
+  function depart(){attente=lis(location.hash);if(attente&&attente.v==='livres')attente=null;if(attente&&/^(?:mentions|confidentialite)$/.test(attente.v)){LEGAL.ouvre(attente.v);attente=null}}
   function reprend(){const r=attente;attente=null;if(!r)return;if(r.v==='couverture'){if(innerWidth<900||!/^https?:$/.test(location.protocol))return;   // pas de Studio sur téléphone : on reste au tableau de bord
       muet=true;const fin=()=>{muet=false;fil()};setTimeout(fin,8000);setTimeout(()=>Promise.resolve(pickCover()).finally(fin),300);return}   /* l'adresse reste #/couverture pendant que le livre s'ouvre */
     if(!VIEWS[r.v])return;VIEW=r.v;
@@ -106,22 +109,25 @@ function objectifs(){const s=P.settings;const m=modal(`<h2>Mes objectifs</h2><di
 const ilYA=t=>{if(!t)return'jamais';const j=Math.floor((Date.now()-t)/864e5);return j<=0?'aujourd’hui':j===1?'hier':'il y a '+j+' jours'};
 async function pastilleSauvegarde(){const b=$('#bkp');if(!b||!P)return;const dir=await kvGet('dir:'+P.id).catch(()=>null);let perm='';if(dir){perm='prompt';try{perm=await dir.queryPermission({mode:'readwrite'})}catch(_){}}
   const last=P.meta.lastBackup||0,auto=dir&&perm==='granted',areactiver=dir&&perm!=='granted',vieux=!auto&&totalWords()>300&&Date.now()-last>7*864e5;
-  b.hidden=!!P.settings.sansPastille&&!areactiver;b.className='bkp'+(areactiver?' alerte':vieux?' vieux':'');
-  b.innerHTML=ic('save','i s')+`<span>Sauvegarde : ${areactiver?'à réactiver':auto?'automatique':ilYA(last)}</span>`;b.setAttribute('aria-label','Sauvegarde : '+(areactiver?'à réactiver':auto?'automatique, dernière '+ilYA(last):ilYA(last)));
-  b.onclick=()=>{const r=b.getBoundingClientRect(),L=[{label:auto?'Automatique dans « '+dir.name+' » · '+ilYA(last):'Dernière sauvegarde : '+ilYA(last),icon:'save',fn:()=>{}},'-'];
+  const ambre=areactiver||!auto&&Date.now()-last>7*864e5;b.hidden=!!P.settings.sansPastille&&!areactiver;b.className='bkp'+(ambre?' alerte':'');
+  b.innerHTML=ic('shield','i s')+`<span>Copie de sécurité : ${areactiver?'à réactiver':auto?'automatique':ilYA(last)}</span>`;b.setAttribute('aria-label','Copie de sécurité : '+(areactiver?'à réactiver':auto?'automatique, dernière '+ilYA(last):ilYA(last)));
+  b.onclick=()=>{const r=b.getBoundingClientRect(),L=[{label:auto?'Automatique dans « '+dir.name+' » · '+ilYA(last):'Dernière copie : '+ilYA(last),icon:'save',fn:()=>{}},'-'];
     if(areactiver)L.push({label:'Réactiver la sauvegarde automatique',icon:'folder',fn:async()=>{await autoBackup(true);pastilleSauvegarde();toast('Sauvegarde automatique réactivée.')}});
-    if(fsOK()&&!dir)L.push({label:'Sauvegarde automatique dans un dossier…',icon:'folder',fn:async()=>{if(await chooseBackupDir()){pastilleSauvegarde();toast('Sauvegarde automatique activée.')}}});
+    if(fsOK()&&!dir)L.push({label:'Copie automatique dans un dossier…',icon:'folder',fn:async()=>{if(await chooseBackupDir()){pastilleSauvegarde();toast('Sauvegarde automatique activée.')}}});
     L.push({label:fsOK()?'Télécharger une copie maintenant':'Enregistrer une copie maintenant',icon:'down',fn:()=>downloadBackup()},{label:'Tous les réglages de sauvegarde',icon:'cog',fn:()=>go('reglages')});
-    if(!areactiver)L.push('-',{label:'Ne plus afficher',icon:'x',fn:()=>{P.settings.sansPastille=true;touch();pastilleSauvegarde();toast('Pastille masquée. Les sauvegardes restent dans les Réglages.','Annuler',()=>{P.settings.sansPastille=false;touch();pastilleSauvegarde()},6000)}});
+    if(!areactiver)L.push('-',{label:'Ne plus afficher',icon:'x',fn:()=>{P.settings.sansPastille=true;touch();pastilleSauvegarde();toast('Pastille masquée. Les copies de sécurité restent dans les Réglages.','Annuler',()=>{P.settings.sansPastille=false;touch();pastilleSauvegarde()},6000)}});
     menu(Math.max(8,r.right-290),r.bottom+6,L)};
-  /* rappel doux : au plus une fois par semaine, jamais si la pastille est masquée. Une petite note sous la pastille, en haut de l'écran :
-     elle ne recouvre ni le texte ni les boutons, et s'efface toute seule. */
-  if(P.meta.motsDepart==null){P.meta.motsDepart=totalWords();touch()}                       // ce que le livre contenait à sa première ouverture ici
-  const exemple=!!P.meta.demo||/^Projet de démonstration/.test(P.subtitle||''),assez=!exemple&&(totalWords()-P.meta.motsDepart>=500||Object.keys(P.stats.daily||{}).length>=2);
-  if(assez&&vieux&&!P.settings.sansPastille&&Date.now()-(P.meta.rappelSauvegarde||0)>7*864e5){P.meta.rappelSauvegarde=Date.now();touch();setTimeout(()=>{const p=$('#bkp');if(!p||p.hidden||$('#bkpNote'))return;const r=p.getBoundingClientRect(),n=document.createElement('div');n.id='bkpNote';n.className='bkpnote';n.setAttribute('role','status');
-      n.innerHTML='<span>'+(last?'Dernière sauvegarde : '+ilYA(last)+'.':'Ton livre n’a pas encore de sauvegarde hors de cet appareil.')+' Une copie à l’abri ?</span><div class="row"><button class="btn sm dark" data-s>Sauvegarder</button><button class="btn sm ghost" data-p aria-label="Plus tard">Plus tard</button></div>';
-      if(innerWidth<760)n.classList.add('bas');else{n.style.top=r.bottom+8+'px';n.style.right=Math.max(8,innerWidth-r.right)+'px'}   /* téléphone : bandeau fin en bas, la barre du haut reste libre */
-      document.body.appendChild(n);const fin=()=>n.remove();n.querySelector('[data-s]').onclick=()=>{fin();downloadBackup()};n.querySelector('[data-p]').onclick=fin;setTimeout(fin,12000)},1500)}}
+  rappelCopie()}
+/* Rappel de copie de sécurité : UNE seule fois par livre, dans le tableau de bord (jamais par-dessus le texte ni la barre du haut).
+   Jamais sur le livre d'exemple ni à la première ouverture : seulement après 500 mots écrits ici ou 2 jours d'utilisation.
+   Une fois « Plus tard » ou le dossier choisi, il ne revient plus : la pastille ambre « Copie de sécurité » prend le relais. */
+async function rappelCopie(){const el=$('#rappel');if(!P)return;const m=P.meta;if(m.motsDepart==null){m.motsDepart=totalWords();touch()}if(!el)return;
+  const dir=await kvGet('dir:'+P.id).catch(()=>null),exemple=!!m.demo||/^Projet de démonstration/.test(P.subtitle||''),assez=totalWords()-m.motsDepart>=500||Object.keys(P.stats.daily||{}).length>=2;
+  if(exemple||!assez||m.rappelSauvegarde||m.lastBackup||dir||P.settings.sansPastille){el.innerHTML='';return}
+  const dossier=fsOK();
+  el.innerHTML=`<div class="rappel" role="status">${ic('shield')}<span class="grow"><b>Tu as déjà écrit ${fmt(totalWords())} mots : mets-les à l’abri.</b> ${dossier?'Choisis un dossier synchronisé (Google Drive, OneDrive, Dropbox) et une copie s’y fera toute seule.':'Télécharge une copie et range-la dans un dossier synchronisé (Google Drive, OneDrive, iCloud, Dropbox).'}</span><button class="btn" id="rpOk">${dossier?'Choisir un dossier':'Télécharger une copie'}</button><button class="btn ghost" id="rpNon">Plus tard</button></div>`;
+  const fin=()=>{m.rappelSauvegarde=Date.now();touch();el.innerHTML='';pastilleSauvegarde()};
+  $('#rpNon',el).onclick=fin;$('#rpOk',el).onclick=async()=>{if(dossier){if(await chooseBackupDir())toast('Copie automatique activée.')}else await downloadBackup();fin()}}
 
 /* ================== ONGLETS QUI DÉFILENT (téléphone) ================== */
 function ongletsDefilants(){for(const a of $$('.anav')){const maj=()=>a.classList.toggle('suite',a.scrollWidth-a.clientWidth-a.scrollLeft>6);if(!a._def){a._def=1;a.addEventListener('scroll',maj,{passive:true});a.addEventListener('click',()=>setTimeout(()=>{const o=$('.on',a);o&&o.scrollIntoView({block:'nearest',inline:'nearest'});maj()},30))}

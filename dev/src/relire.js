@@ -54,8 +54,9 @@ const RELIRE=(()=>{
     const ign=new Set(f.x.s.ign),l=R.issues.filter(i=>(['gram','spell','err','typo','doute'].includes(i.t)&&!i.minor)&&i.s>=f.s&&i.s<f.e&&!ign.has(issKey(i,t))).sort((a,b)=>a.s-b.s);
     for(const i of l)if(i.t==='spell')i.fix=await GL.suggest(i.w,t,i.s);
     if(!box||my!==seq||edition)return;
-    const T=$('#rlT',box);let h='',p=f.s;l.forEach(i=>{if(i.s<p)return;h+=esc(t.slice(p,i.s))+'<mark>'+esc(t.slice(i.s,Math.min(i.e,f.e)))+'</mark>';p=Math.min(i.e,f.e)});T.innerHTML=h+esc(t.slice(p,f.e));
-    $('#rlI',box).innerHTML=l.map((i,k)=>`<div class="rr">${catTag(i)||'<span class="tag">Typographie</span>'}<span class="grow">${esc(explique(i))}</span>${(i.fix||[]).slice(0,3).map((v,n)=>`<button class="btn sm on" data-fx="${k}" data-n="${n}">${esc(v.trim()||'Corriger')}</button>`).join('')}</div>`).join('');
+    const T=$('#rlT',box),I=$('#rlI',box);if(!T||!I)return;   /* l'écran a changé pendant l'analyse (fin du livre, fermeture) */
+    let h='',p=f.s;l.forEach(i=>{if(i.s<p)return;h+=esc(t.slice(p,i.s))+'<mark>'+esc(t.slice(i.s,Math.min(i.e,f.e)))+'</mark>';p=Math.min(i.e,f.e)});T.innerHTML=h+esc(t.slice(p,f.e));
+    I.innerHTML=l.map((i,k)=>`<div class="rr">${catTag(i)||badge('typo')}<span class="grow">${esc(explique(i))}</span>${(i.fix||[]).slice(0,3).map((v,n)=>`<button class="btn sm on" data-fx="${k}" data-n="${n}">${esc(v.trim()||'Corriger')}</button>`).join('')}</div>`).join('');
     box._l=l;const n=L[at+1];if(n&&GL.on())GL.check([sceneParas(n.x.s)[n.p]||'']).catch(()=>{})}
   function change(f,a,b,v){const s=f.x.s,avant=s.html;if(!remplace(s,f.p,a,b,v)){dessine();return}const apres=s.html;
     L=tout();at=Math.min(Math.max(0,pos(f)<0?at:pos(f)),L.length-1);dessine();

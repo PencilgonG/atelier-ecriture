@@ -52,7 +52,7 @@ Quand il retomba, il se retourna vers elle, et pour la première fois, il ne sou
   p.chapters[0].scenes[0].comments=[{id:'kdemo',text:'Trop de « elle » en début de phrase ? À relire à voix haute.',t:Date.now()-864e5,q:'Elle avait réservé en juin'}];p.chapters[0].scenes[0].html=p.chapters[0].scenes[0].html.replace('Elle l&#39;avait réservé en juin','<span class="cm" data-c="kdemo">Elle l&#39;avait réservé en juin</span>');
   p.pitch={logline:'Une passeuse rancunière doit faire équipe avec le capitaine qui lui a volé son créneau pour gagner le seul tournoi qui peut relancer sa carrière.'};p.pipe.prep.tasks.forEach(t=>t.d=true);p.pipe.prep.done=true;p.pipe.draft.tasks[0].d=true;p.betas=[{name:'Léa',sent:'',part:'Chapitres 1 à 3',st:'todo',notes:''}];
   p.notes=[{id:uid('n'),title:'Idée : la genouillère',body:'Et si Noah était le seul à remarquer qu’elle ne retire jamais sa genouillère, même quand elle ne joue pas ?',tag:'Idée',t:Date.now(),pin:true},{id:uid('n'),title:'Règles du 4×4',body:'Terrain plus petit, pas de libéro, rotations simplifiées. À vérifier avant le chapitre 5.',tag:'Recherche',t:Date.now()-3600e3}];
-  migrate(p);P=p;p.stats.last=totalWords();
+  migrate(p);p.stats.last=motsDuLivre(p);   /* le livre d'exemple ne prend plus la place du livre ouvert */
   const d=new Date();for(let i=12;i>0;i--){if(i%3===0)continue;d.setTime(Date.now()-i*864e5);p.stats.daily[dayKey(d)]={a:150+((i*137)%600),n:150,t:0}}
   return p;
 }

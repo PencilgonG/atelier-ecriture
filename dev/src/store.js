@@ -8,18 +8,20 @@ const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
 const kvDel=k=>tx('kv','readwrite',s=>s.delete(k));
 /* Le projet est stocké sans le texte des scènes ; chaque scène (texte + versions) a son propre enregistrement :
    on n'écrit que ce qui a changé, même sur un roman de 100 000 mots. */
-const SIG=new Map();
+const SIG=new Map();let SIG_PID=null;   /* le livre que SIG décrit */
+function sigDe(p){SIG.clear();SIG_PID=p.id;if(p.v===3)p.chapters.forEach(c=>c.scenes.forEach(s=>SIG.set(s.id,sceneSig(s))))}
 const fnv=t=>{let h=2166136261;for(let i=0;i<t.length;i+=3)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0).toString(36)+t.length};
 const sceneSig=s=>fnv(s.html||'')+'/'+(s.snapshots||[]).length+'/'+((s.snapshots||[])[0]?.t||0);
 const metaJSON=p=>JSON.parse(JSON.stringify(p,(k,v)=>k[0]==='_'?undefined:v),(k,v)=>v);
 function stripScenes(p){const o=JSON.parse(JSON.stringify(p,(k,v)=>k[0]==='_'?undefined:v));o.chapters.forEach(c=>c.scenes.forEach(s=>{delete s.html;delete s.snapshots}));o.v=3;return o}
 const sceneRows=p=>p.chapters.flatMap(c=>c.scenes.map(s=>({id:s.id,pid:p.id,html:s.html||'',snapshots:s.snapshots||[]})));
-async function projPut(p){if(p===P&&SIG.size){const now=Date.now();p.chapters.forEach(c=>c.scenes.forEach(s=>{if(SIG.get(s.id)!==sceneSig(s))s.t=now}))}const meta=stripScenes(p),rows=sceneRows(p);const d=await idb();
+async function projPut(p){if(p===P&&SIG_PID===p.id&&SIG.size){const now=Date.now();p.chapters.forEach(c=>c.scenes.forEach(s=>{if(SIG.get(s.id)!==sceneSig(s))s.t=now}))}const meta=stripScenes(p),rows=sceneRows(p);const d=await idb();
   await new Promise((res,rej)=>{const t=d.transaction(['projects','scenes'],'readwrite');t.objectStore('projects').put(meta);const ss=t.objectStore('scenes');rows.forEach(r=>ss.put(r));const idx=ss.index('pid').getAllKeys(p.id);idx.onsuccess=()=>{const keep=new Set(rows.map(r=>r.id));idx.result.forEach(k=>{if(!keep.has(k))ss.delete(k)})};t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('écriture annulée'))});
-  if(p===P)P.chapters.forEach(c=>c.scenes.forEach(s=>SIG.set(s.id,sceneSig(s))))}
-async function projPutFast(p){const dirty=[];const ids=new Set();const now=Date.now();p.chapters.forEach(c=>c.scenes.forEach(s=>{ids.add(s.id);const g=sceneSig(s);if(SIG.get(s.id)!==g){dirty.push([s,g]);if(SIG.has(s.id)||!s.t)s.t=now}}));const meta=stripScenes(p);const gone=[...SIG.keys()].filter(k=>!ids.has(k));const d=await idb();
+  if(p===P){if(SIG_PID!==p.id){SIG.clear();SIG_PID=p.id}p.chapters.forEach(c=>c.scenes.forEach(s=>SIG.set(s.id,sceneSig(s))))}}
+async function projPutFast(p){if(SIG_PID!==p.id){await projPut(p);return 0}   /* SIG parle d'un autre livre : écriture complète, qui ne touche qu'aux scènes de CE livre */
+  const dirty=[];const ids=new Set();const now=Date.now();p.chapters.forEach(c=>c.scenes.forEach(s=>{ids.add(s.id);const g=sceneSig(s);if(SIG.get(s.id)!==g){dirty.push([s,g]);if(SIG.has(s.id)||!s.t)s.t=now}}));const meta=stripScenes(p);const gone=[...SIG.keys()].filter(k=>!ids.has(k));const d=await idb();
   await new Promise((res,rej)=>{const t=d.transaction(['projects','scenes'],'readwrite');t.objectStore('projects').put(meta);const ss=t.objectStore('scenes');dirty.forEach(([s])=>ss.put({id:s.id,pid:p.id,html:s.html||'',snapshots:s.snapshots||[]}));gone.forEach(k=>ss.delete(k));t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('écriture annulée'))});
-  dirty.forEach(([s,g])=>SIG.set(s.id,g));gone.forEach(k=>SIG.delete(k));return dirty.length}
+  if(SIG_PID===p.id){dirty.forEach(([s,g])=>SIG.set(s.id,g));gone.forEach(k=>SIG.delete(k))}return dirty.length}   /* le livre a pu changer pendant l'écriture : on ne touche alors plus à SIG */
 async function projGet(id){const p=await tx('projects','readonly',s=>s.get(id));if(!p)return p;const rows=await tx('scenes','readonly',s=>s.index('pid').getAll(id));const m=new Map(rows.map(r=>[r.id,r]));p._missing=0;
   p.chapters.forEach(c=>c.scenes.forEach(s=>{const r=m.get(s.id);if(r){s.html=r.html;s.snapshots=r.snapshots}else if(p.v===3){s.html=s.html||'';p._missing++}}));return p}
 const projAll=()=>tx('projects','readonly',s=>s.getAll());
@@ -133,9 +135,11 @@ const sceneText=s=>sceneParas(s).join('\n');
 let _saveT=null,_bkT=null;
 function setSave(state,msg){const el=$('#savestate');if(!el)return;el.className='savestate '+(state||'');$('span',el).textContent=msg}
 function touch(){if(!P)return;P.updatedAt=Date.now();setSave('busy','Enregistrement…');clearTimeout(_saveT);_saveT=setTimeout(saveNow,700)}
-async function saveNow(){
-  clearTimeout(_saveT);_saveT=null;if(!P)return;
-  try{trackWords();if(SIG.size)await projPutFast(P);else await projPut(P);setSave('','Enregistré');safetyCopy();
+let _saveQ=Promise.resolve();
+function saveNow(){clearTimeout(_saveT);_saveT=null;if(!P)return _saveQ;const p=P,suite=()=>p===P?_saveNow():projPut(p).catch(e=>console.error(e));return _saveQ=_saveQ.then(suite,suite)}
+async function _saveNow(){
+  if(!P)return;
+  try{trackWords();if(SIG_PID===P.id&&SIG.size)await projPutFast(P);else await projPut(P);setSave('','Enregistré');safetyCopy();
     clearTimeout(_bkT);_bkT=setTimeout(()=>autoBackup(),20000);
     window.onSaved&&onSaved();window.SYNC&&SYNC.soon();
   }catch(e){console.error(e);setSave('err','Erreur d’enregistrement');toast('Impossible d’enregistrer : '+e.message+'. Télécharge une sauvegarde par précaution.')}

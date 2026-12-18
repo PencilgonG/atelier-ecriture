@@ -28,7 +28,7 @@ async def principal(p, b):
     erreurs = []
 
     # 0. sans feu vert : rien ne s'affiche, et le nouveau site n'accepte rien
-    ctx = await b.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True)
+    ctx = await b.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True, service_workers='block')
     pg = await ouvre(ctx, URL, eteint)
     ecoute(pg, erreurs)
     await ouvre_demo(pg, 'projet')
@@ -37,7 +37,7 @@ async def principal(p, b):
     await ctx.close()
 
     # 1. ancien site : deux livres, dont un avec images
-    ctx = await b.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True)
+    ctx = await b.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True, service_workers='block')
     pg = await ouvre(ctx, URL, actif)
     ecoute(pg, erreurs)
     await ouvre_demo(pg, 'projet')
@@ -107,7 +107,7 @@ async def principal(p, b):
     f = sortie('tous-mes-livres.atelier.json')
     await (await dl.value).save_as(f)
     await ctx.close()
-    ctx = await b.new_context(viewport={'width': 1440, 'height': 900})
+    ctx = await b.new_context(viewport={'width': 1440, 'height': 900}, service_workers='block')
     nv = await ouvre(ctx, NOUVEAU, actif)
     ecoute(nv, erreurs)
     async with nv.expect_file_chooser() as fc:

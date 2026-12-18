@@ -25,7 +25,7 @@ def sortie(nom):
 
 def ecoute(pg, erreurs):
     """Récolte les erreurs JavaScript de la page."""
-    pg.on('pageerror', lambda e: erreurs.append('PAGEERROR ' + str(e)))
+    pg.on('pageerror', lambda e: erreurs.append('PAGEERROR ' + str(e) + ' @ ' + ' < '.join(x.strip()[:90] for x in (getattr(e, 'stack', '') or '').split(chr(10))[1:4])))
     pg.on('console', lambda m: erreurs.append(m.text) if m.type == 'error' and 'favicon' not in m.text else None)
 
 
