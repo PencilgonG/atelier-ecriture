@@ -18,7 +18,7 @@ const ROUTE=(()=>{
   const adresse=()=>{if(LEGAL.ouverte())return'#/'+LEGAL.ouverte();if(studio())return'#/couverture';if(!P)return'';if($('.welcome'))return'#/livres';const e=element();return'#/'+VIEW+(e?'/'+encodeURIComponent(e[0]):'')};
   const lis=h=>{const m=/^#\/?([\p{L}-]+)(?:\/(.+))?$/u.exec(h||'');if(!m)return null;let s='';try{s=m[2]?decodeURIComponent(m[2]):''}catch(e){}return{v:m[1],s}};
   /* fil d'Ariane cliquable */
-  function fil(){const el=$('#crumbs');if(!el||!P)return;const e=element(),v=VIEWS[VIEW],L=[['#/projet',P.title]];
+  function fil(){titreTel();const el=$('#crumbs');if(!el||!P)return;const e=element(),v=VIEWS[VIEW],L=[['#/projet',P.title]];
     if(VIEW==='manuscrit'&&e){const x=findScene(e[0]);L.push(['#/manuscrit',x?x.c.title||'Chapitre':v.l])}else if(VIEW!=='projet'||e||studio())L.push(['#/'+VIEW,v.l]);
     if(studio())L.push(['','Couverture']);else if(e)L.push(['',e[1]]);else if(VIEW==='projet')L.push(['','Tableau de bord']);else L[L.length-1][0]='';
     el.innerHTML=L.map(([h,l],i)=>i<L.length-1?`<a href="${h}" title="${esc(l)}">${esc(l)}</a><span aria-hidden="true">›</span>`:`<span aria-current="page" title="${esc(l)}">${esc(l)}</span>`).join('')}

@@ -11,7 +11,7 @@ const VIEWS={
 const visibleViews=()=>Object.keys(VIEWS).filter(k=>!MODULES.some(([m])=>m===k)||modOn(k));
 function go(v){if(!VIEWS[v]||!visibleViews().includes(v))v='projet';if(VIEW==='manuscrit'&&_dirtyFromEd)flushEd();if(v!=='manuscrit'){stopRead();REV=null}hideTip();VIEW=v;
   $$('.nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.nav [data-grp]').forEach(b=>b.classList.toggle('on',VIEWS[v].g===b.dataset.grp));
-  $('#app').classList.toggle('rail',v==='manuscrit');if(v!=='manuscrit')['#topL','#topM','#topR'].forEach(q=>{const e=$(q);if(e)e.innerHTML=''});
+  tabActif();$('#app').classList.toggle('rail',v==='manuscrit');if(v!=='manuscrit')['#topL','#topM','#topR'].forEach(q=>{const e=$(q);if(e)e.innerHTML=''});
   const host=$('#view');host.innerHTML='<div class="view"></div>';VIEWS[v].f(host.firstChild);if(v!=='manuscrit'&&hlSupported())[...Object.values(TYPES).map(t=>t.hl),'hl-read','hl-focus'].forEach(h=>CSS.highlights.delete(h));ROUTE.maj()}
 function navHtml(){let h='',lg=null;const vis=visibleViews(),mini=P.settings.navMini;Object.entries(VIEWS).forEach(([k,v])=>{if(!vis.includes(k))return;if(v.g==='_'){h+='<div class="sp"></div>'}else if(v.g!==lg&&v.g){h+=`<div class="navg">${v.g}</div>`}lg=v.g;h+=`<button class="ni" data-v="${k}" data-tip="${v.l}" aria-label="${v.l}">${ic(v.i)}<span>${v.l}</span></button>`;if(k==='export')h+=`<button class="ni" data-act="couv" data-tip="Couverture" aria-label="Couverture">${ic('img')}<span>Couverture</span></button>`});h+=`<button class="ni" id="miniB" data-tip="${mini?'Agrandir le menu':'Réduire le menu'}" aria-label="${mini?'Agrandir le menu':'Réduire le menu'}">${ic('side')}<span>Réduire le menu</span></button><div class="navleg">${LEGAL.liens()}</div>`;return h}
 /* rail d'icônes (vue Manuscrit) : une icône par famille, libellé au survol et au focus, menu des pages de la famille */
@@ -24,13 +24,14 @@ function buildShell(){
   $('#app').className=P.settings.navMini?'mini':'';
   $('#app').innerHTML=`<nav class="nav" aria-label="Navigation"><div class="nhead"><button class="lg" id="navLogo" data-tip="Mes livres" aria-label="Mes livres">A</button><button class="nback" id="navHome">${ic('back','i s')}Mes livres</button></div>
    <button class="nbook" id="ptitle" data-tip="Changer de livre" aria-haspopup="menu"><b>${esc(P.title)}</b><span id="nmeta"></span></button><div id="navl">${navHtml()}</div><div id="navr">${railHtml()}</div></nav>
-  <div class="main"><header class="topbar"><button class="btn sm ic ghost" id="navB" aria-label="Menu">${ic('menu')}</button><span id="topL"></span><nav class="crumbs" id="crumbs" aria-label="Fil d’Ariane"></nav><span class="grow"></span><span id="sprint"></span>
+  <div class="main"><header class="topbar"><button class="btn sm ic ghost" id="navB" aria-label="Menu">${ic('menu')}</button><div class="ttl" id="ttl"></div><span id="topL"></span><nav class="crumbs" id="crumbs" aria-label="Fil d’Ariane"></nav><span class="grow"></span><span id="sprint"></span>
    <button class="searchbtn" id="pal">${ic('search','i s')}<span>Chercher, aller à…</span><kbd>Ctrl K</kbd></button>
    <button class="btn sm ic ghost" id="spr" data-tip="Sprint d’écriture">${ic('timer','i s')}</button><button class="btn sm ic ghost" id="qn" data-tip="Note rapide · Ctrl+Maj+N">${ic('note','i s')}</button>
    <span id="topM"></span><div class="etat"><div class="savestate" id="savestate" role="status" aria-live="polite"><i class="dot"></i><span>Enregistré</span></div><button class="ring" id="ring" aria-haspopup="dialog"></button></div><button class="bkp" id="bkp" hidden></button><span id="topR"></span><button class="syncst" id="syncst" hidden aria-label="Synchronisation Dropbox">${ic('cloud','i s')}</button></header>
-   <div id="banner"></div><main id="view"></main></div>`;
+   <div id="banner"></div><main id="view"></main><nav class="tabbar" id="tabbar" aria-label="Navigation principale">${[['ecrire','book','Écrire'],['construire','users','Construire'],['relire','scan','Relire'],['plus','trois','Plus']].map(([k,i,l])=>`<button data-tb="${k}">${ic(i)}<span>${l}</span></button>`).join('')}</nav></div>`;
   $('#navHome').onclick=$('#navLogo').onclick=()=>accueil();majNavLivre();
-  $('#navB').onclick=()=>document.body.classList.toggle('navopen');
+  $('#navB').onclick=()=>{if(TEL())return VIEW==='manuscrit'?feuilleClasseur():feuillePlus();document.body.classList.toggle('navopen')};
+  $('#tabbar').onclick=e=>{const b=e.target.closest('[data-tb]');if(!b)return;const k=b.dataset.tb;if(k==='ecrire'){fermeFeuille();go('manuscrit')}else if(k==='relire'){fermeFeuille();go('analyse')}else if(k==='construire')feuilleVues('Construire',visibleViews().filter(v=>VIEWS[v].g==='Construire'));else feuillePlus()};
   $('.nav').onclick=e=>{document.body.classList.remove('navopen');if(e.target.closest('#miniB')){P.settings.navMini=!P.settings.navMini;touch();buildShell();go(VIEW);return}if(e.target.closest('#navHome,#navLogo,#ptitle'))return;const gr=e.target.closest('[data-grp]');if(gr){const r=gr.getBoundingClientRect(),g=gr.dataset.grp,L=visibleViews().filter(k=>VIEWS[k].g===g).map(k=>({label:(k===VIEW?'✓ ':'')+VIEWS[k].l,icon:VIEWS[k].i,fn:()=>{if(document.body.classList.contains('focus'))toggleFocus(false);go(k)}}));if(g==='Suivre et publier')L.push({label:'Couverture',icon:'img',fn:()=>pickCover()});menu(r.right+8,r.top,L);return}if(e.target.closest('[data-act=couv]')){pickCover();return}const b=e.target.closest('[data-v]');if(b){if(document.body.classList.contains('focus'))toggleFocus(false);go(b.dataset.v)}};
   $('#pal').onclick=()=>palette();$('#spr').onclick=()=>startSprint();$('#qn').onclick=()=>quickNote();
   $('#ptitle').onclick=e=>projectMenu(e.currentTarget);
@@ -151,6 +152,7 @@ async function viewSettings(el){
    <div class="col" style="gap:16px"><label class="f">Genre du livre<select class="in" id="gen">${Object.entries(GENRES).map(([k,g])=>`<option value="${k}" ${P.genreKey===k?'selected':''}>${g.l}</option>`).join('')}</select><span class="h">Change la structure proposée, les courbes de tension, les tropes suggérés et les champs des fiches.</span></label>
     <label class="f"><span class="fl">${G('structure','Structure narrative')}</span><select class="in" id="str">${Object.entries(STRUCTS).map(([k,v])=>`<option value="${k}" ${P.structure===k?'selected':''}>${v.l}</option>`).join('')}</select></label>
     <div><b class="small" style="color:var(--ink2)">${G('tension','Courbes de tension')} suivies scène par scène</b><div id="trk" style="margin-top:8px"></div><button class="btn sm" id="addTr" style="margin-top:6px">${ic('plus','i s')}Ajouter une courbe</button></div>
+    <label class="chk"><input type="checkbox" data-s="barreHaut" ${s.barreHaut?'checked':''}>Sur téléphone, garder la barre d’outils en haut de la page<span class="h" style="display:block;font-size:13px;color:var(--texte-3)">À cocher si la barre se place mal au-dessus du clavier de ton téléphone.</span></label>
     <label class="chk"><input type="checkbox" data-s="gcd" ${s.gcd?'checked':''}>Afficher « Objectif · Obstacle · Issue » dans chaque scène${Gi('gcd')}</label>
     <button class="btn sm" id="cfS" style="align-self:flex-start">${ic('users','i s')}Personnaliser les fiches personnages</button></div>
    <div><b class="small" style="color:var(--ink2)">Espaces affichés dans le menu</b><p class="small muted" style="margin:4px 0 10px">Masque ce dont tu ne te sers pas pour garder un atelier épuré. Rien n’est supprimé.</p><div class="col" style="gap:9px">${MODULES.map(([k,l])=>`<label class="chk"><input type="checkbox" data-mod="${k}" ${modOn(k)?'checked':''}>${l}</label>`).join('')}</div></div></div></div>
@@ -261,6 +263,39 @@ async function welcome(){
   /* couvertures : l'image du Studio ou l'image choisie, chargée après coup */
   for(const p of list){const id=p.meta?.couvRendu||p.meta?.cover;if(!id)continue;tx('assets','readonly',s=>s.get(id)).then(a=>{if(a&&a.data)$$('[data-couv="'+p.id+'"]',w).forEach(e=>{e.style.backgroundImage='url('+a.data+')';e.classList.add('img')})}).catch(()=>{})}
 }
+
+/* ================== TÉLÉPHONE : onglets en bas, feuilles qui montent du bas ==================
+   Sous 760 px de large, le menu de gauche disparaît : quatre onglets en bas (Écrire, Construire, Relire, Plus) et des feuilles.
+   Dans le manuscrit, ☰ ouvre la feuille du classeur (Classeur, Fiche de scène, Notes). */
+const TEL=()=>matchMedia('(max-width:760px)').matches;
+function tabActif(){const g=VIEWS[VIEW]?.g,k=VIEW==='manuscrit'?'ecrire':g==='Construire'?'construire':VIEW==='analyse'?'relire':'plus';$$('#tabbar [data-tb]').forEach(b=>{const on=b.dataset.tb===k;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+/* titre de l'écran, au centre de la barre du haut */
+function titreTel(){const el=$('#ttl');if(!el||!P)return;const x=VIEW==='manuscrit'&&CUR&&findScene(CUR);el.innerHTML=x?`<b>${esc(x.s.title||'Scène')}</b><span>Chap. ${x.ci+1} · scène ${x.si+1} sur ${x.c.scenes.length}</span>`:`<b>${esc(VIEWS[VIEW].l)}</b><span>${esc(P.title)}</span>`}
+let _feuilleFin=[];
+function fermeFeuille(){_feuilleFin.splice(0).forEach(f=>{try{f()}catch(e){console.warn(e)}});$$('.feuille-ov').forEach(x=>x.remove())}
+function feuille(html,cls=''){fermeFeuille();const o=document.createElement('div');o.className='feuille-ov';o.innerHTML=`<div class="feuille ${cls}" role="dialog" aria-modal="true"><button class="fpoignee" aria-label="Fermer la feuille"></button>${html}</div>`;document.body.appendChild(o);
+  o.onclick=e=>{if(e.target===o||e.target.closest('.fpoignee'))fermeFeuille()};o.onkeydown=e=>{if(e.key==='Escape')fermeFeuille()};return o.firstChild}
+function feuilleListe(titre,items){const f=feuille(`<h2>${esc(titre)}</h2><div class="flist">${items.map((it,i)=>`<button data-i="${i}" class="${it.on?'on':''}" ${it.on?'aria-current="page"':''}>${ic(it.icon)}<span>${esc(it.label)}</span></button>`).join('')}</div>`);$$('[data-i]',f).forEach(b=>b.onclick=()=>{fermeFeuille();items[+b.dataset.i].fn()})}
+const feuilleVues=(titre,vues)=>feuilleListe(titre,vues.map(v=>({label:VIEWS[v].l,icon:VIEWS[v].i,on:v===VIEW,fn:()=>go(v)})));
+function feuillePlus(){const vis=visibleViews(),v=k=>vis.includes(k)?[{label:VIEWS[k].l,icon:VIEWS[k].i,on:k===VIEW,fn:()=>go(k)}]:[];
+  feuilleListe('Plus',[...v('projet'),...v('plan'),...v('notes'),...v('stats'),...v('export'),{label:'Couverture',icon:'img',fn:()=>pickCover()},...v('reglages'),{label:'Chercher dans le livre',icon:'search',fn:()=>palette()},{label:'Mes livres',icon:'back',fn:()=>accueil()}])}
+/* feuille du manuscrit : le classeur, la fiche de la scène ou ses notes. Les vrais panneaux y sont déplacés, puis remis à leur place à la fermeture. */
+function feuilleClasseur(onglet='classeur'){if(VIEW!=='manuscrit')return;flushEd();const S=allScenes(),povs=[...new Set(S.map(x=>x.s.pov).filter(Boolean))].map(charById).filter(Boolean);
+  const f=feuille(`<div class="fh"><div class="grow"><h2>${esc(P.title)}</h2><span class="small muted">${fmt(totalWords())} mots · ${plural(P.chapters.length,'chapitre')} · ${plural(S.length,'scène')}</span></div><button class="btn pri" id="fSc">${ic('plus','i s')}Scène</button></div>
+   <div class="seg" id="fSeg" role="group" aria-label="Contenu de la feuille">${[['classeur','Classeur'],['fiche','Fiche de scène'],['notes','Notes']].map(([k,l])=>`<button data-k="${k}" aria-pressed="false">${l}</button>`).join('')}</div><div class="fcorps" id="fCorps"></div>`,'haute');
+  const corps=$('#fCorps',f),rends=[];const rentre=()=>{rends.splice(0).forEach(r=>r())};_feuilleFin.push(rentre);
+  const emprunte=(q)=>{const el=$(q);if(!el)return;const p=el.parentNode,s=el.nextSibling;corps.appendChild(el);rends.push(()=>p.insertBefore(el,s&&s.parentNode===p?s:null))};
+  const montre=k=>{rentre();corps.innerHTML='';$$('#fSeg button',f).forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    if(k==='classeur'){emprunte('#tree');if(povs.length){const l=document.createElement('div');l.className='flegende';l.innerHTML=povs.map((c,i)=>`<span><i style="background:${c.color}"></i>${i?'de ':'Point de vue de '}${esc(c.name.split(/\s+/)[0])}</span>`).join('');corps.appendChild(l)}setTimeout(()=>$('#tree .trow.sel')?.scrollIntoView({block:'center'}),50)}
+    else if(k==='fiche'){if(ITAB==='versions')ITAB='scene';renderInsp();emprunte('#itabs');emprunte('#ipane')}
+    else{const d=document.createElement('div');d.className='ipane';corps.appendChild(d);const s=curS();if(s)inspNotes(d,s)}};
+  $('#fSeg',f).onclick=e=>{const b=e.target.closest('[data-k]');if(b)montre(b.dataset.k)};$('#fSc',f).onclick=()=>{fermeFeuille();addScene()};
+  corps.addEventListener('click',e=>{if(e.target.closest('[data-sc]')&&!e.target.closest('.more'))setTimeout(fermeFeuille,0)});montre(onglet)}
+/* la hauteur utile suit le clavier du téléphone : --vvh = hauteur réellement visible. La barre d'outils du manuscrit, posée en bas de cette hauteur,
+   se retrouve ainsi juste au-dessus du clavier, sans calcul de position. Si l'appareil ne donne pas cette hauteur, rien ne change (la barre reste en bas de l'écran). */
+(()=>{const vv=window.visualViewport,r=document.documentElement;let max=0;
+  const maj=()=>{const h=vv?vv.height:innerHeight;max=Math.max(max,h,innerHeight);r.style.setProperty('--vvh',Math.round(h)+'px');const clav=TEL()&&max-h>140;r.classList.toggle('clavier',clav);if(clav&&vv&&vv.offsetTop>0)scrollTo(0,0)};
+  maj();addEventListener('resize',maj);addEventListener('orientationchange',()=>{max=0;setTimeout(maj,350)});if(vv){vv.addEventListener('resize',maj);vv.addEventListener('scroll',maj)}})();
 
 /* ================== INSTALLATION (application web) ================== */
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));

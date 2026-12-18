@@ -25,7 +25,7 @@ async def principal(p, b):
       return{mode:MS.mode,seg:$('#msSeg .on').textContent,classeur:v('.binder'),fiche:v('.insp'),centre:Math.abs((ed.left+ed.right)/2-(col.left+col.right)/2)<8,barreCentree:Math.abs((t.left+t.right)/2-(col.left+col.right)/2)<8,
         outils:$$('#edtools button').map(x=>x.getAttribute('aria-label')||x.textContent.trim()),cesure:getComputedStyle($('#ed')).hyphens,surlignes:[...CSS.highlights.keys()].filter(k=>!/spell|gram|doute/.test(k)).length,reperes:$$('.rqm').length}}""")
     verifie('Écrire : page centrée, classeur et fiche repliés', e['mode'] == 'ecrire' and e['seg'] == 'Écrire' and not e['classeur'] and not e['fiche'] and e['centre'] and e['barreCentree'], e)
-    verifie('barre de 6 outils + Plus', [x.split(' · ')[0] for x in e['outils']] == ['Gras', 'Italique', 'Tiret de dialogue', 'Guillemets français', 'Commenter le passage sélectionné', 'Annuler', 'Plus'], e['outils'])
+    verifie('barre de 6 outils + Plus', [x.split(' · ')[0] for x in e['outils']] == ['Gras', 'Italique', 'Tiret de dialogue', 'Guillemets français', 'Commenter le passage sélectionné', 'Annuler', 'Plus d’outils'], e['outils'])
     verifie('pas de coupure des mots dans l’éditeur ; aucun surlignage de style ni repère en écrivant', e['cesure'] in ('none', 'manual') and e['surlignes'] == 0 and e['reperes'] == 0, e)
     fil = await pg.evaluate("({fil:$('#crumbs').innerText.replace(/\\n/g,' '),h:$('#crumbs').getBoundingClientRect().height,barre:$('.topbar').scrollWidth<=$('.topbar').clientWidth+1,cache:['#pal','#spr','#qn','#bkp'].every(q=>!$(q).getClientRects().length)})")
     verifie('barre du haut : Classeur, fil sur une ligne, Écrire / Réviser, état, concentration, Fiche de scène', fil['fil'] == 'Au-dessus du filet › Le gymnase › Le créneau volé' and fil['h'] <= 30 and fil['barre'] and fil['cache'] and all([await pg.is_visible(q) for q in ('#tgB', '#msSeg', '#savestate', '#focusBtn', '#tgI')]), fil)
@@ -199,8 +199,8 @@ async def principal(p, b):
     await tel.evaluate("go('manuscrit')")
     await tel.wait_for_selector('#ed')
     await tel.wait_for_timeout(800)
-    o = await tel.evaluate("({page:document.documentElement.scrollWidth<=innerWidth+1,large:$('#ed').getBoundingClientRect().width>300,seg:!!$('#msSeg').getClientRects().length})")
-    verifie('téléphone : page pleine largeur, choix Écrire / Réviser présent', o == {'page': True, 'large': True, 'seg': True}, o)
+    o = await tel.evaluate("({page:document.documentElement.scrollWidth<=innerWidth+1,large:$('#ed').getBoundingClientRect().width>300,ecrire:$('#ms').classList.contains('mode-ecrire')})")
+    verifie('téléphone : page pleine largeur, toujours en mode Écrire', o == {'page': True, 'large': True, 'ecrire': True}, o)
     await tel.screenshot(path=sortie('v2-e3-tel-ecrire.png'))
     verifie('aucune erreur JavaScript', not erreurs, erreurs[:4] or '')
 

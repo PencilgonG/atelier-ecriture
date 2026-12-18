@@ -27,7 +27,7 @@ async def principal(p, b):
     await ouvre_demo(pg)
     await pg.evaluate("document.fonts.ready")
 
-    pb = {'contraste': [], 'petit': [], 'accent': [], 'nom': []}
+    pb = {'contraste': [], 'petit': [], 'accent': [], 'nom': [], 'choix': []}
     for cle, nom in THEMES:
         await pg.evaluate(f"P.settings.theme='{cle}';applyTheme()")
         lus = await pg.evaluate("(k)=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(k.map(x=>[x,s.getPropertyValue('--'+x).trim()]))}", list(J[nom]))
@@ -56,6 +56,7 @@ async def principal(p, b):
                 r = await pg.evaluate(TEXTE, decor)
                 for k in ('contraste', 'petit', 'accent'):
                     pb[k] += [f'{nom}/{v}{"/" + t if t else ""} {x}' for x in r[k]]
+                pb['choix'] += [f'{v} {x}' for x in await pg.evaluate("[...$$('.seg').filter(e=>e.getClientRects().length&&(e.children.length<2||e.children.length>4)).map(e=>'segmenté à '+e.children.length+' choix #'+e.id),...$$('.anav,.tabs').filter(e=>e.getClientRects().length&&e.children.length>6).map(e=>'onglets soulignés : '+e.children.length+' #'+e.id)]")] if cle == 'light' else []
                 pb['nom'] += [f'{nom}/{v} {x}' for x in await pg.evaluate(SANS_NOM)] if cle == 'light' else []
             if cle == 'light' and v in ('projet', 'manuscrit', 'personnages', 'analyse', 'reglages', 'export'):
                 await pg.evaluate("PJ='apercu';AN.tab='apercu';go('%s')" % v)
@@ -90,7 +91,7 @@ async def principal(p, b):
         await pg.evaluate("$('.welcome').remove();go('projet')")
         for k in ('contraste', 'petit', 'accent'):
             pb[k] += [f'{nom}/fenêtres {x}' for x in r[k] + r2[k] + r3[k]]
-    for k, titre in (('petit', 'aucun texte sous 13 px'), ('accent', 'l’accent de décor ne sert jamais pour du texte'), ('contraste', 'contraste du texte au moins 4,5:1'), ('nom', 'chaque bouton-icône a un nom (aria-label ou titre)')):
+    for k, titre in (('petit', 'aucun texte sous 13 px'), ('accent', 'l’accent de décor ne sert jamais pour du texte'), ('contraste', 'contraste du texte au moins 4,5:1'), ('nom', 'chaque bouton-icône a un nom (aria-label ou titre)'), ('choix', 'onglets soulignés : 6 au plus ; choix segmentés : 2 à 4')):
         verifie(f'{titre} (3 thèmes, {len(VUES)} vues, tous les onglets)', not pb[k], pb[k][:10])
 
     await pg.evaluate("P.settings.theme='light';applyTheme();go('manuscrit')")

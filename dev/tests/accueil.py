@@ -185,15 +185,15 @@ async def principal(p, b):
     verifie('téléphone : tableau de bord sans débordement, chiffres sur 2 colonnes', o == {'page': True, 'chiffres': 4, 'colonnes': 2, 'titre': 'Tableau de bord'}, o)
     await tel.wait_for_timeout(1500)
     await tel.screenshot(path=sortie('v2-e2-tel-tableau-de-bord.png'))
-    await tel.click('#navB')
+    await tel.click('#tabbar [data-tb=plus]')      # téléphone : « Mes livres » est dans la feuille « Plus »
     await tel.wait_for_timeout(350)
     await tel.screenshot(path=sortie('v2-e2-tel-menu.png'))
-    await tel.click('#navHome')
+    await tel.click('.feuille button:has-text("Mes livres")')
     await tel.wait_for_selector('.welcome .mgrid')
     o = await tel.evaluate("({page:$('.welcome').scrollWidth<=innerWidth+1,colonnes:getComputedStyle($('.mgrid')).gridTemplateColumns.split(' ').length})")
     verifie('téléphone : « Mes livres » sans débordement, livres sur 2 colonnes', o == {'page': True, 'colonnes': 2}, o)
     await tel.wait_for_timeout(500)
-    verifie('téléphone : le menu se referme en allant à « Mes livres »', not await tel.evaluate("document.body.classList.contains('navopen')"))
+    verifie('téléphone : la feuille se referme en allant à « Mes livres »', not await tel.query_selector('.feuille-ov'))
     await tel.screenshot(path=sortie('v2-e2-tel-mes-livres.png'))
     verifie('aucune erreur JavaScript', not erreurs, erreurs[:4] or '')
 

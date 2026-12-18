@@ -751,6 +751,36 @@ ul.aide{padding-left:20px;margin:0 0 12px;display:flex;flex-direction:column;gap
 .ilist .ii.doute{border-left:0}
 @media (max-width:1000px){.relg{grid-template-columns:minmax(0,1fr)}.relnav{position:static}.rel2{grid-template-columns:1fr}.rel2>div+div{border-left:0;border-top:1px solid var(--bordure)}}
 @media (max-width:760px){.rli{flex-direction:column;gap:10px}.rla{justify-content:flex-start}}
+
+/* ================== ÉTAPE 5 : TÉLÉPHONE ================== */
+.tabbar,.ttl{display:none}
+.feuille-ov{position:fixed;inset:0;z-index:130;background:#2e1a3666;display:flex;align-items:flex-end;animation:fi .15s}
+.feuille{width:100%;max-height:min(86%,calc(var(--vvh,100vh) - 40px));background:var(--surface);border-radius:20px 20px 0 0;box-shadow:var(--ombre);padding:6px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:sheet .22s var(--ease);overflow:hidden}
+.feuille.haute{height:86%}
+.fpoignee{align-self:center;width:44px;height:22px;border:0;background:none;padding:0;cursor:pointer;flex:none;position:relative}.fpoignee::after{content:'';position:absolute;left:2px;right:2px;top:9px;height:4px;border-radius:4px;background:var(--bordure-forte)}
+.feuille h2{font:700 22px/1.25 var(--serif)}.fh{display:flex;align-items:center;gap:12px}.feuille .seg{align-self:flex-start}
+.fcorps{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;margin:0 -8px}.fcorps .tree{padding:0 0 8px;overflow:visible;flex:none}.fcorps .trow{padding:11px 10px;font-size:16px}.fcorps .tabs{padding:0 8px}.fcorps .ipane{overflow:visible;flex:none;padding:14px 8px}
+.flegende{display:flex;gap:14px;flex-wrap:wrap;padding:12px 14px;font-size:13px;color:var(--texte-2)}.flegende i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.flist{display:flex;flex-direction:column;overflow:auto;margin:0 -6px}.flist button{display:flex;align-items:center;gap:14px;padding:13px 10px;border:0;background:none;text-align:left;font-size:16px;color:var(--encre);border-radius:var(--r-moyen)}.flist button svg{color:var(--texte-2)}.flist button.on{background:var(--surface-douce);font-weight:600;box-shadow:inset 3px 0 0 var(--accent-decor)}
+.telrel{display:flex;flex-direction:column;gap:16px;max-width:520px}.telrel .card{text-align:center;padding:28px 22px}.telrel .card svg{width:40px;height:40px;color:var(--progression);margin-bottom:8px}.telrel h2{font:700 20px/1.3 var(--serif);margin-bottom:10px}.telrel p{margin:0;color:var(--texte-2)}
+.telinfo{display:flex;gap:10px;align-items:flex-start;color:var(--info)}.telinfo svg{flex:none}.telinfo span{color:var(--encre)}.telrel .btn.pri{height:46px;justify-content:center}.telrel .lien{align-self:center;font-weight:500}
+@media (max-width:760px){
+  #app,#app.mini,#app.rail{height:var(--vvh,100vh)}.main{height:var(--vvh,100vh)}
+  .nav,#navov{display:none!important}
+  .tabbar{display:flex;flex:none;background:var(--surface);border-top:1px solid var(--bordure);padding:0 4px env(safe-area-inset-bottom)}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 7px;border:0;background:none;color:var(--texte-2);font-size:13px;cursor:pointer}.tabbar button.on{color:var(--accent);font-weight:600}
+  html.clavier .tabbar,body.focus .tabbar{display:none}
+  .topbar{gap:4px}.topbar .crumbs{display:none!important}#topL,#topM,#topR,.topbar #spr,.topbar .bkp,.topbar>.grow{display:none!important}
+  .ttl{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;text-align:center;line-height:1.25}.ttl b{font-weight:600;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ttl span{font-size:13px;color:var(--texte-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .etat{width:40px;justify-content:center}
+  /* manuscrit : la page, la ligne des mots, puis la barre d'outils tout en bas (donc juste au-dessus du clavier quand il est ouvert) */
+  #ms .edtools{order:3;align-self:stretch;margin:0;max-width:none;border:0;border-top:1px solid var(--bordure);border-radius:0;justify-content:space-between;padding:3px 8px}#ms .edtools .sep{display:none}#ms .edtools #plusB{gap:0;padding:0 10px}#ms .edtools #plusB .pl{display:none}#ms .edtools #plusB svg{width:20px;height:20px}
+  #ms .edfoot{order:2;padding:8px 16px;background:var(--fond)}
+  html.barre-haut #ms .edtools{order:0;border-top:0;border-bottom:1px solid var(--bordure)}
+  .page .crumb{display:none}.page{padding-top:18px}
+  .ms .binder,.ms .insp{display:none!important}
+}
+@media (max-width:760px){.feuille-ov{bottom:calc(58px + env(safe-area-inset-bottom))}html.clavier .feuille-ov{bottom:0}.tabbar [data-tb=plus] svg{stroke-width:3}.tabbar{position:relative;z-index:131}}
 </style></head><body>
 <div id="app"></div><div id="toasts" aria-live="polite"></div><div id="tip" class="hidden" role="tooltip"></div><div id="print-root"></div>
 <script>
@@ -793,7 +823,7 @@ const pickFile=(accept)=>new Promise(res=>{const i=document.createElement('input
 const shrinkImage=(dataUrl,max=480)=>new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};im.onerror=()=>res(dataUrl);im.src=dataUrl});
 
 /* ============ icônes ============ */
-const IP={shield:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',back:'M19 12H5M11 6l-6 6 6 6',info:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.5',
+const IP={trois:'M5 12h.01M12 12h.01M19 12h.01',shield:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',back:'M19 12H5M11 6l-6 6 6 6',info:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.5',
  book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7',
  board:'M3 4h7v7H3zM14 4h7v4h-7zM14 12h7v8h-7zM3 15h7v5H3z',
  users:'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
@@ -2152,7 +2182,7 @@ function viewManuscript(el){
     <div class="edtools" id="edtools" role="toolbar" aria-label="Outils d’écriture">
       <button class="btn sm ic ghost" data-cmd="bold" data-tip="Gras · Ctrl+B" aria-label="Gras"><b class="gly">G</b></button><button class="btn sm ic ghost" data-cmd="italic" data-tip="Italique · Ctrl+I" aria-label="Italique"><i class="gly">I</i></button><button class="btn sm ic ghost" id="tirB" data-tip="Tiret de dialogue" aria-label="Tiret de dialogue"><span class="gly">—</span></button><button class="btn sm ic ghost" id="guiB" data-tip="Guillemets français" aria-label="Guillemets français"><span class="gly">«&nbsp;»</span></button>
       <span class="sep"></span>${tb('cmB','comment','Commenter le passage sélectionné · Ctrl+Alt+M')}${tb('data-cmd="undo"','undo','Annuler · Ctrl+Z')}
-      <button class="btn sm ghost" id="plusB" aria-haspopup="menu" data-tip="Plus d’outils : image, note, synonymes, version, recherche…">Plus${ic('chev','i s')}</button>
+      <button class="btn sm ghost" id="plusB" aria-haspopup="menu" aria-label="Plus d’outils" data-tip="Plus d’outils : image, note, synonymes, version, recherche…"><span class="pl">Plus</span>${ic('chev','i s')}</button>
     </div>
     <div class="edscroll" id="edscroll"><div class="page" id="page"></div></div>
     <div class="edfoot" id="edfoot"></div>
@@ -2161,8 +2191,6 @@ function viewManuscript(el){
   </div>`;
   $('#addCh').onclick=()=>addChapter();
   const mob=()=>matchMedia('(max-width:760px)').matches;
-  $$('.binder,.insp',el).forEach(p=>{const x=document.createElement('button');x.className='btn sm ic ghost mobx';x.setAttribute('aria-label','Fermer');x.innerHTML=ic('x','i s');x.onclick=()=>$('#ms').classList.remove('mb','mi');p.prepend(x)});
-  $('#tree').addEventListener('click',e=>{if(e.target.closest('[data-sc]')&&mob())$('#ms')?.classList.remove('mb')},true);
   $$('[data-cmd]',el).forEach(b=>b.onmousedown=e=>{e.preventDefault();document.execCommand(b.dataset.cmd);onEdInput()});
   const dansEd=()=>{const ed=$('#ed'),sel=getSelection();if(!ed)return null;if(!sel.rangeCount||!ed.contains(sel.anchorNode)){ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r)}return sel};
   $('#tirB').onmousedown=e=>{e.preventDefault();if(dansEd()){document.execCommand('insertText',false,'—\u00a0');onEdInput()}};
@@ -2184,14 +2212,14 @@ function plusMenu(btn){const ed=$('#ed'),sel=getSelection(),rg=ed&&sel.rangeCoun
 function surlignageMenu(btn){const r=btn.getBoundingClientRect();menu(r.left,r.bottom+4,[['none','Ne rien surligner'],['all','Tout surligner'],...Object.entries(TYPES).map(([k,v])=>[k,'Surligner : '+v.l.toLowerCase()])].map(([k,l])=>({label:l,icon:P.settings.hl===k?'check':'',fn:()=>{P.settings.hl=k;touch();updateFoot();runHL()}})))}
 function msVersions(){if(!msP().i){msP().i=true;msGarde()}ITAB='versions';msApplique();renderInsp()}
 /* panneaux et boutons de la barre du haut selon le mode */
-function msApplique(){const m=$('#ms');if(!m)return;const p=msP(),rev=MS.mode==='reviser',mob=()=>matchMedia('(max-width:760px)').matches;
-  m.className='ms mode-'+MS.mode+(p.b?'':' nob')+(p.i?' showi':' noi');
+function msApplique(){const m=$('#ms');if(!m)return;const p=msP(),rev=MS.mode==='reviser',mob=()=>TEL();
+  m.className='ms mode-'+(TEL()?'ecrire':MS.mode)+(p.b?'':' nob')+(p.i?' showi':' noi');   /* téléphone : toujours la page seule, le reste est dans la feuille */
   const L=$('#topL'),M=$('#topM'),D=$('#topR');if(!L||!M||!D)return;
   L.innerHTML=`<button class="btn sm ghost tgl" id="tgB" aria-pressed="${p.b}" data-tip="${p.b?'Replier le classeur':'Afficher le classeur : chapitres et scènes'}">${ic('panelL','i s')}<span class="lb">Classeur</span></button>`;
   M.innerHTML=`<div class="seg" id="msSeg" role="group" aria-label="Mode du manuscrit">${[['ecrire','Écrire'],['reviser','Réviser']].map(([k,l])=>`<button data-m="${k}" class="${MS.mode===k?'on':''}" aria-pressed="${MS.mode===k}">${l}</button>`).join('')}</div>`;
   D.innerHTML=`<button class="btn sm ic ghost" id="focusBtn" data-tip="Mode concentration · Ctrl+Maj+F" aria-label="Mode concentration">${ic('focus','i s')}</button>${rev?'<button class="btn sm ghost" id="versB" data-tip="Versions enregistrées de la scène">Versions</button>':''}<button class="btn sm ghost tgl" id="tgI" aria-pressed="${p.i}" data-tip="${p.i?'Replier la fiche de scène':'Afficher la fiche de scène'}">${ic('panelR','i s')}<span class="lb">Fiche de scène</span></button>`;
-  $('#tgB').onclick=()=>{if(mob()){m.classList.toggle('mb');m.classList.remove('mi');return}p.b=!p.b;msGarde();msApplique();setTimeout(()=>{renderMargin();renderMarques()},30)};
-  $('#tgI').onclick=()=>{if(mob()){m.classList.toggle('mi');m.classList.remove('mb');return}p.i=!p.i;msGarde();msApplique();if(p.i)renderInsp();setTimeout(()=>{renderMargin();renderMarques()},30)};
+  $('#tgB').onclick=()=>{if(mob())return feuilleClasseur();p.b=!p.b;msGarde();msApplique();setTimeout(()=>{renderMargin();renderMarques()},30)};
+  $('#tgI').onclick=()=>{if(mob())return feuilleClasseur('fiche');p.i=!p.i;msGarde();msApplique();if(p.i)renderInsp();setTimeout(()=>{renderMargin();renderMarques()},30)};
   $('#msSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)msMode(b.dataset.m)};
   $('#focusBtn').onclick=()=>toggleFocus();if($('#versB'))$('#versB').onclick=()=>msVersions()}
 function msMode(mode){if(mode!==MS.mode){if(REV)stopReview();MS.mode=mode==='reviser'?'reviser':'ecrire';msGarde();ITAB=MS.mode==='reviser'?'review':'scene';RQ.key=null;clearTimeout(focusIssue._t);if(hlSupported())CSS.highlights.delete('hl-focus')}
@@ -2266,8 +2294,8 @@ function openScene(id){setTimeout(()=>ROUTE.maj(),0);if(_dirtyFromEd)flushEd();s
 
 /* ---------- éditeur ---------- */
 function cleanHtml(h){return h.replace(/ class="(?:cur)?"/g,'').replace(/(class="[^"]*?)\s*\bcur\b/g,'$1').replace(/(<span class="cm) on"/g,'$1"').replace(/<p><br><\/p>$/,'').replace(/ style="[^"]*"/g,'').replace(/<img[^>]*>/g,'<img alt="">')}
-function applyEdStyle(){const s=P.settings,r=document.documentElement.style;r.setProperty('--ef',`'${s.font}',Georgia,serif`);r.setProperty('--es',s.fontSize+'px');r.setProperty('--ew',s.width+'px');r.setProperty('--elh',s.lh)}
-function refreshCrumb(){const c=$('#crumb');if(!c||!CUR)return;const f=findScene(CUR);if(!f)return;const n=MS.mode==='reviser'&&LASTR?RQL.length:0;c.innerHTML=esc(`${f.c.part?f.c.part+' · ':''}${chLabel(f.c,f.ci)} · scène ${f.si+1} sur ${f.c.scenes.length}`)+(MS.mode==='reviser'&&LASTR?` · <span class="rqc">${n?plural(n,'remarque'):'aucune remarque'}</span>`:'')}
+function applyEdStyle(){document.documentElement.classList.toggle('barre-haut',!!P.settings.barreHaut);const s=P.settings,r=document.documentElement.style;r.setProperty('--ef',`'${s.font}',Georgia,serif`);r.setProperty('--es',s.fontSize+'px');r.setProperty('--ew',s.width+'px');r.setProperty('--elh',s.lh)}
+function refreshCrumb(){titreTel();const c=$('#crumb');if(!c||!CUR)return;const f=findScene(CUR);if(!f)return;const n=MS.mode==='reviser'&&LASTR?RQL.length:0;c.innerHTML=esc(`${f.c.part?f.c.part+' · ':''}${chLabel(f.c,f.ci)} · scène ${f.si+1} sur ${f.c.scenes.length}`)+(MS.mode==='reviser'&&LASTR?` · <span class="rqc">${n?plural(n,'remarque'):'aucune remarque'}</span>`:'')}
 function hydrateFns(root){const s=curS();$$('sup.fn',root).forEach(x=>{x.contentEditable='false';x.dataset.tip=(s?.fns||{})[x.dataset.f]||'Note vide'})}
 function hydrateFigs(root){hydrateFns(root);$$('figure.fig',root).forEach(f=>{f.contentEditable='false';const a=ASSETS.get(f.dataset.a);const im=$('img',f);if(im)im.src=a?a.data:'';let cap=$('figcaption',f);if(a&&a.caption&&!cap){cap=document.createElement('figcaption');f.appendChild(cap)}if(cap)cap.textContent=a?.caption||''})}
 function renderEditor(keepScroll){
@@ -2361,6 +2389,7 @@ function caretFx(){
 }
 function updateFoot(){
   const f=$('#edfoot'),s=curS();if(!f||!s)return;const w=sceneWords(s),c=chOf(s.id),tw=totalWords();
+  if(TEL()){f.innerHTML=`<span><b>${fmt(w)}</b> mots · scène</span><span class="grow"></span><span><b>${fmt(todayWords())}</b> / ${fmt(P.settings.goalDaily)} aujourd’hui</span>`;return}
   const A=allScenes(),k=A.findIndex(x=>x.s.id===s.id),av=A[k-1],ap=A[k+1];
   f.innerHTML=`<button class="scv" id="scP" ${av?'':'disabled'} data-tip="${av?esc(av.s.title)+' · Alt+↑':''}" aria-label="Scène précédente"><span aria-hidden="true">←</span><span class="lb"> Scène précédente</span></button><span class="stats"><span><b>${fmt(w)}</b> mots dans la scène</span><span><b>${fmt(chWords(c))}</b> dans le chapitre</span><span><b>${fmt(tw)}</b> dans le livre</span><span>${G('signes',fmt(sceneText(s).length)+' signes')}</span><span>≈ ${Math.max(1,Math.round(w/230))} min de lecture</span>
   ${P.settings.hl==='none'||MS.mode==='reviser'?'':`<span class="hlsel"><span class="stb">Surlignage : ${P.settings.hl==='all'?'tout':esc(TYPES[P.settings.hl]?.l.toLowerCase()||'')} <button class="btn sm ic ghost" id="hlx" style="height:24px;width:24px" aria-label="Retirer le surlignage">${ic('x','i s')}</button></span></span>`}</span><button class="scv" id="scN" ${ap?'':'disabled'} data-tip="${ap?esc(ap.s.title)+' · Alt+↓':''}" aria-label="Scène suivante"><span class="lb">Scène suivante </span><span aria-hidden="true">→</span></button>`;
@@ -2395,7 +2424,7 @@ function paintHL(R,sig){
   const ign=new Set(s.ign);R.issues=R.issues.filter(i=>!ign.has(issKey(i,paras[i.p]||'')));LASTR=R;
   ISS=[];
   if(hlSupported()){Object.values(TYPES).forEach(t=>CSS.highlights.delete(t.hl));
-    const mode=REV?REV.mode:MS.mode==='reviser'?'all':P.settings.hl;const always=P.settings.glAlways!==false;const groups={};
+    const mode=REV?REV.mode:MS.mode==='reviser'&&!TEL()?'all':P.settings.hl;const always=P.settings.glAlways!==false;const groups={};
     LASTR.issues.forEach(i=>{const show=mode==='all'?!i.minor:mode===i.t||(always&&['spell','gram','doute'].includes(i.t));if(!show)return;const bl=blocks[i.p];if(!bl)return;const r=rangeIn(bl,i.s,i.e);if(!r)return;(groups[i.t]=groups[i.t]||[]).push(r);ISS.push({r,i,key:issKey(i,paras[i.p])})});
     for(const t in groups)CSS.highlights.set(TYPES[t].hl,new Highlight(...groups[t]))}
   if(REV)reviewRefresh();
@@ -2556,7 +2585,7 @@ function rqVa(n,voir=true){const h=RQL[n];if(!h)return;RQ.key=h.key;RQ.pos=[h.i.
   setTimeout(()=>$('#ipane .rqi.on')?.scrollIntoView({block:'nearest'}),30)}
 function rqPas(d){if(!RQL.length)RQL=remarquesListe();if(!RQL.length)return toast(LASTR?'Aucune remarque dans cette scène.':'L’analyse de la scène est en cours…');const k=rqIndex();rqVa(k<0?(d>0?0:RQL.length-1):(k+d+RQL.length)%RQL.length)}
 /* repères numérotés dans le texte : une pastille au-dessus de la fin de chaque passage signalé */
-function renderMarques(){const sc=$('#edscroll');let l=$('#rqs');if(!sc||MS.mode!=='reviser'||REV||VIEW!=='manuscrit'||!RQL.length||document.body.classList.contains('focus')){l&&l.remove();return}
+function renderMarques(){const sc=$('#edscroll');let l=$('#rqs');if(!sc||MS.mode!=='reviser'||TEL()||REV||VIEW!=='manuscrit'||!RQL.length||document.body.classList.contains('focus')){l&&l.remove();return}
   if(!l){l=document.createElement('div');l.id='rqs';l.className='rqs';sc.appendChild(l);l.onclick=e=>{const m=e.target.closest('[data-rq]');if(m){if(ITAB!=='review'&&msP().i){ITAB='review'}rqVa(+m.dataset.rq)}}}
   const b=sc.getBoundingClientRect(),cur=rqIndex();
   l.innerHTML=RQL.map((h,n)=>{const rs=h.r.getClientRects(),r=rs[rs.length-1];if(!r)return'';return`<button class="rqm ${n===cur?'on':''}" data-rq="${n}" style="left:${Math.round(r.right-b.left+sc.scrollLeft-9)}px;top:${Math.round(r.top-b.top+sc.scrollTop-11)}px" aria-label="Remarque ${n+1} sur ${RQL.length} : ${esc(h.mot.slice(0,40))}">${n+1}</button>`}).join('')}
@@ -2626,7 +2655,7 @@ function diffHtml(a,b){
 /* ---------- concentration & sprint ---------- */
 function toggleFocus(force){const on=force??!document.body.classList.contains('focus');document.body.classList.toggle('focus',on);if(on){if(VIEW!=='manuscrit')go('manuscrit');try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(_){}toast('Mode concentration · Échap pour sortir')}else{if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}setTimeout(()=>$('#ed')?.focus(),60)}
 let SPRINT=null;
-function startSprint(){modal(`<h2>${G('sprint','Sprint d’écriture')}</h2><p class="muted">Écris sans t’arrêter ni corriger. Les mots ajoutés pendant le sprint sont comptés.</p><div class="seg" id="sd">${[10,15,25,45,60].map(m=>`<button data-m="${m}" class="${m===25?'on':''}">${m} min</button>`).join('')}</div><label class="f" style="margin-top:16px">Objectif de mots (facultatif)<input class="in" type="number" id="sg" placeholder="ex. 500" min="0" step="50"></label><div class="acts"><button class="btn" data-close>Annuler</button><button class="btn pri" id="go">${ic('play','i s')}Démarrer</button></div>`,{onOpen:(m,close)=>{let min=25;$('#sd',m).onclick=e=>{const bt=e.target.closest('[data-m]');if(!bt)return;min=+bt.dataset.m;$$('#sd button',m).forEach(x=>x.classList.toggle('on',x===bt))};$('#go',m).onclick=()=>{close();SPRINT={end:Date.now()+min*60000,min,start:totalWords(),goal:+$('#sg',m).value||0,paused:0};if(VIEW!=='manuscrit')go('manuscrit');renderSprint();setTimeout(()=>$('#ed')?.focus(),50)}}})}
+function startSprint(){modal(`<h2>${G('sprint','Sprint d’écriture')}</h2><p class="muted">Écris sans t’arrêter ni corriger. Les mots ajoutés pendant le sprint sont comptés.</p><label class="f">Durée<select class="in" id="sd">${[10,15,25,45,60].map(m=>`<option value="${m}" ${m===25?'selected':''}>${m} minutes</option>`).join('')}</select></label><label class="f" style="margin-top:16px">Objectif de mots (facultatif)<input class="in" type="number" id="sg" placeholder="ex. 500" min="0" step="50"></label><div class="acts"><button class="btn" data-close>Annuler</button><button class="btn pri" id="go">${ic('play','i s')}Démarrer</button></div>`,{onOpen:(m,close)=>{let min=25;$('#sd',m).onchange=e=>{min=+e.target.value};   /* cinq durées : une liste, le choix segmenté est réservé à 2 à 4 options */$('#go',m).onclick=()=>{close();SPRINT={end:Date.now()+min*60000,min,start:totalWords(),goal:+$('#sg',m).value||0,paused:0};if(VIEW!=='manuscrit')go('manuscrit');renderSprint();setTimeout(()=>$('#ed')?.focus(),50)}}})}
 function renderSprint(){const el=$('#sprint');if(!el)return;if(!SPRINT){el.innerHTML='';return}
   const left=SPRINT.paused?SPRINT.paused:Math.max(0,SPRINT.end-Date.now()),w=totalWords()-SPRINT.start;
   el.innerHTML=`<div class="sprint">${ic('timer','i s')}<span>${Math.floor(left/60000)}:${pad2(Math.floor(left/1000)%60)}</span><span style="opacity:.75">+${fmt(Math.max(0,w))}${SPRINT.goal?' / '+fmt(SPRINT.goal):''}</span><button id="spP" aria-label="${SPRINT.paused?'Reprendre':'Pause'}">${ic(SPRINT.paused?'play':'pause','i s')}</button><button id="spS" aria-label="Arrêter">${ic('stop','i s')}</button></div>`;
@@ -2888,6 +2917,11 @@ function analyzeAsync(units,opt){
 function analyzeEvo(groups,opt){return new Promise(res=>{const sync=()=>res(groups.map(g=>{const r=NLP.analyze(g,opt);return{words:r.words,avg:r.avgSent,sd:r.sdSent,dlg:r.dlgRatio,fl:r.flesch,score:r.score.total,cats:r.cats}}));if(!_wk)return analyzeAsync([],opt).then(()=>analyzeEvo(groups,opt).then(res));const id=uid('q');_wk._cb[id]=d=>d.err?sync():res(d.R);_wk.postMessage({id,evo:groups,o:opt})})}
 function anUnits(){const sc=AN.scope;let list=allScenes();if(sc.startsWith('ch:'))list=list.filter(x=>x.c.id===sc.slice(3));else if(sc.startsWith('sc:'))list=list.filter(x=>x.s.id===sc.slice(3));return list}
 function viewAnalyse(el){
+  /* téléphone : le correcteur complet (avec son modèle de langue) ne tourne que sur ordinateur ; on le dit, et la relecture simplifiée reste à portée de main */
+  if(TEL()&&!AN.tel){el.innerHTML=`<div class="pad telrel"><div class="card"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4M7 8h6M7 11h3M14.5 11l1.5 1.5 3-3"/></svg><h2>Relecture complète sur ordinateur</h2><p>Le correcteur complet (orthographe et grammaire, style, répétitions, rythme, cohérence) ne tourne en entier que sur ton ordinateur. Sur téléphone, écris sans te soucier des fautes : tu les retrouveras toutes à ton retour.</p></div>
+    <div class="note blue telinfo">${ic('info')}<span>Ouvre « ${esc(P.title)} » sur ton ordinateur, puis Relecture › Relancer la relecture. Pour que ton livre te suive d’un appareil à l’autre : Réglages › Synchronisation, ou une copie de sécurité.</span></div>
+    <button class="btn pri" id="telEc">Revenir à l’écriture</button><button class="lien" id="telRel">Voir quand même la relecture simplifiée sur ce téléphone</button></div>`;
+    $('#telEc').onclick=()=>go('manuscrit');$('#telRel').onclick=()=>{AN.tel=true;viewAnalyse(el)};ROUTE.maj();return}
   if(AN.scope.startsWith('sc:')&&!findScene(AN.scope.slice(3)))AN.scope='book';
   if(AN.scope.startsWith('ch:')&&!P.chapters.find(c=>c.id===AN.scope.slice(3)))AN.scope='book';
   const tabs=[['apercu','Vue d’ensemble'],['err','Orthographe et grammaire'],['coh','Cohérence'],['rep','Répétitions'],['phr','Phrases et rythme'],['voc','Vocabulaire'],['style','Style'],['dlg','Dialogues'],['typo','Typographie'],['voix','Voix des personnages'],['evo','Chapitre par chapitre'],['pers','Personnages et sens']];
@@ -3336,29 +3370,29 @@ function pjBody(){
 
 /* ============ Visite guidée (première ouverture, puis à la demande) ============ */
 const TOUR=[
-  {sel:'.nav',t:'Ton atelier en quatre familles',d:'À gauche, tout est rangé dans l’ordre du travail : <b>Écrire</b>, <b>Construire</b> l’histoire, <b>Relire</b>, puis <b>Suivre et publier</b>. Tu peux masquer ce qui ne te sert pas dans les Réglages.',pos:'right'},
-  {sel:'.nav [data-v=projet]',t:'Le tableau de bord',d:'La vue d’ensemble du livre : couverture, avancement, étapes jusqu’à l’édition, pitch, bêta-lecteurs. C’est ici que l’atelier te propose aussi la prochaine chose utile à faire.',pos:'right'},
-  {sel:'.nav [data-v=manuscrit]',t:'Le manuscrit',d:'L’endroit où tu écris, en chapitres et en scènes. Glisse les scènes pour les réordonner, ajoute images, commentaires et notes de bas de page. Tout s’enregistre tout seul.',pos:'right'},
-  {sel:'.nav [data-v=personnages]',t:'Construire l’histoire',d:'Fiches personnages, relations, univers, chronologie et structure : la « bible » de ton livre, reliée au texte. Survole les mots soulignés en pointillés pour avoir leur définition.',pos:'right'},
-  {sel:'.nav [data-v=analyse]',t:'La relecture',d:'Orthographe et grammaire (Grammalecte), répétitions, phrases trop longues, tics d’écriture, dialogues, voix des personnages… Chaque remarque t’emmène au bon endroit du texte.',pos:'right'},
-  {sel:'.nav [data-v=export]',t:'Exporter le livre',d:'Word pour un éditeur, EPUB pour les liseuses, PDF mis en page pour l’impression, avec sommaire et numéros de page.',pos:'right'},
+  {sel:'.nav',t:'Ton atelier en quatre familles',d:'À gauche, tout est rangé dans l’ordre du travail : <b>Écrire</b>, <b>Construire</b> l’histoire, <b>Relire</b>, puis <b>Suivre et publier</b>. Tu peux masquer ce qui ne te sert pas dans les Réglages.',pos:'right',tel:'#tabbar',dt:'En bas, quatre onglets : <b>Écrire</b>, <b>Construire</b> l’histoire, <b>Relire</b>, et <b>Plus</b> pour tout le reste (tableau de bord, export, réglages, tes autres livres).'},
+  {sel:'.nav [data-v=projet]',t:'Le tableau de bord',d:'La vue d’ensemble du livre : couverture, avancement, étapes jusqu’à l’édition, pitch, bêta-lecteurs. C’est ici que l’atelier te propose aussi la prochaine chose utile à faire.',pos:'right',tel:'#tabbar [data-tb=plus]',dt:'Dans <b>Plus</b> : la vue d’ensemble du livre, son avancement et la prochaine chose utile à faire.'},
+  {sel:'.nav [data-v=manuscrit]',t:'Le manuscrit',d:'L’endroit où tu écris, en chapitres et en scènes. Glisse les scènes pour les réordonner, ajoute images, commentaires et notes de bas de page. Tout s’enregistre tout seul.',pos:'right',tel:'#tabbar [data-tb=ecrire]',dt:'L’endroit où tu écris. Le bouton ☰, en haut à gauche, ouvre le classeur : chapitres, scènes, fiche de la scène et notes. Tout s’enregistre tout seul.'},
+  {sel:'.nav [data-v=personnages]',t:'Construire l’histoire',d:'Fiches personnages, relations, univers, chronologie et structure : la « bible » de ton livre, reliée au texte. Survole les mots soulignés en pointillés pour avoir leur définition.',pos:'right',tel:'#tabbar [data-tb=construire]',dt:'Fiches personnages, relations, univers, chronologie et structure : la « bible » de ton livre, reliée au texte.'},
+  {sel:'.nav [data-v=analyse]',t:'La relecture',d:'Orthographe et grammaire (Grammalecte), répétitions, phrases trop longues, tics d’écriture, dialogues, voix des personnages… Chaque remarque t’emmène au bon endroit du texte.',pos:'right',tel:'#tabbar [data-tb=relire]',dt:'La relecture complète (orthographe, grammaire, style, répétitions, cohérence) se fait sur ton ordinateur. Sur téléphone, écris sans te soucier des fautes.'},
+  {sel:'.nav [data-v=export]',t:'Exporter le livre',d:'Word pour un éditeur, EPUB pour les liseuses, PDF mis en page pour l’impression, avec sommaire et numéros de page.',pos:'right',tel:'#tabbar [data-tb=plus]',dt:'Dans <b>Plus</b> aussi : l’export en Word, EPUB ou PDF, la couverture et les réglages.'},
   {sel:'#pal',t:'Tout trouver au clavier',d:'<kbd>Ctrl K</kbd> ouvre la recherche : une scène, un personnage, une action (« sprint », « versions »…). Le plus rapide pour aller partout.',pos:'bottom'},
   {sel:'#savestate',t:'Rien ne se perd',d:'Chaque frappe est enregistrée dans ce navigateur, avec des copies de sécurité quotidiennes. Pour une copie ailleurs ou la synchronisation entre ton ordinateur et ton iPhone, va dans <b>Réglages</b>.',pos:'bottom'},
 ];
 async function startTour(force){if(!force&&(await kvGet('tourDone').catch(()=>null)))return;if(document.body.classList.contains('focus'))return;
-  if(matchMedia('(max-width:760px)').matches)document.body.classList.add('navopen');let i=0;
+  let i=0;const tel=()=>matchMedia('(max-width:760px)').matches;
   const ov=document.createElement('div');ov.className='tour';ov.innerHTML='<div class="tspot"></div><div class="tbox" role="dialog" aria-modal="true" aria-live="polite"></div>';document.body.appendChild(ov);
   const spot=$('.tspot',ov),box=$('.tbox',ov);
   const end=async()=>{ov.remove();document.removeEventListener('keydown',kd,true);removeEventListener('resize',show);document.body.classList.remove('navopen');await kvSet('tourDone',1)};
   const kd=e=>{if(e.key==='Escape'){e.preventDefault();end()}else if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}};
   const step=d=>{i+=d;if(i>=TOUR.length)return end();if(i<0)i=0;show()};
-  function show(){const s=TOUR[i];if(matchMedia('(max-width:760px)').matches)document.body.classList.toggle('navopen',s.sel.startsWith('.nav'));const el=$(s.sel);if(!el||!el.getClientRects().length){if(i<TOUR.length-1){i++;return show()}return end()}
-    if(document.body.classList.contains('navopen')&&!s.sel.startsWith('.nav')){}const r=el.getBoundingClientRect(),pad=6;Object.assign(spot.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
-    box.innerHTML=`<div class="tstep">${i+1} / ${TOUR.length}</div><h3>${s.t}</h3><p>${s.d}</p><div class="row"><button class="btn ghost sm" data-k="x">Passer la visite</button><span class="grow"></span>${i?'<button class="btn sm" data-k="p">Précédent</button>':''}<button class="btn dark sm" data-k="n">${i===TOUR.length-1?'C’est parti':'Suivant'}</button></div>`;
+  function show(){const s=TOUR[i],sel=tel()&&s.tel?s.tel:s.sel,texte=tel()&&s.dt?s.dt:s.d;const el=$(sel);if(!el||!el.getClientRects().length){if(i<TOUR.length-1){i++;return show()}return end()}
+    const r=el.getBoundingClientRect(),pad=6;Object.assign(spot.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+    box.innerHTML=`<div class="tstep">${i+1} / ${TOUR.length}</div><h3>${s.t}</h3><p>${texte}</p><div class="row"><button class="btn ghost sm" data-k="x">Passer la visite</button><span class="grow"></span>${i?'<button class="btn sm" data-k="p">Précédent</button>':''}<button class="btn dark sm" data-k="n">${i===TOUR.length-1?'C’est parti':'Suivant'}</button></div>`;
     const bw=Math.min(340,innerWidth-24);box.style.width=bw+'px';const bh=box.offsetHeight;let x,y;
     if(s.pos==='right'&&r.right+bw+24<innerWidth){x=r.right+18;y=Math.min(Math.max(12,r.top+r.height/2-bh/2),innerHeight-bh-12)}
     else{x=Math.min(Math.max(12,r.left+r.width/2-bw/2),innerWidth-bw-12);y=r.bottom+bh+24<innerHeight?r.bottom+16:Math.max(12,r.top-bh-16)}
-    if(s.sel==='.nav'&&r.height>innerHeight*.6)y=Math.max(12,innerHeight/2-bh/2);
+    if(sel==='.nav'&&r.height>innerHeight*.6)y=Math.max(12,innerHeight/2-bh/2);
     box.style.left=x+'px';box.style.top=y+'px';$('[data-k=n]',box).focus()}
   box.onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k==='n')step(1);else if(k==='p')step(-1);else if(k==='x')end()};
   document.addEventListener('keydown',kd,true);addEventListener('resize',show);setTimeout(show,matchMedia('(max-width:760px)').matches?300:0)}
@@ -3456,7 +3490,7 @@ const ROUTE=(()=>{
   const adresse=()=>{if(LEGAL.ouverte())return'#/'+LEGAL.ouverte();if(studio())return'#/couverture';if(!P)return'';if($('.welcome'))return'#/livres';const e=element();return'#/'+VIEW+(e?'/'+encodeURIComponent(e[0]):'')};
   const lis=h=>{const m=/^#\/?([\p{L}-]+)(?:\/(.+))?$/u.exec(h||'');if(!m)return null;let s='';try{s=m[2]?decodeURIComponent(m[2]):''}catch(e){}return{v:m[1],s}};
   /* fil d'Ariane cliquable */
-  function fil(){const el=$('#crumbs');if(!el||!P)return;const e=element(),v=VIEWS[VIEW],L=[['#/projet',P.title]];
+  function fil(){titreTel();const el=$('#crumbs');if(!el||!P)return;const e=element(),v=VIEWS[VIEW],L=[['#/projet',P.title]];
     if(VIEW==='manuscrit'&&e){const x=findScene(e[0]);L.push(['#/manuscrit',x?x.c.title||'Chapitre':v.l])}else if(VIEW!=='projet'||e||studio())L.push(['#/'+VIEW,v.l]);
     if(studio())L.push(['','Couverture']);else if(e)L.push(['',e[1]]);else if(VIEW==='projet')L.push(['','Tableau de bord']);else L[L.length-1][0]='';
     el.innerHTML=L.map(([h,l],i)=>i<L.length-1?`<a href="${h}" title="${esc(l)}">${esc(l)}</a><span aria-hidden="true">›</span>`:`<span aria-current="page" title="${esc(l)}">${esc(l)}</span>`).join('')}
@@ -3498,7 +3532,7 @@ const EDITEUR={
   contact:'',
   get hebergeur(){let nouveau=false;try{nouveau=location.origin===new URL(DEMENAGEMENT.nouveau).origin}catch(e){}return HEBERGEURS[nouveau?'cloudflare':'github']}
 };
-const VERSION_APP='202612181657';
+const VERSION_APP='202612181745';
 const LEGAL=(()=>{let box=null,quoi='';
   const PAGES={mentions:['Mentions légales',()=>`
     <h2>Éditeur</h2><p>L’Atelier d’écriture est édité par <b>${esc(EDITEUR.nom)}</b>, à titre non professionnel.<br>Directeur de la publication : ${esc(EDITEUR.nom)}.<br>Contact : ${EDITEUR.contact?`<a href="mailto:${esc(EDITEUR.contact)}">${esc(EDITEUR.contact)}</a>`:'à venir'}.</p>
@@ -3585,7 +3619,7 @@ const VIEWS={
 const visibleViews=()=>Object.keys(VIEWS).filter(k=>!MODULES.some(([m])=>m===k)||modOn(k));
 function go(v){if(!VIEWS[v]||!visibleViews().includes(v))v='projet';if(VIEW==='manuscrit'&&_dirtyFromEd)flushEd();if(v!=='manuscrit'){stopRead();REV=null}hideTip();VIEW=v;
   $$('.nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.nav [data-grp]').forEach(b=>b.classList.toggle('on',VIEWS[v].g===b.dataset.grp));
-  $('#app').classList.toggle('rail',v==='manuscrit');if(v!=='manuscrit')['#topL','#topM','#topR'].forEach(q=>{const e=$(q);if(e)e.innerHTML=''});
+  tabActif();$('#app').classList.toggle('rail',v==='manuscrit');if(v!=='manuscrit')['#topL','#topM','#topR'].forEach(q=>{const e=$(q);if(e)e.innerHTML=''});
   const host=$('#view');host.innerHTML='<div class="view"></div>';VIEWS[v].f(host.firstChild);if(v!=='manuscrit'&&hlSupported())[...Object.values(TYPES).map(t=>t.hl),'hl-read','hl-focus'].forEach(h=>CSS.highlights.delete(h));ROUTE.maj()}
 function navHtml(){let h='',lg=null;const vis=visibleViews(),mini=P.settings.navMini;Object.entries(VIEWS).forEach(([k,v])=>{if(!vis.includes(k))return;if(v.g==='_'){h+='<div class="sp"></div>'}else if(v.g!==lg&&v.g){h+=`<div class="navg">${v.g}</div>`}lg=v.g;h+=`<button class="ni" data-v="${k}" data-tip="${v.l}" aria-label="${v.l}">${ic(v.i)}<span>${v.l}</span></button>`;if(k==='export')h+=`<button class="ni" data-act="couv" data-tip="Couverture" aria-label="Couverture">${ic('img')}<span>Couverture</span></button>`});h+=`<button class="ni" id="miniB" data-tip="${mini?'Agrandir le menu':'Réduire le menu'}" aria-label="${mini?'Agrandir le menu':'Réduire le menu'}">${ic('side')}<span>Réduire le menu</span></button><div class="navleg">${LEGAL.liens()}</div>`;return h}
 /* rail d'icônes (vue Manuscrit) : une icône par famille, libellé au survol et au focus, menu des pages de la famille */
@@ -3598,13 +3632,14 @@ function buildShell(){
   $('#app').className=P.settings.navMini?'mini':'';
   $('#app').innerHTML=`<nav class="nav" aria-label="Navigation"><div class="nhead"><button class="lg" id="navLogo" data-tip="Mes livres" aria-label="Mes livres">A</button><button class="nback" id="navHome">${ic('back','i s')}Mes livres</button></div>
    <button class="nbook" id="ptitle" data-tip="Changer de livre" aria-haspopup="menu"><b>${esc(P.title)}</b><span id="nmeta"></span></button><div id="navl">${navHtml()}</div><div id="navr">${railHtml()}</div></nav>
-  <div class="main"><header class="topbar"><button class="btn sm ic ghost" id="navB" aria-label="Menu">${ic('menu')}</button><span id="topL"></span><nav class="crumbs" id="crumbs" aria-label="Fil d’Ariane"></nav><span class="grow"></span><span id="sprint"></span>
+  <div class="main"><header class="topbar"><button class="btn sm ic ghost" id="navB" aria-label="Menu">${ic('menu')}</button><div class="ttl" id="ttl"></div><span id="topL"></span><nav class="crumbs" id="crumbs" aria-label="Fil d’Ariane"></nav><span class="grow"></span><span id="sprint"></span>
    <button class="searchbtn" id="pal">${ic('search','i s')}<span>Chercher, aller à…</span><kbd>Ctrl K</kbd></button>
    <button class="btn sm ic ghost" id="spr" data-tip="Sprint d’écriture">${ic('timer','i s')}</button><button class="btn sm ic ghost" id="qn" data-tip="Note rapide · Ctrl+Maj+N">${ic('note','i s')}</button>
    <span id="topM"></span><div class="etat"><div class="savestate" id="savestate" role="status" aria-live="polite"><i class="dot"></i><span>Enregistré</span></div><button class="ring" id="ring" aria-haspopup="dialog"></button></div><button class="bkp" id="bkp" hidden></button><span id="topR"></span><button class="syncst" id="syncst" hidden aria-label="Synchronisation Dropbox">${ic('cloud','i s')}</button></header>
-   <div id="banner"></div><main id="view"></main></div>`;
+   <div id="banner"></div><main id="view"></main><nav class="tabbar" id="tabbar" aria-label="Navigation principale">${[['ecrire','book','Écrire'],['construire','users','Construire'],['relire','scan','Relire'],['plus','trois','Plus']].map(([k,i,l])=>`<button data-tb="${k}">${ic(i)}<span>${l}</span></button>`).join('')}</nav></div>`;
   $('#navHome').onclick=$('#navLogo').onclick=()=>accueil();majNavLivre();
-  $('#navB').onclick=()=>document.body.classList.toggle('navopen');
+  $('#navB').onclick=()=>{if(TEL())return VIEW==='manuscrit'?feuilleClasseur():feuillePlus();document.body.classList.toggle('navopen')};
+  $('#tabbar').onclick=e=>{const b=e.target.closest('[data-tb]');if(!b)return;const k=b.dataset.tb;if(k==='ecrire'){fermeFeuille();go('manuscrit')}else if(k==='relire'){fermeFeuille();go('analyse')}else if(k==='construire')feuilleVues('Construire',visibleViews().filter(v=>VIEWS[v].g==='Construire'));else feuillePlus()};
   $('.nav').onclick=e=>{document.body.classList.remove('navopen');if(e.target.closest('#miniB')){P.settings.navMini=!P.settings.navMini;touch();buildShell();go(VIEW);return}if(e.target.closest('#navHome,#navLogo,#ptitle'))return;const gr=e.target.closest('[data-grp]');if(gr){const r=gr.getBoundingClientRect(),g=gr.dataset.grp,L=visibleViews().filter(k=>VIEWS[k].g===g).map(k=>({label:(k===VIEW?'✓ ':'')+VIEWS[k].l,icon:VIEWS[k].i,fn:()=>{if(document.body.classList.contains('focus'))toggleFocus(false);go(k)}}));if(g==='Suivre et publier')L.push({label:'Couverture',icon:'img',fn:()=>pickCover()});menu(r.right+8,r.top,L);return}if(e.target.closest('[data-act=couv]')){pickCover();return}const b=e.target.closest('[data-v]');if(b){if(document.body.classList.contains('focus'))toggleFocus(false);go(b.dataset.v)}};
   $('#pal').onclick=()=>palette();$('#spr').onclick=()=>startSprint();$('#qn').onclick=()=>quickNote();
   $('#ptitle').onclick=e=>projectMenu(e.currentTarget);
@@ -3725,6 +3760,7 @@ async function viewSettings(el){
    <div class="col" style="gap:16px"><label class="f">Genre du livre<select class="in" id="gen">${Object.entries(GENRES).map(([k,g])=>`<option value="${k}" ${P.genreKey===k?'selected':''}>${g.l}</option>`).join('')}</select><span class="h">Change la structure proposée, les courbes de tension, les tropes suggérés et les champs des fiches.</span></label>
     <label class="f"><span class="fl">${G('structure','Structure narrative')}</span><select class="in" id="str">${Object.entries(STRUCTS).map(([k,v])=>`<option value="${k}" ${P.structure===k?'selected':''}>${v.l}</option>`).join('')}</select></label>
     <div><b class="small" style="color:var(--ink2)">${G('tension','Courbes de tension')} suivies scène par scène</b><div id="trk" style="margin-top:8px"></div><button class="btn sm" id="addTr" style="margin-top:6px">${ic('plus','i s')}Ajouter une courbe</button></div>
+    <label class="chk"><input type="checkbox" data-s="barreHaut" ${s.barreHaut?'checked':''}>Sur téléphone, garder la barre d’outils en haut de la page<span class="h" style="display:block;font-size:13px;color:var(--texte-3)">À cocher si la barre se place mal au-dessus du clavier de ton téléphone.</span></label>
     <label class="chk"><input type="checkbox" data-s="gcd" ${s.gcd?'checked':''}>Afficher « Objectif · Obstacle · Issue » dans chaque scène${Gi('gcd')}</label>
     <button class="btn sm" id="cfS" style="align-self:flex-start">${ic('users','i s')}Personnaliser les fiches personnages</button></div>
    <div><b class="small" style="color:var(--ink2)">Espaces affichés dans le menu</b><p class="small muted" style="margin:4px 0 10px">Masque ce dont tu ne te sers pas pour garder un atelier épuré. Rien n’est supprimé.</p><div class="col" style="gap:9px">${MODULES.map(([k,l])=>`<label class="chk"><input type="checkbox" data-mod="${k}" ${modOn(k)?'checked':''}>${l}</label>`).join('')}</div></div></div></div>
@@ -3835,6 +3871,39 @@ async function welcome(){
   /* couvertures : l'image du Studio ou l'image choisie, chargée après coup */
   for(const p of list){const id=p.meta?.couvRendu||p.meta?.cover;if(!id)continue;tx('assets','readonly',s=>s.get(id)).then(a=>{if(a&&a.data)$$('[data-couv="'+p.id+'"]',w).forEach(e=>{e.style.backgroundImage='url('+a.data+')';e.classList.add('img')})}).catch(()=>{})}
 }
+
+/* ================== TÉLÉPHONE : onglets en bas, feuilles qui montent du bas ==================
+   Sous 760 px de large, le menu de gauche disparaît : quatre onglets en bas (Écrire, Construire, Relire, Plus) et des feuilles.
+   Dans le manuscrit, ☰ ouvre la feuille du classeur (Classeur, Fiche de scène, Notes). */
+const TEL=()=>matchMedia('(max-width:760px)').matches;
+function tabActif(){const g=VIEWS[VIEW]?.g,k=VIEW==='manuscrit'?'ecrire':g==='Construire'?'construire':VIEW==='analyse'?'relire':'plus';$$('#tabbar [data-tb]').forEach(b=>{const on=b.dataset.tb===k;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+/* titre de l'écran, au centre de la barre du haut */
+function titreTel(){const el=$('#ttl');if(!el||!P)return;const x=VIEW==='manuscrit'&&CUR&&findScene(CUR);el.innerHTML=x?`<b>${esc(x.s.title||'Scène')}</b><span>Chap. ${x.ci+1} · scène ${x.si+1} sur ${x.c.scenes.length}</span>`:`<b>${esc(VIEWS[VIEW].l)}</b><span>${esc(P.title)}</span>`}
+let _feuilleFin=[];
+function fermeFeuille(){_feuilleFin.splice(0).forEach(f=>{try{f()}catch(e){console.warn(e)}});$$('.feuille-ov').forEach(x=>x.remove())}
+function feuille(html,cls=''){fermeFeuille();const o=document.createElement('div');o.className='feuille-ov';o.innerHTML=`<div class="feuille ${cls}" role="dialog" aria-modal="true"><button class="fpoignee" aria-label="Fermer la feuille"></button>${html}</div>`;document.body.appendChild(o);
+  o.onclick=e=>{if(e.target===o||e.target.closest('.fpoignee'))fermeFeuille()};o.onkeydown=e=>{if(e.key==='Escape')fermeFeuille()};return o.firstChild}
+function feuilleListe(titre,items){const f=feuille(`<h2>${esc(titre)}</h2><div class="flist">${items.map((it,i)=>`<button data-i="${i}" class="${it.on?'on':''}" ${it.on?'aria-current="page"':''}>${ic(it.icon)}<span>${esc(it.label)}</span></button>`).join('')}</div>`);$$('[data-i]',f).forEach(b=>b.onclick=()=>{fermeFeuille();items[+b.dataset.i].fn()})}
+const feuilleVues=(titre,vues)=>feuilleListe(titre,vues.map(v=>({label:VIEWS[v].l,icon:VIEWS[v].i,on:v===VIEW,fn:()=>go(v)})));
+function feuillePlus(){const vis=visibleViews(),v=k=>vis.includes(k)?[{label:VIEWS[k].l,icon:VIEWS[k].i,on:k===VIEW,fn:()=>go(k)}]:[];
+  feuilleListe('Plus',[...v('projet'),...v('plan'),...v('notes'),...v('stats'),...v('export'),{label:'Couverture',icon:'img',fn:()=>pickCover()},...v('reglages'),{label:'Chercher dans le livre',icon:'search',fn:()=>palette()},{label:'Mes livres',icon:'back',fn:()=>accueil()}])}
+/* feuille du manuscrit : le classeur, la fiche de la scène ou ses notes. Les vrais panneaux y sont déplacés, puis remis à leur place à la fermeture. */
+function feuilleClasseur(onglet='classeur'){if(VIEW!=='manuscrit')return;flushEd();const S=allScenes(),povs=[...new Set(S.map(x=>x.s.pov).filter(Boolean))].map(charById).filter(Boolean);
+  const f=feuille(`<div class="fh"><div class="grow"><h2>${esc(P.title)}</h2><span class="small muted">${fmt(totalWords())} mots · ${plural(P.chapters.length,'chapitre')} · ${plural(S.length,'scène')}</span></div><button class="btn pri" id="fSc">${ic('plus','i s')}Scène</button></div>
+   <div class="seg" id="fSeg" role="group" aria-label="Contenu de la feuille">${[['classeur','Classeur'],['fiche','Fiche de scène'],['notes','Notes']].map(([k,l])=>`<button data-k="${k}" aria-pressed="false">${l}</button>`).join('')}</div><div class="fcorps" id="fCorps"></div>`,'haute');
+  const corps=$('#fCorps',f),rends=[];const rentre=()=>{rends.splice(0).forEach(r=>r())};_feuilleFin.push(rentre);
+  const emprunte=(q)=>{const el=$(q);if(!el)return;const p=el.parentNode,s=el.nextSibling;corps.appendChild(el);rends.push(()=>p.insertBefore(el,s&&s.parentNode===p?s:null))};
+  const montre=k=>{rentre();corps.innerHTML='';$$('#fSeg button',f).forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    if(k==='classeur'){emprunte('#tree');if(povs.length){const l=document.createElement('div');l.className='flegende';l.innerHTML=povs.map((c,i)=>`<span><i style="background:${c.color}"></i>${i?'de ':'Point de vue de '}${esc(c.name.split(/\s+/)[0])}</span>`).join('');corps.appendChild(l)}setTimeout(()=>$('#tree .trow.sel')?.scrollIntoView({block:'center'}),50)}
+    else if(k==='fiche'){if(ITAB==='versions')ITAB='scene';renderInsp();emprunte('#itabs');emprunte('#ipane')}
+    else{const d=document.createElement('div');d.className='ipane';corps.appendChild(d);const s=curS();if(s)inspNotes(d,s)}};
+  $('#fSeg',f).onclick=e=>{const b=e.target.closest('[data-k]');if(b)montre(b.dataset.k)};$('#fSc',f).onclick=()=>{fermeFeuille();addScene()};
+  corps.addEventListener('click',e=>{if(e.target.closest('[data-sc]')&&!e.target.closest('.more'))setTimeout(fermeFeuille,0)});montre(onglet)}
+/* la hauteur utile suit le clavier du téléphone : --vvh = hauteur réellement visible. La barre d'outils du manuscrit, posée en bas de cette hauteur,
+   se retrouve ainsi juste au-dessus du clavier, sans calcul de position. Si l'appareil ne donne pas cette hauteur, rien ne change (la barre reste en bas de l'écran). */
+(()=>{const vv=window.visualViewport,r=document.documentElement;let max=0;
+  const maj=()=>{const h=vv?vv.height:innerHeight;max=Math.max(max,h,innerHeight);r.style.setProperty('--vvh',Math.round(h)+'px');const clav=TEL()&&max-h>140;r.classList.toggle('clavier',clav);if(clav&&vv&&vv.offsetTop>0)scrollTo(0,0)};
+  maj();addEventListener('resize',maj);addEventListener('orientationchange',()=>{max=0;setTimeout(maj,350)});if(vv){vv.addEventListener('resize',maj);vv.addEventListener('scroll',maj)}})();
 
 /* ================== INSTALLATION (application web) ================== */
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));

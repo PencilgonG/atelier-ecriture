@@ -717,3 +717,33 @@ ul.aide{padding-left:20px;margin:0 0 12px;display:flex;flex-direction:column;gap
 .ilist .ii.doute{border-left:0}
 @media (max-width:1000px){.relg{grid-template-columns:minmax(0,1fr)}.relnav{position:static}.rel2{grid-template-columns:1fr}.rel2>div+div{border-left:0;border-top:1px solid var(--bordure)}}
 @media (max-width:760px){.rli{flex-direction:column;gap:10px}.rla{justify-content:flex-start}}
+
+/* ================== ÉTAPE 5 : TÉLÉPHONE ================== */
+.tabbar,.ttl{display:none}
+.feuille-ov{position:fixed;inset:0;z-index:130;background:#2e1a3666;display:flex;align-items:flex-end;animation:fi .15s}
+.feuille{width:100%;max-height:min(86%,calc(var(--vvh,100vh) - 40px));background:var(--surface);border-radius:20px 20px 0 0;box-shadow:var(--ombre);padding:6px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:sheet .22s var(--ease);overflow:hidden}
+.feuille.haute{height:86%}
+.fpoignee{align-self:center;width:44px;height:22px;border:0;background:none;padding:0;cursor:pointer;flex:none;position:relative}.fpoignee::after{content:'';position:absolute;left:2px;right:2px;top:9px;height:4px;border-radius:4px;background:var(--bordure-forte)}
+.feuille h2{font:700 22px/1.25 var(--serif)}.fh{display:flex;align-items:center;gap:12px}.feuille .seg{align-self:flex-start}
+.fcorps{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;margin:0 -8px}.fcorps .tree{padding:0 0 8px;overflow:visible;flex:none}.fcorps .trow{padding:11px 10px;font-size:16px}.fcorps .tabs{padding:0 8px}.fcorps .ipane{overflow:visible;flex:none;padding:14px 8px}
+.flegende{display:flex;gap:14px;flex-wrap:wrap;padding:12px 14px;font-size:13px;color:var(--texte-2)}.flegende i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.flist{display:flex;flex-direction:column;overflow:auto;margin:0 -6px}.flist button{display:flex;align-items:center;gap:14px;padding:13px 10px;border:0;background:none;text-align:left;font-size:16px;color:var(--encre);border-radius:var(--r-moyen)}.flist button svg{color:var(--texte-2)}.flist button.on{background:var(--surface-douce);font-weight:600;box-shadow:inset 3px 0 0 var(--accent-decor)}
+.telrel{display:flex;flex-direction:column;gap:16px;max-width:520px}.telrel .card{text-align:center;padding:28px 22px}.telrel .card svg{width:40px;height:40px;color:var(--progression);margin-bottom:8px}.telrel h2{font:700 20px/1.3 var(--serif);margin-bottom:10px}.telrel p{margin:0;color:var(--texte-2)}
+.telinfo{display:flex;gap:10px;align-items:flex-start;color:var(--info)}.telinfo svg{flex:none}.telinfo span{color:var(--encre)}.telrel .btn.pri{height:46px;justify-content:center}.telrel .lien{align-self:center;font-weight:500}
+@media (max-width:760px){
+  #app,#app.mini,#app.rail{height:var(--vvh,100vh)}.main{height:var(--vvh,100vh)}
+  .nav,#navov{display:none!important}
+  .tabbar{display:flex;flex:none;background:var(--surface);border-top:1px solid var(--bordure);padding:0 4px env(safe-area-inset-bottom)}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 7px;border:0;background:none;color:var(--texte-2);font-size:13px;cursor:pointer}.tabbar button.on{color:var(--accent);font-weight:600}
+  html.clavier .tabbar,body.focus .tabbar{display:none}
+  .topbar{gap:4px}.topbar .crumbs{display:none!important}#topL,#topM,#topR,.topbar #spr,.topbar .bkp,.topbar>.grow{display:none!important}
+  .ttl{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;text-align:center;line-height:1.25}.ttl b{font-weight:600;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ttl span{font-size:13px;color:var(--texte-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .etat{width:40px;justify-content:center}
+  /* manuscrit : la page, la ligne des mots, puis la barre d'outils tout en bas (donc juste au-dessus du clavier quand il est ouvert) */
+  #ms .edtools{order:3;align-self:stretch;margin:0;max-width:none;border:0;border-top:1px solid var(--bordure);border-radius:0;justify-content:space-between;padding:3px 8px}#ms .edtools .sep{display:none}#ms .edtools #plusB{gap:0;padding:0 10px}#ms .edtools #plusB .pl{display:none}#ms .edtools #plusB svg{width:20px;height:20px}
+  #ms .edfoot{order:2;padding:8px 16px;background:var(--fond)}
+  html.barre-haut #ms .edtools{order:0;border-top:0;border-bottom:1px solid var(--bordure)}
+  .page .crumb{display:none}.page{padding-top:18px}
+  .ms .binder,.ms .insp{display:none!important}
+}
+@media (max-width:760px){.feuille-ov{bottom:calc(58px + env(safe-area-inset-bottom))}html.clavier .feuille-ov{bottom:0}.tabbar [data-tb=plus] svg{stroke-width:3}.tabbar{position:relative;z-index:131}}
