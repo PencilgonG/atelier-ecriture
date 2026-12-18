@@ -56,6 +56,22 @@
   --r:var(--r-carte);--sh:none;--sh2:var(--ombre);
   --ef:var(--serif);--es:20px;--ew:720px;--elh:1.75;--ease:cubic-bezier(.2,.7,.2,1);
 }
+:root ::highlight(hl-spell){background-color:#fde4e4;text-decoration:underline solid #8a1f1f 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-gram){background-color:#fde4e4;text-decoration:underline solid #8a1f1f 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-err){background-color:#fde4e4;text-decoration:underline solid #8a1f1f 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-typo){background-color:#e9ecef;text-decoration:underline solid #3d4752 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-rep){background-color:#f7ecd6;text-decoration:underline solid #6b4a08 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-start){background-color:#f7ecd6;text-decoration:underline solid #6b4a08 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-long){background-color:#ece6f7;text-decoration:underline solid #45307a 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-adv){background-color:#f3e7f5;text-decoration:underline solid #5a2b6a 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-cli){background-color:#f3e7f5;text-decoration:underline solid #5a2b6a 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-filt){background-color:#f3e7f5;text-decoration:underline solid #5a2b6a 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-pass){background-color:#f3e7f5;text-decoration:underline solid #5a2b6a 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-adj){background-color:#f3e7f5;text-decoration:underline solid #5a2b6a 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-weak){background-color:#f8e6d8;text-decoration:underline solid #7a3d14 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-doute){background-color:#f1f6fa;text-decoration:underline dotted #1d5f8a 2px;text-decoration-skip-ink:none}
+:root ::highlight(hl-focus){background-color:#d6456a55}
+:root ::highlight(hl-read){background-color:#1d5f8a33}
 :root[data-theme=dark] ::highlight(hl-spell){background-color:#4a1f22;text-decoration:underline solid #ffb4ab 2px;text-decoration-skip-ink:none}
 :root[data-theme=dark] ::highlight(hl-gram){background-color:#4a1f22;text-decoration:underline solid #ffb4ab 2px;text-decoration-skip-ink:none}
 :root[data-theme=dark] ::highlight(hl-err){background-color:#4a1f22;text-decoration:underline solid #ffb4ab 2px;text-decoration-skip-ink:none}
@@ -3295,7 +3311,7 @@ const EDITEUR={
   contact:'',
   get hebergeur(){let nouveau=false;try{nouveau=location.origin===new URL(DEMENAGEMENT.nouveau).origin}catch(e){}return HEBERGEURS[nouveau?'cloudflare':'github']}
 };
-const VERSION_APP='202612181547';
+const VERSION_APP='202612181553';
 const LEGAL=(()=>{let box=null,quoi='';
   const PAGES={mentions:['Mentions légales',()=>`
     <h2>Éditeur</h2><p>L’Atelier d’écriture est édité par <b>${esc(EDITEUR.nom)}</b>, à titre non professionnel.<br>Directeur de la publication : ${esc(EDITEUR.nom)}.<br>Contact : ${EDITEUR.contact?`<a href="mailto:${esc(EDITEUR.contact)}">${esc(EDITEUR.contact)}</a>`:'à venir'}.</p>

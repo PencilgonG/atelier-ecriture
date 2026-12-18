@@ -34,6 +34,13 @@ async def principal(p, b):
         diff = {k: (v, lus[k]) for k, v in J[nom].items() if lus[k].lower() != v}
         verifie(f'thème {nom} : jetons identiques au fichier de design', not diff, diff)
         decor = J[nom]['accent-decor']
+        # surlignages du correcteur dans le texte : fond du badge, souligné de 2 px de la couleur du texte du badge ; pointillé pour « À vérifier »
+        await pg.evaluate("go('manuscrit')")
+        await pg.wait_for_selector('#ed')
+        hl = await pg.evaluate("""()=>Object.fromEntries(Object.entries(TYPES).map(([k,t])=>{const s=getComputedStyle(document.querySelector('#ed'),'::highlight('+t.hl+')');return[k,[t.b,s.backgroundColor,s.textDecorationColor,s.textDecorationStyle,s.textDecorationLine]]}))""")
+        rgb = lambda h: 'rgb(%d, %d, %d)' % tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+        faux = {k: v for k, v in hl.items() if v[1] != rgb(J[nom]['b-%s-f' % v[0]]) or v[2] != rgb(J[nom]['b-%s-t' % v[0]]) or v[3] != ('dotted' if k == 'doute' else 'solid') or 'underline' not in v[4]}
+        verifie(f'thème {nom} : les {len(hl)} surlignages du correcteur ont la teinte de leur badge', len(hl) == 14 and not faux, faux)
         for v in VUES:
             await pg.evaluate(f"go('{v}')")
             await pg.wait_for_timeout(350 if v != 'analyse' else 2500)
