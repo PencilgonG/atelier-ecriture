@@ -21,7 +21,7 @@ function cardModal(s,done){modal(`<h2>Scène</h2><div class="col"><label class="
 let CH_SEL=null;
 function newCharacter(name){const c={id:uid('h'),name:name||'Nouveau personnage',aliases:'',role:'Secondaire',color:COLORS[P.characters.length%COLORS.length],cf:{}};P.characters.push(c);touch();return c}
 function mentionsByChapter(c){const forms=[c.name.split(/\s+/)[0],...(c.aliases||'').split(/[,;]/).map(x=>x.trim())].filter(x=>x&&x.length>1).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(!forms.length)return P.chapters.map(()=>0);const re=new RegExp('(?<![\\p{L}])(?:'+forms.join('|')+')(?![\\p{L}])','gu');return P.chapters.map(ch=>ch.scenes.reduce((a,s)=>a+((sceneText(s).match(re)||[]).length),0))}
-function viewCharacters(el){
+function viewCharacters(el){setTimeout(()=>ROUTE.maj(),0);
   if(CH_SEL&&!charById(CH_SEL))CH_SEL=null;
   if(CH_SEL)return charDetail(el,charById(CH_SEL));
   const heat=P.characters.map(c=>({c,m:mentionsByChapter(c)}));const mx=Math.max(1,...heat.flatMap(h=>h.m));
@@ -100,7 +100,7 @@ function forceGraph(svg,el){
 
 /* ================== UNIVERS ================== */
 let W_SEL=null,W_Q='';
-function viewWorld(el){
+function viewWorld(el){setTimeout(()=>ROUTE.maj(),0);
   const items=P.world.filter(w=>!W_Q||(w.name+' '+(w.desc||'')).toLowerCase().includes(W_Q.toLowerCase()));
   if(W_SEL&&!P.world.find(w=>w.id===W_SEL))W_SEL=null;
   const w=P.world.find(x=>x.id===W_SEL);
@@ -257,7 +257,7 @@ async function cohRun(){const key=AN.key;if(AN.cohK===key)return;AN.cohK=key;
   const fiches=[...P.characters.flatMap(c=>[c.name,...String(c.aliases||'').split(',')]),...P.world.map(x=>x.name)].filter(Boolean).map(String);
   const U=allScenes().map(x=>({id:x.s.id,paras:sceneParas(x.s)}));let C;try{C=await COH.analyse(U,{noms:fiches,morph:GL.on()?GL.morph:null})}catch(e){console.error(e);C={noms:[],temps:null,rares:[],graphies:[]}}
   AN.cohK='';if(AN.key!==key)return;C.key=key;AN.coh=C;if(VIEW==='analyse'&&AN.tab==='coh')anBody()}
-function anBody(){
+function anBody(){ROUTE.fil();if(VIEW==='analyse')ROUTE.maj();
   const R=AN.R,bx=$('#abody');if(!R||!bx)return;const k=1000/Math.max(1,R.words);
   if(!R.words){bx.innerHTML='<div class="card empty"><b>Pas encore de texte à relire</b>Écris quelques paragraphes dans le manuscrit.</div>';return}
   const by=t=>R.issues.filter(i=>i.t===t&&!i.minor);

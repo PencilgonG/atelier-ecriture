@@ -1,15 +1,15 @@
 :root{
   color-scheme:light;
-  --bg:#f6f5f8;--panel:#fff;--panel2:#f8f7fa;--side:#fbfafc;--ink:#221a26;--ink2:#5f5666;--ink3:#948b9a;--line:#ebe7ee;--line2:#ddd7e2;
+  --bg:#f6f5f8;--panel:#fff;--panel2:#f8f7fa;--side:#fbfafc;--ink:#221a26;--ink2:#5f5666;--ink3:#736a79;--line:#ebe7ee;--line2:#ddd7e2;
   --plum:#2e1a36;--plum2:#4b2d57;--acc:#d6456a;--acc-s:#fbecf0;--acc-ink:#b8325a;--gold:#c98a12;--gold-s:#fbf2de;--teal:#1a8a7a;--teal-s:#e1f3ef;--blue:#3b6fd4;--blue-s:#e7eefb;
   --paper:#fff;--paper-ink:#1f1922;
   --ui:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'Literata',Georgia,'Times New Roman',serif;
   --r:12px;--sh:0 1px 2px rgba(40,20,50,.04),0 2px 10px rgba(40,20,50,.04);--sh2:0 18px 50px rgba(40,20,50,.2);
   --ef:var(--serif);--es:19px;--ew:720px;--elh:1.75;--ease:cubic-bezier(.2,.7,.2,1);
 }
-:root[data-theme=dark]{color-scheme:dark;--bg:#141116;--panel:#1c181f;--panel2:#221d26;--side:#18151b;--ink:#eee8f1;--ink2:#b7adbd;--ink3:#857b8b;--line:#2d2731;--line2:#3d3543;--plum:#e8dcee;--plum2:#a98bb7;--acc:#e5688a;--acc-s:#3a1f29;--acc-ink:#f08aa6;--gold-s:#352a14;--teal-s:#16302c;--blue-s:#1b2640;--paper:#1a161d;--paper-ink:#e9e3ec}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141116;--panel:#1c181f;--panel2:#221d26;--side:#18151b;--ink:#eee8f1;--ink2:#b7adbd;--ink3:#9a909f;--line:#2d2731;--line2:#3d3543;--plum:#e8dcee;--plum2:#a98bb7;--acc:#e5688a;--acc-s:#3a1f29;--acc-ink:#f08aa6;--gold-s:#352a14;--teal-s:#16302c;--blue-s:#1b2640;--paper:#1a161d;--paper-ink:#e9e3ec}
 :root[data-theme=dark] .btn.dark{color:#1c181f}
-:root[data-theme=sepia]{--bg:#efe9dd;--panel:#fbf7ee;--panel2:#f5efe2;--side:#f7f2e7;--ink:#2e2519;--ink2:#6a5b47;--ink3:#988870;--line:#e5dccb;--line2:#d6c9b0;--paper:#f9f3e6;--paper-ink:#2b2217;--acc-s:#f6e3dc}
+:root[data-theme=sepia]{--bg:#efe9dd;--panel:#fbf7ee;--panel2:#f5efe2;--side:#f7f2e7;--ink:#2e2519;--ink2:#6a5b47;--ink3:#74654d;--line:#e5dccb;--line2:#d6c9b0;--paper:#f9f3e6;--paper-ink:#2b2217;--acc-s:#f6e3dc}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -55,14 +55,20 @@ svg.i.s{width:16px;height:16px}
 .main{display:flex;flex-direction:column;min-height:0;height:100vh}
 .topbar{height:56px;display:flex;align-items:center;gap:12px;padding:0 18px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
 .topbar .ptitle{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;padding:0 8px}
-.crumbs{color:var(--ink3);white-space:nowrap;font-size:13.5px}
+.crumbs{color:var(--ink3);white-space:nowrap;font-size:13.5px;display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden}.crumbs a{color:var(--ink3);text-decoration:none;border-radius:6px;padding:2px 3px}.crumbs a:hover{color:var(--ink);text-decoration:underline}.crumbs span[aria-current]{color:var(--ink2);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .savestate{font-size:12.5px;color:var(--ink3);display:flex;align-items:center;gap:6px;white-space:nowrap}
 .savestate .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);transition:background .3s}
 .savestate.busy .dot{background:var(--gold);animation:pulse 1s infinite}.savestate.err .dot{background:var(--acc)}
 @keyframes pulse{50%{opacity:.35}}
 .searchbtn{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink3);cursor:pointer;min-width:240px}
 .searchbtn:hover{border-color:var(--line2);color:var(--ink2)}
-.ring{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);white-space:nowrap;cursor:default}
+.ring{display:flex;align-items:center;gap:8px;font:inherit;font-size:12.5px;color:var(--ink2);white-space:nowrap;cursor:pointer;border:0;background:none;padding:4px 8px;border-radius:10px}.ring:hover{background:var(--panel2)}
+.bkp{display:flex;align-items:center;gap:6px;font:inherit;font-size:12px;color:var(--ink3);white-space:nowrap;cursor:pointer;border:1px solid var(--line);background:none;padding:4px 10px;border-radius:99px}.bkp[hidden]{display:none}.bkp:hover{color:var(--ink);border-color:var(--line2)}.bkp.vieux{color:var(--ink2);border-color:var(--line2)}.bkp.alerte{color:var(--acc-ink);border-color:var(--acc);background:var(--acc-s)}
+.navleg{font-size:11.5px;color:var(--ink3);padding:8px 10px 2px;white-space:nowrap}.navleg a,.wleg a{color:inherit}.mini .navleg{display:none}.wleg{color:var(--ink3);margin-top:18px}
+.bkpnote{position:fixed;z-index:60;max-width:300px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--sh2);padding:12px 14px;font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:10px;animation:fi .2s}
+.kpi.clic{cursor:pointer}.kpi.clic:hover{border-color:var(--line2)}
+.sommaire{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.sommaire .chip{cursor:pointer;font:inherit;font-size:12.5px}.card.vise{outline:2px solid var(--acc);outline-offset:2px}
+.legal{position:fixed;inset:0;z-index:96;background:var(--bg);overflow:auto;outline:0}.lg-in{max-width:720px;margin:0 auto;padding:28px 22px 60px;line-height:1.65}.lg-in h1{font:700 30px/1.2 var(--serif);margin:18px 0 6px}.lg-in h2{font-size:16px;margin:26px 0 6px}.lg-in p,.lg-in ul{margin:0 0 10px;color:var(--ink2)}.lg-in ul{padding-left:20px}.lg-in li{margin-bottom:5px}.lg-in a{color:var(--acc-ink)}.lg-p{margin-top:30px!important;color:var(--ink3)!important}
 .ring svg{width:28px;height:28px}
 .ring svg circle:last-child{transition:stroke-dasharray .6s var(--ease)}
 #view{flex:1;min-height:0;position:relative}
@@ -335,7 +341,9 @@ body.focus .focusx{display:flex}
 .povstrip{display:flex;height:24px;border-radius:8px;overflow:hidden;gap:1px}
 .povstrip i{flex-grow:1;min-width:3px;cursor:pointer}
 
-.anav{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin-bottom:18px;border-bottom:1px solid var(--line)}
+/* onglets : tous visibles, sur deux lignes s'il le faut ; sur petit écran, défilement avec un fondu qui montre qu'il y a une suite */
+.anav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line)}
+@media(max-width:760px){.anav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);padding-right:30px}.bkp span{display:none}.crumbs a,.crumbs span[aria-hidden]{display:none}}
 .anav button{flex:none;border:0;background:none;padding:10px 12px;cursor:pointer;color:var(--ink3);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .anav button:hover{color:var(--ink2)}
 .anav button.on{color:var(--ink);border-bottom-color:var(--acc)}

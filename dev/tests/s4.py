@@ -28,8 +28,12 @@ async def principal(p, b):
     verifie('appel de note inséré', await pg.evaluate("$$('#ed sup.fn').length") == 1)
     verifie('texte de la note enregistré', 'construit en 1972' in await pg.evaluate("JSON.stringify(curS().fns)"))
 
-    # correction typographique puis annulation
+    # correction typographique puis annulation (le livre d'exemple est désormais sans défaut : on en tape un)
     await pg.click('#ed p')
+    await pg.keyboard.press('Control+End')
+    await pg.evaluate("document.execCommand('insertText',false,\" Elle l'avait dit.\")")
+    await pg.wait_for_timeout(300)
+    verifie('apostrophe droite tapée', await pg.evaluate("$('#ed').textContent.includes(\"l'avait dit\")"))
     await pg.evaluate("fixTypoScene()")
     await pg.wait_for_timeout(500)
     verifie('typographie corrigée', await pg.evaluate("$('#ed').textContent.includes('l’avait')"))

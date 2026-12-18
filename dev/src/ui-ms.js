@@ -111,7 +111,7 @@ function splitScene(){const ed=$('#ed');const sel=getSelection();if(!ed||!sel.ra
   const after=[];let n=blk;while(n){after.push(n.outerHTML||'');const nx=n.nextSibling;n.remove();n=nx}
   s.html=cleanHtml(ed.innerHTML);s._c=null;const ns=Object.assign(newScene((s.title||'Scène')+' (suite)',s.status),{html:cleanHtml(after.join('')),chars:[...s.chars],pov:s.pov,tk:{...s.tk}});c.scenes.splice(c.scenes.indexOf(s)+1,0,ns);touch();openScene(ns.id);toast('Scène coupée en deux.')}
 function rerender(){if(VIEW==='manuscrit'){if(!CUR||!findScene(CUR))CUR=allScenes()[0]?.s.id;renderBinder();renderEditor();renderInsp()}else go(VIEW)}
-function openScene(id){if(_dirtyFromEd)flushEd();stopReview();stopRead();const sc=$('#edscroll');if(sc&&CUR)UI.scroll[CUR]=sc.scrollTop;CUR=id;P.meta.lastScene=id;const ch=chOf(id);if(ch)UI.closed.delete(ch.id);if(VIEW!=='manuscrit'){go('manuscrit');return}renderBinder();renderEditor();renderInsp()}
+function openScene(id){setTimeout(()=>ROUTE.maj(),0);if(_dirtyFromEd)flushEd();stopReview();stopRead();const sc=$('#edscroll');if(sc&&CUR)UI.scroll[CUR]=sc.scrollTop;CUR=id;P.meta.lastScene=id;const ch=chOf(id);if(ch)UI.closed.delete(ch.id);if(VIEW!=='manuscrit'){go('manuscrit');return}renderBinder();renderEditor();renderInsp()}
 
 /* ---------- éditeur ---------- */
 function cleanHtml(h){return h.replace(/ class="(?:cur)?"/g,'').replace(/(class="[^"]*?)\s*\bcur\b/g,'$1').replace(/(<span class="cm) on"/g,'$1"').replace(/<p><br><\/p>$/,'').replace(/ style="[^"]*"/g,'').replace(/<img[^>]*>/g,'<img alt="">')}
