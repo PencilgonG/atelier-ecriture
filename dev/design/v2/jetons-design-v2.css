@@ -1,0 +1,44 @@
+/* Atelier d'écriture : jetons du système de design v2 (Claude Design, validé le 18/12/2026).
+   Valeurs recopiées des planches « Fondations » et « Composants » ; contrastes recalculés par l'examinateur. */
+:root, [data-theme="clair"] {
+  --fond:#faf7f4; --surface:#ffffff; --surface-douce:#f3eef0; --bordure:#e6ded6;
+  --encre:#2e1a36; --texte-2:#4a3d52; --texte-3:#5e5266;
+  --accent:#b8325a; --texte-sur-accent:#ffffff; --accent-decor:#d6456a; /* décor seulement, jamais de texte */
+  --succes:#1f7a5c; --danger:#b3261e; --avertissement:#8a5a00; --info:#1d5f8a;
+  --progression:#6b4fa0; --piste:#efe7ea;
+  --b-ortho-t:#8a1f1f; --b-ortho-f:#fde4e4;   --b-verif-t:#1d5f8a; --b-verif-f:#f1f6fa;
+  --b-variante-t:#4a4535; --b-variante-f:#ebe6d8; --b-typo-t:#3d4752; --b-typo-f:#e9ecef;
+  --b-repet-t:#6b4a08; --b-repet-f:#f7ecd6;   --b-style-t:#5a2b6a; --b-style-f:#f3e7f5;
+  --b-vocab-t:#7a3d14; --b-vocab-f:#f8e6d8;   --b-rythme-t:#45307a; --b-rythme-f:#ece6f7;
+  --b-dialog-t:#155e63; --b-dialog-f:#ddf0f0; --b-coher-t:#1f4a66; --b-coher-f:#e2eef6;
+  --b-voix-t:#7a1f3d; --b-voix-f:#fbe4ea;
+}
+[data-theme="sombre"] {
+  --fond:#1a1320; --surface:#231a2b; --surface-douce:#2d2236; --bordure:#3e3148;
+  --encre:#f1eaf2; --texte-2:#d2c6d6; --texte-3:#b3a6ba;
+  --accent:#f2899f; --texte-sur-accent:#1a1320; --accent-decor:#e0587d;
+  --succes:#5fc39a; --danger:#ff8a80; --avertissement:#f0b54a; --info:#7cc0ef;
+  --progression:#b79cf0; --piste:#3e3148;
+  --b-ortho-t:#ffb4ab; --b-ortho-f:#4a1f22;   --b-verif-t:#9fd0f5; --b-verif-f:#1a2633;
+  --b-variante-t:#d8d0b8; --b-variante-f:#36322a; --b-typo-t:#cfd6de; --b-typo-f:#2c333b;
+  --b-repet-t:#f0c97a; --b-repet-f:#3f3016;   --b-style-t:#e6b8f0; --b-style-f:#3a2342;
+  --b-vocab-t:#f5b98a; --b-vocab-f:#43281a;   --b-rythme-t:#c9b8f5; --b-rythme-f:#2e2650;
+  --b-dialog-t:#8fd8de; --b-dialog-f:#173a3f; --b-coher-t:#a6cfee; --b-coher-f:#1c3245;
+  --b-voix-t:#f5a8c0; --b-voix-f:#45202e;
+}
+[data-theme="sepia"] {
+  --fond:#f4ecdf; --surface:#fbf6ee; --surface-douce:#ede3d3; --bordure:#ddcfb9;
+  --encre:#3b2a1f; --texte-2:#5a4637; --texte-3:#6b5646;
+  --accent:#a8324f; --texte-sur-accent:#ffffff; --accent-decor:#c9506e;
+  --succes:#2f6b4f; --danger:#a3261d; --avertissement:#7a5000; --info:#1f5a80;
+  --progression:#62488f; --piste:#e4d8c6;
+  --b-ortho-t:#7f1d18; --b-ortho-f:#f5d9d0;   --b-verif-t:#1f5a80; --b-verif-f:#f7f3ea;
+  --b-variante-t:#463f2c; --b-variante-f:#e3dac3; --b-typo-t:#3a4048; --b-typo-f:#e2ddd2;
+  --b-repet-t:#5f4106; --b-repet-f:#eedcb8;   --b-style-t:#542663; --b-style-f:#ecdbe2;
+  --b-vocab-t:#6e3410; --b-vocab-f:#efd6c2;   --b-rythme-t:#402c70; --b-rythme-f:#e3dbe8;
+  --b-dialog-t:#0e4f58; --b-dialog-f:#d6e9e3; --b-coher-t:#1d4560; --b-coher-f:#dbe3e3;
+  --b-voix-t:#6e1b37; --b-voix-f:#f0d6d8;
+}
+/* Espacements --e-1..7 : 4 8 12 16 24 32 48. Arrondis : petit 8, moyen 10, carte 14, pilule 999.
+   Ombre unique (menus, feuilles) : 0 8px 24px rgba(46,26,54,.12). Texte jamais sous 13 px.
+   Literata : livre et titres ; DM Sans : outil. Manuscrit 20/1.75, réglable 16 à 24 px. */

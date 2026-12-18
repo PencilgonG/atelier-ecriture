@@ -91,7 +91,7 @@ function catFine(i){
   if(/pleo|_bs_|_loc_|tournure|locution/i.test(r+m))return'impropriété';if(/typo|virg|esp|num|guill/i.test(r))return'typographie';return'orthographe'}
 const catOf=i=>CATFINE[catFine(i)]||'orthographe';
 const catVisible=i=>['gram','spell','err'].includes(i.t);
-const catTag=i=>i.t==='doute'?'<span class="tag">À vérifier</span>':catVisible(i)?`<span class="tag">${CATS[catOf(i)][0]}</span>`:'';
+const catTag=i=>i.t==='doute'?badge('verif'):catVisible(i)?badge(catOf(i)==='variante'?'variante':catOf(i)==='typographie'?'typo':'ortho',CATS[catOf(i)][0]):'';
 /* courte explication : celle de la règle, complétée par celle de la catégorie quand elle ne dit presque rien */
 const explique=i=>i.t==='spell'?'Mot absent du dictionnaire : faute de frappe, nom propre ou mot rare.':catOf(i)==='homophones'&&(catVisible(i)||i.t==='doute')?i.msg+((i.msg||'').length<90&&astuce(i)?(/[.!?…]$/.test(i.msg)?' ':'. ')+astuce(i):''):catVisible(i)&&(i.msg||'').length<45&&i.rule!=='doublon'?i.msg.replace(/([^.!?])$/,'$1.')+' '+CATS[catOf(i)][1]:i.msg;
 /* titre et conseil : toujours séparés par une ponctuation */

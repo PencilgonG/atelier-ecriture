@@ -145,10 +145,10 @@ async function viewSettings(el){
     <label class="chk"><input type="checkbox" data-s="gcd" ${s.gcd?'checked':''}>Afficher « Objectif · Obstacle · Issue » dans chaque scène${Gi('gcd')}</label>
     <button class="btn sm" id="cfS" style="align-self:flex-start">${ic('users','i s')}Personnaliser les fiches personnages</button></div>
    <div><b class="small" style="color:var(--ink2)">Espaces affichés dans le menu</b><p class="small muted" style="margin:4px 0 10px">Masque ce dont tu ne te sers pas pour garder un atelier épuré. Rien n’est supprimé.</p><div class="col" style="gap:9px">${MODULES.map(([k,l])=>`<label class="chk"><input type="checkbox" data-mod="${k}" ${modOn(k)?'checked':''}>${l}</label>`).join('')}</div></div></div></div>
-  <div class="grid2 sect"><div class="card"><h3>Apparence de l’éditeur</h3><div class="fgrid">
-   <label class="f full">Thème<div class="seg" id="th">${[['light','Clair'],['sepia','Sépia'],['dark','Sombre'],['auto','Comme le système']].map(([k,l])=>`<button data-t="${k}" class="${s.theme===k?'on':''}">${l}</button>`).join('')}</div></label>
+  <div class="grid2 sect"><div class="card"><h3>Apparence</h3><div class="fgrid">
+   <label class="f full">Thème<div class="seg" id="th" role="group" aria-label="Thème">${[['light','Clair'],['sepia','Sépia'],['dark','Sombre'],['auto','Comme le système']].map(([k,l])=>`<button data-t="${k}" class="${s.theme===k?'on':''}">${l}</button>`).join('')}</div></label>
    <label class="f">Police<select class="in" data-s="font">${fonts.map(f=>`<option ${s.font===f?'selected':''} style="font-family:'${f}'">${f}</option>`).join('')}</select></label>
-   <label class="f">Taille du texte · <output>${s.fontSize} px</output><input type="range" min="14" max="28" data-s="fontSize" value="${s.fontSize}"></label>
+   <label class="f">Taille du texte · <output>${s.fontSize} px</output><input type="range" min="16" max="24" data-s="fontSize" value="${Math.min(24,Math.max(16,s.fontSize))}"></label>
    <label class="f">Largeur de la page · <output>${s.width} px</output><input type="range" min="520" max="1100" step="20" data-s="width" value="${s.width}"></label>
    <label class="f">Interligne · <output>${String(s.lh).replace('.',',')}</output><input type="range" min="1.3" max="2.4" step=".05" data-s="lh" value="${s.lh}"></label>
    <label class="chk"><input type="checkbox" data-s="indent" ${s.indent?'checked':''}>Alinéas (retrait de première ligne)</label><label class="chk"><input type="checkbox" data-s="justify" ${s.justify?'checked':''}>Texte justifié</label></div></div>

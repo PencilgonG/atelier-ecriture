@@ -3,10 +3,6 @@ pages légales, signalement, petits défauts (bouton principal unique, onglets, 
 from commun import *
 
 H = "location.hash"
-CONTRASTE = """()=>{const lum=c=>{const v=c.match(/[\\d.]+/g).slice(0,3).map(x=>x/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},
-  fond=e=>{for(;e;e=e.parentElement){const b=getComputedStyle(e).backgroundColor,m=b.match(/[\\d.]+/g);if(m&&(m.length<4||+m[3]>.95))return b}return'rgb(255,255,255)'},pire=[];
-  for(const e of document.querySelectorAll('#app *')){if(!e.childNodes.length||![...e.childNodes].some(n=>n.nodeType===3&&n.data.trim().length>1))continue;const s=getComputedStyle(e);if(s.visibility==='hidden'||s.display==='none'||!e.getClientRects().length||+s.opacity<1||e.closest('[disabled],.cover,.kpi.hl,.btn.pri,.btn.dark,.on,.tag,.stb,.sprint,.excard .fmt'))continue;
-    if(parseFloat(s.fontSize)>=18)continue;const a=lum(s.color),b=lum(fond(e)),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(r<4.5)pire.push(r.toFixed(2)+' '+e.textContent.trim().slice(0,30))}return pire.slice(0,6)}"""
 
 
 async def principal(p, b):
@@ -94,7 +90,7 @@ async def principal(p, b):
     # Couverture : menu, tableau de bord, export ; adresse et retour
     await pg.click('.nav [data-act=couv]')
     await pg.wait_for_function("typeof STUDIO!=='undefined'&&STUDIO.ouvert()", timeout=30000)
-    verifie('entrée « Couverture » du menu : ouvre le Studio, avec son adresse', await pg.evaluate(H) == '#/couverture' and 'Suivre et publier' in await pg.inner_text('.nav'))
+    verifie('entrée « Couverture » du menu : ouvre le Studio, avec son adresse', await pg.evaluate(H) == '#/couverture' and 'suivre et publier' in (await pg.inner_text('.nav')).lower())
     await pg.evaluate("history.back()")
     await pg.wait_for_function('!STUDIO.ouvert()')
     verifie('retour : ferme le Studio, revient à la relecture', await pg.evaluate("VIEW==='analyse'&&location.hash.startsWith('#/analyse')"), await pg.evaluate(H))

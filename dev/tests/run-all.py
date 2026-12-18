@@ -35,6 +35,7 @@ TESTS = [  # (fichier, arguments)
     ('copie.py', []),
     ('demenage.py', []),
     ('navigation.py', []),
+    ('design.py', []),
     ('studio-calc.js', []),
     ('studio.py', []),
     ('synonymes.py', []),

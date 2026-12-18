@@ -23,7 +23,7 @@ async def principal(p, b):
     verifie('boutons par catégorie avec leur nombre', all(n.get(c) for c in ('homophones', 'accords', 'participes', 'orthographe', 'negation')), n)
     verifie('« Tout » = somme des catégories', n[''] == sum(v for k, v in n.items() if k), n[''])
     await pg.click('#cats [data-cat=homophones]')
-    tags = await pg.evaluate("$$('#abody .ilist .ii .tag').map(x=>x.textContent)")
+    tags = await pg.evaluate("$$('#abody .ilist .ii .bdg .l').map(x=>x.textContent)")
     verifie('le filtre ne garde que la catégorie', len(tags) == n['homophones'] and set(tags) == {'Homophones'}, tags)
     vides = await pg.evaluate("AN.R.issues.filter(i=>catVisible(i)&&!(explique(i)||'').trim()).length")
     verifie('chaque remarque a une explication', vides == 0, vides)
@@ -46,7 +46,7 @@ async def principal(p, b):
     await pg.mouse.move(*pos)
     await pg.wait_for_timeout(200)
     tip = await pg.evaluate("$('#tip').textContent")
-    verifie('infobulle : catégorie et explication', tip.startswith('Homophones') and len(tip) > 40, tip)
+    verifie('infobulle : catégorie et explication', tip.lstrip('✕ ').startswith('Homophones') and len(tip) > 40, tip)
     verifie('aucune erreur JavaScript', not erreurs, erreurs[:5] or '')
 
 lance(principal)

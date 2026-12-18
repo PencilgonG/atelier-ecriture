@@ -41,7 +41,7 @@ let P=null; // projet courant
 const STATUS=[{k:'idee',l:'Idée'},{k:'brouillon',l:'Brouillon'},{k:'revision',l:'En révision'},{k:'fini',l:'Terminé'}];
 const ROLES=['Protagoniste','Narrateur·rice','Intérêt amoureux','Antagoniste','Allié·e','Ami·e proche','Rival·e','Mentor','Famille','Secondaire','Figurant'];
 const WORLD_CATS=['Lieu','Groupe / organisation','Institution','Objet','Histoire / passé','Règle du monde','Culture / coutume','Glossaire','Autre'];
-const EVENT_TYPES=[{k:'cle',l:'Événement clé',c:'#d6456a'},{k:'rdv',l:'Rendez-vous / rencontre',c:'#c98a12'},{k:'quotidien',l:'Vie quotidienne',c:'#3b6fd4'},{k:'fete',l:'Fête / célébration',c:'#8a4fb0'},{k:'voyage',l:'Voyage / pause',c:'#1a8a7a'},{k:'passe',l:'Passé (avant le récit)',c:'#7a6f80'},{k:'autre',l:'Autre',c:'#607d8b'}];
+const EVENT_TYPES=[{k:'cle',l:'Événement clé',c:'#b8325a'},{k:'rdv',l:'Rendez-vous / rencontre',c:'#c98a12'},{k:'quotidien',l:'Vie quotidienne',c:'#3b6fd4'},{k:'fete',l:'Fête / célébration',c:'#8a4fb0'},{k:'voyage',l:'Voyage / pause',c:'#1a8a7a'},{k:'passe',l:'Passé (avant le récit)',c:'#7a6f80'},{k:'autre',l:'Autre',c:'#607d8b'}];
 const REL_TYPES=[{k:'amour',l:'Amour / attirance',c:'#d6456a'},{k:'amitie',l:'Amitié',c:'#1a8a7a'},{k:'rivalite',l:'Rivalité',c:'#d07a2a'},{k:'famille',l:'Famille',c:'#3b6fd4'},{k:'allie',l:'Alliance',c:'#c98a12'},{k:'ex',l:'Ex',c:'#8a4fb0'},{k:'conflit',l:'Conflit / ennemi',c:'#b8322e'},{k:'mentor',l:'Mentor',c:'#4a5a66'},{k:'autre',l:'Autre',c:'#9e9e9e'}];
 
 /* ---- structures narratives ---- */
@@ -91,7 +91,7 @@ function newProject(title='Mon roman',author='',genreKey='contemporain'){
 }
 function applyGenre(p,key){const g=GENRES[key]||GENRES.contemporain;p.genreKey=key;p.genre=g.l;p.structure=g.struct;p.tracks=g.tracks.map(t=>({...t}));p.cfields=(p.cfields||[]).filter(f=>f.v);g.fields.forEach(l=>{if(!p.cfields.some(f=>f.l===l))p.cfields.push({id:uid('f'),l})})}
 function migrate(p){
-  p.settings=Object.assign({goalTotal:70000,goalDaily:500,deadline:'',theme:'light',font:'Literata',fontSize:19,width:720,lh:1.75,indent:true,justify:false,autoTypo:true,typewriter:false,dim:false,hl:'none',wpp:250,repWindow:60,ignore:'',gcd:true,navMini:false,modules:{}},p.settings||{});
+  p.settings=Object.assign({goalTotal:70000,goalDaily:500,deadline:'',theme:'light',font:'Literata',fontSize:20,width:720,lh:1.75,indent:true,justify:false,autoTypo:true,typewriter:false,dim:false,hl:'none',wpp:250,repWindow:60,ignore:'',gcd:true,navMini:false,modules:{}},p.settings||{});
   MODULES.forEach(([k])=>{if(p.settings.modules[k]==null)p.settings.modules[k]=true});
   if(!p.genreKey){const g=(p.genre||'').toLowerCase();p.genreKey=/romance/.test(g)?'romance':/fantasy/.test(g)?'fantasy':/thriller|polic/.test(g)?'thriller':'contemporain'}
   if(!p.tracks){const g=GENRES[p.genreKey]||GENRES.contemporain;p.tracks=g.tracks.map(t=>({...t}))}

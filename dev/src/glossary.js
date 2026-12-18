@@ -70,7 +70,10 @@ const Gi=k=>`<span class="gi" tabindex="0" data-g="${k}" aria-label="Explication
    const w=tip.getBoundingClientRect();let x=r.left+r.width/2-w.width/2,y=r.bottom+8;if(y+w.height>innerHeight-8)y=r.top-w.height-8;tip.style.left=clamp(x,8,innerWidth-w.width-8)+'px';tip.style.top=y+'px'};
  const hide=()=>{cur=null;$('#tip')?.classList.add('hidden')};
  document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-g],[data-tip]');if(el&&el!==cur){if(el.closest('#ed'))return;show(el)}else if(!el&&cur)hide()});
- document.addEventListener('focusin',e=>{const el=e.target.closest('[data-g]');if(el)show(el)});
+ /* le libellé d'un bouton-icône apparaît au survol ET au focus clavier ; il sert aussi de nom pour les lecteurs d'écran */
+ document.addEventListener('focusin',e=>{const el=e.target.closest('[data-g]')||(e.target.matches?.('[data-tip]:focus-visible')&&!e.target.closest('#ed')?e.target:null);if(el)show(el)});
+ const nomme=r=>{for(const b of (r.querySelectorAll?r:document).querySelectorAll('button[data-tip]:not([aria-label]),a[data-tip]:not([aria-label])'))if(!b.textContent.trim())b.setAttribute('aria-label',b.dataset.tip.split(' · ')[0])};
+ new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1){nomme(n);if(n.matches?.('button[data-tip]:not([aria-label])')&&!n.textContent.trim())n.setAttribute('aria-label',n.dataset.tip.split(' · ')[0])}}).observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('focusout',e=>{if(cur&&e.target===cur)hide()});
  document.addEventListener('mousedown',()=>cur&&hide());
  window.addEventListener('scroll',()=>{cur&&hide();hideTip()},true); // le texte défile sous la bulle : elle ne désignerait plus la bonne remarque
