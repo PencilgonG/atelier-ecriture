@@ -180,6 +180,8 @@ async function safetyList(pid){const o=[];for(const i of [0,1,2]){const c=await 
 async function safetyRestore(pid,slot){const c=await kvGet('safety'+slot+':'+pid);if(!c)return null;const j=JSON.parse(c.json);const p=migrate(j.project);await projPut(p);return p}
 async function importBackup(file){
   const txt=await readFile(file);let j;try{j=JSON.parse(txt)}catch(e){toast('Fichier illisible.');return null}
+  /* sauvegarde complète (tous les livres) : rangés sans jamais écraser un livre déjà là, après une copie de sécurité */
+  if(Array.isArray(j.livres)){const l=j.livres.filter(x=>x&&x.project&&Array.isArray(x.project.chapters));if(!l.length){toast('Ce fichier ne contient aucun livre.');return null}const r=await DEM.recoitTout(l),c=r.filter(x=>x.etat==='copie').length;toast(plural(r.length,'livre')+' dans la sauvegarde'+(c?' · '+c+' en copie, car déjà présent sous une autre version':'')+'.',null,null,6000);return projGet(r[0].id)}
   let p=j.project||j;if(!p||!p.chapters){toast('Ce fichier n’est pas une sauvegarde de l’atelier.');return null}
   const ex=await projGet(p.id);const oldId=p.id;
   if(ex){const keep=await ask('Ce livre existe déjà','« '+ex.title+' » est déjà présent. Le remplacer par la sauvegarde ? Sinon, la sauvegarde sera ouverte comme une copie.',{ok:'Remplacer'});if(!keep){p=copieLivre(p);p.title+=' (copie)'}}

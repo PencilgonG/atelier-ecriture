@@ -1,0 +1,32 @@
+# Cloudflare Pages. Le service worker garde le site hors ligne ; ces règles disent seulement au navigateur quoi redemander.
+
+# Toujours revérifiés : c'est par eux qu'arrive une mise à jour
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/*.js
+  Cache-Control: no-cache
+/*.css
+  Cache-Control: no-cache
+
+# Gros fichiers dont le nom change à chaque nouvelle version : gardés un an
+/data/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/vendor/*
+  Cache-Control: public, max-age=2592000
+/grammalecte/*
+  Cache-Control: public, max-age=86400
+/icons/*
+  Cache-Control: public, max-age=86400
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Robots-Tag: noindex

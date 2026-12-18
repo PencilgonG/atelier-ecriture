@@ -36,12 +36,12 @@ const MILESTONES=[1000,5000,10000,20000,30000,40000,50000,60000,75000,90000,1000
 window.onSaved=()=>{renderRing();if(!P)return;const m=P.meta;const tw=totalWords();
   if(todayWords()>=P.settings.goalDaily&&P.settings.goalDaily>0&&m.celebrated!==dayKey()){m.celebrated=dayKey();confetti();toast('Objectif du jour atteint : '+fmt(todayWords())+' mots. Bravo !',null,null,5000);projPut(P)}
   const ms=MILESTONES.filter(x=>tw>=x&&x>(m.ms||0)).pop();if(ms&&tw-ms<3000){m.ms=ms;toast('Cap des '+fmt(ms)+' mots franchi !',null,null,5000);if(ms>=10000)confetti();projPut(P)}else if(ms)m.ms=ms};
-async function renderBanner(){const b=$('#banner');if(!b||!P)return;let h='';
+async function renderBanner(){const b=$('#banner');if(!b||!P)return;let h='';const dem=DEM.bandeau();
   const dir=await kvGet('dir:'+P.id).catch(()=>null);
   if(dir){let perm='prompt';try{perm=await dir.queryPermission({mode:'readwrite'})}catch(_){}
     if(perm!=='granted')h=`<div class="banner">${ic('folder','i s')}<span class="grow">La sauvegarde automatique dans « ${esc(dir.name)} » attend ton accord (le navigateur le redemande à chaque ouverture).</span><button class="btn sm dark" id="bkOn">Réactiver</button></div>`}
   else{const w=totalWords(),last=P.meta.lastBackup||0;if(w>300&&Date.now()-last>(fsOK()?3:7)*864e5&&!(P.meta.bannerLater>Date.now()))h=`<div class="banner">${ic('save','i s')}<span class="grow">${fsOK()?'Ton livre n’est enregistré que sur cet appareil. Mets-le à l’abri avec une sauvegarde automatique dans un dossier (idéalement Google Drive ou OneDrive).':'Pense à mettre ton livre à l’abri : enregistre une copie dans Fichiers, iCloud Drive ou Google Drive (une fois par semaine suffit).'}</span>${fsOK()?'<button class="btn sm dark" id="bkDir">Choisir un dossier</button>':''}<button class="btn sm ${fsOK()?'':'dark'}" id="bkDl">${fsOK()?'Télécharger une copie':'Enregistrer une copie'}</button><button class="btn sm ghost" id="bkL">Plus tard</button></div>`}
-  b.innerHTML=h;$('#bkOn')&&($('#bkOn').onclick=async()=>{await autoBackup(true);renderBanner();toast('Sauvegarde automatique réactivée.')});$('#bkDir')&&($('#bkDir').onclick=async()=>{if(await chooseBackupDir()){renderBanner();toast('Sauvegarde automatique activée.')}});$('#bkDl')&&($('#bkDl').onclick=()=>downloadBackup());$('#bkL')&&($('#bkL').onclick=()=>{P.meta.bannerLater=Date.now()+864e5;touch();renderBanner()})}
+  b.innerHTML=dem+h;DEM.branche();$('#bkOn')&&($('#bkOn').onclick=async()=>{await autoBackup(true);renderBanner();toast('Sauvegarde automatique réactivée.')});$('#bkDir')&&($('#bkDir').onclick=async()=>{if(await chooseBackupDir()){renderBanner();toast('Sauvegarde automatique activée.')}});$('#bkDl')&&($('#bkDl').onclick=()=>downloadBackup());$('#bkL')&&($('#bkL').onclick=()=>{P.meta.bannerLater=Date.now()+864e5;touch();renderBanner()})}
 async function projectMenu(btn){const list=(await projAll()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));const r=btn.getBoundingClientRect();
   menu(r.left,r.bottom+4,[...list.map(p=>({label:(p.id===P.id?'✓ ':'')+p.title,icon:'book',fn:()=>openProject(p.id)})),'-',{label:'Nouveau livre',icon:'plus',fn:()=>newProjectDialog()},{label:'Gérer mes livres',icon:'cog',fn:()=>go('reglages')}])}
 let BC=null;
@@ -248,6 +248,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>P&&appl
   try{await idb()}catch(e){document.body.innerHTML='<div style="padding:40px;font:16px system-ui">Le stockage du navigateur est indisponible (navigation privée ?). Ouvre ce fichier dans une fenêtre normale de Chrome, Edge ou Firefox.</div>';return}
   try{navigator.storage?.persist?.()}catch(_){}
   try{speechSynthesis.getVoices()}catch(_){}
+  if(DEM.attend())return;                       // fenêtre ouverte par l'ancien site pour recevoir les livres
   await SYNC.handleRedirect();
   registerSW();if(isStandalone())document.documentElement.classList.add('standalone');
   const h=location.hash.slice(1);if(VIEWS[h])VIEW=h;
