@@ -76,6 +76,8 @@ async def principal(p, b):
     verifie('rien d’effacé sur l’ancien site', await pg.evaluate(LIVRES) == avant)
     await nv.click('#demO')
     await nv.wait_for_selector('#ptitle', timeout=20000)
+    h = [await pg.evaluate('EDITEUR.hebergeur.nom'), await nv.evaluate('EDITEUR.hebergeur.nom')]
+    verifie('mentions légales : GitHub sur l’ancienne adresse, Cloudflare sur la nouvelle', h == ['GitHub, Inc.', 'Cloudflare, Inc.'], h)
     verifie('le nouveau site s’ouvre sur les livres', not await nv.query_selector('#demV') and d['titre'] in await nv.inner_text('#ptitle'))
 
     # 4. recommencer ne crée pas de doublon

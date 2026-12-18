@@ -21,7 +21,7 @@ const ROUTE=(()=>{
   function fil(){const el=$('#crumbs');if(!el||!P)return;const e=element(),v=VIEWS[VIEW],L=[];if(VIEW!=='projet')L.push(['#/projet','Tableau de bord']);L.push(['#/'+VIEW,v.l]);if(studio()){L.push(['','Couverture'])}else if(e)L.push(['',e[1]]);
     el.innerHTML=L.map(([h,l],i)=>i<L.length-1?`<a href="${h}">${esc(l)}</a><span aria-hidden="true">›</span>`:`<span aria-current="page">${esc(l.length>42?l.slice(0,40)+'…':l)}</span>`).join('')}
   /* à appeler après tout changement de vue ou d'élément : inscrit l'adresse dans l'historique */
-  function maj(){fil();if(muet)return;const a=adresse();if(!a||location.hash===a)return;
+  function maj(){fil();setTimeout(ongletsDefilants,0);if(muet)return;const a=adresse();if(!a||location.hash===a)return;
     if(!history.state||!history.state.atelier)history.replaceState({atelier:1,n:0},'',a);else{depuis=(history.state.n||0)+1;history.pushState({atelier:1,n:depuis},'',a)}}
   /* l'adresse a changé (retour, avance, lien, saisie) : on montre ce qu'elle désigne, sans rien inscrire */
   async function applique(){if(history.state&&history.state.atelier)depuis=history.state.n||0;else history.replaceState({atelier:1,n:++depuis},'');   // arrivé par un lien : un cran de plus
@@ -45,12 +45,17 @@ const ROUTE=(()=>{
 /* ================== MENTIONS LÉGALES, CONFIDENTIALITÉ, SIGNALEMENT ==================
    TOUT CE QUI EST À COMPLÉTER EST ICI :
    – contact : l'adresse e-mail de contact. Tant qu'elle est vide, les pages affichent « Contact : à venir » et « Signaler un problème » est éteint.
-   – hebergeur : à remplacer après le déménagement par
-       {nom:'Cloudflare, Inc.',adresse:'101 Townsend Street, San Francisco, CA 94107, États-Unis',tel:'+1 650 319 8930'} */
+   – hébergeur : rien à faire. Les mentions affichent GitHub sur l'ancienne adresse et Cloudflare sur la nouvelle (celle de DEMENAGEMENT.nouveau) :
+     le changement se fait tout seul le jour du déménagement. Adresse et téléphone de Cloudflare relevés le 18/12/2026 sur cloudflare.com
+     (conditions d'utilisation, politique de confidentialité, page de contact). */
+const HEBERGEURS={
+  github:{nom:'GitHub, Inc.',adresse:'88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis',tel:'+1 877 448 4820'},
+  cloudflare:{nom:'Cloudflare, Inc.',adresse:'101 Townsend St., San Francisco, CA 94107, États-Unis',tel:'+1 650 319 8930'}
+};
 const EDITEUR={
   nom:'Kévin Grogno',
   contact:'',
-  hebergeur:{nom:'GitHub, Inc.',adresse:'88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis',tel:'+1 877 448 4820'}
+  get hebergeur(){let nouveau=false;try{nouveau=location.origin===new URL(DEMENAGEMENT.nouveau).origin}catch(e){}return HEBERGEURS[nouveau?'cloudflare':'github']}
 };
 const VERSION_APP='__APPV__';
 const LEGAL=(()=>{let box=null,quoi='';
@@ -111,6 +116,14 @@ async function pastilleSauvegarde(){const b=$('#bkp');if(!b||!P)return;const dir
     menu(Math.max(8,r.right-290),r.bottom+6,L)};
   /* rappel doux : au plus une fois par semaine, jamais si la pastille est masquée. Une petite note sous la pastille, en haut de l'écran :
      elle ne recouvre ni le texte ni les boutons, et s'efface toute seule. */
-  if(vieux&&!P.settings.sansPastille&&Date.now()-(P.meta.rappelSauvegarde||0)>7*864e5){P.meta.rappelSauvegarde=Date.now();touch();setTimeout(()=>{const p=$('#bkp');if(!p||p.hidden||$('#bkpNote'))return;const r=p.getBoundingClientRect(),n=document.createElement('div');n.id='bkpNote';n.className='bkpnote';n.setAttribute('role','status');
-      n.innerHTML='<span>'+(last?'Dernière sauvegarde : '+ilYA(last)+'.':'Ton livre n’a pas encore de sauvegarde hors de cet appareil.')+' Une copie à l’abri ?</span><div class="row"><button class="btn sm dark" data-s>Sauvegarder</button><button class="btn sm ghost" data-p>Plus tard</button></div>';
-      n.style.top=r.bottom+8+'px';n.style.right=Math.max(8,innerWidth-r.right)+'px';document.body.appendChild(n);const fin=()=>n.remove();n.querySelector('[data-s]').onclick=()=>{fin();downloadBackup()};n.querySelector('[data-p]').onclick=fin;setTimeout(fin,12000)},1500)}}
+  if(P.meta.motsDepart==null){P.meta.motsDepart=totalWords();touch()}                       // ce que le livre contenait à sa première ouverture ici
+  const exemple=!!P.meta.demo||/^Projet de démonstration/.test(P.subtitle||''),assez=!exemple&&(totalWords()-P.meta.motsDepart>=500||Object.keys(P.stats.daily||{}).length>=2);
+  if(assez&&vieux&&!P.settings.sansPastille&&Date.now()-(P.meta.rappelSauvegarde||0)>7*864e5){P.meta.rappelSauvegarde=Date.now();touch();setTimeout(()=>{const p=$('#bkp');if(!p||p.hidden||$('#bkpNote'))return;const r=p.getBoundingClientRect(),n=document.createElement('div');n.id='bkpNote';n.className='bkpnote';n.setAttribute('role','status');
+      n.innerHTML='<span>'+(last?'Dernière sauvegarde : '+ilYA(last)+'.':'Ton livre n’a pas encore de sauvegarde hors de cet appareil.')+' Une copie à l’abri ?</span><div class="row"><button class="btn sm dark" data-s>Sauvegarder</button><button class="btn sm ghost" data-p aria-label="Plus tard">Plus tard</button></div>';
+      if(innerWidth<760)n.classList.add('bas');else{n.style.top=r.bottom+8+'px';n.style.right=Math.max(8,innerWidth-r.right)+'px'}   /* téléphone : bandeau fin en bas, la barre du haut reste libre */
+      document.body.appendChild(n);const fin=()=>n.remove();n.querySelector('[data-s]').onclick=()=>{fin();downloadBackup()};n.querySelector('[data-p]').onclick=fin;setTimeout(fin,12000)},1500)}}
+
+/* ================== ONGLETS QUI DÉFILENT (téléphone) ================== */
+function ongletsDefilants(){for(const a of $$('.anav')){const maj=()=>a.classList.toggle('suite',a.scrollWidth-a.clientWidth-a.scrollLeft>6);if(!a._def){a._def=1;a.addEventListener('scroll',maj,{passive:true});a.addEventListener('click',()=>setTimeout(()=>{const o=$('.on',a);o&&o.scrollIntoView({block:'nearest',inline:'nearest'});maj()},30))}
+    const o=$('.on',a);if(o&&a.scrollWidth>a.clientWidth){const r=o.getBoundingClientRect(),q=a.getBoundingClientRect();if(r.left<q.left||r.right>q.right-30)a.scrollLeft+=r.left-q.left-8}maj()}}
+addEventListener('resize',()=>ongletsDefilants());
