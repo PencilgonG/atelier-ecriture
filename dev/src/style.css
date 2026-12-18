@@ -690,3 +690,30 @@ ul.aide{padding-left:20px;margin:0 0 12px;display:flex;flex-direction:column;gap
 @container (max-width:600px){.edfoot .stats>span:nth-child(n+2):not(.hlsel){display:none}}
 .rqb q{display:block;margin-top:5px}
 @media (max-width:760px){#app.rail{grid-template-columns:minmax(0,1fr)}.edtools{align-self:stretch;margin:8px 8px 0;justify-content:space-between}}
+
+/* ================== ÉTAPE 4 : RELECTURE EN QUATRE FAMILLES ================== */
+.rel .vhead{align-items:center}.relq{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:400!important;color:var(--texte-2)!important}
+.relg{display:grid;grid-template-columns:278px minmax(0,1fr);gap:24px;align-items:start}
+.relnav{position:sticky;top:0;background:var(--surface);border:1px solid var(--bordure);border-radius:var(--r-carte);padding:8px;display:flex;flex-direction:column;gap:2px}
+.relnav button{border:0;background:none;text-align:left;cursor:pointer;color:var(--encre);border-radius:var(--r-moyen);font-size:15px}
+.rn0{padding:11px 12px;font-weight:600}.rn0.bas{border-top:1px solid var(--bordure);border-radius:0 0 var(--r-moyen) var(--r-moyen);margin-top:6px;padding-top:14px;font-weight:500}
+.rnf{display:flex;flex-direction:column}.rnh{display:flex;align-items:center;gap:10px;padding:9px 12px;font-weight:500}
+.rnl{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:700 13px var(--ui);background:var(--bf);color:var(--bt);flex:none}
+.rns{padding:7px 12px 7px 38px;color:var(--texte-2)!important;font-size:14px!important}.rns .nb{color:var(--texte-2)}
+.relnav button:hover{background:var(--surface-douce)}.relnav button.on{background:var(--accent-doux);color:var(--encre)!important;font-weight:600}
+.fc{min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-pilule);display:inline-grid;place-items:center;font:600 13px var(--ui);background:var(--surface-douce);color:var(--texte-2);flex:none}
+.fc.faute{background:var(--b-ortho-f);color:var(--b-ortho-t)}.fc.doute{background:var(--b-verif-f);color:var(--b-verif-t);border:1px dashed var(--b-verif-t)}.fc.ok{background:var(--succes-doux);color:var(--succes)}
+.relh{background:#2e1a36;color:#f1eaf2;border-radius:var(--r-carte);padding:24px 26px;margin-bottom:20px}
+.relh h2{font:700 22px/1.3 var(--serif);color:#fff}.relh p{margin:8px 0 18px;max-width:800px;color:#e6dbe9}
+.relt{display:flex;gap:10px;flex-wrap:wrap}.relt>div{background:#ffffff14;border-radius:var(--r-moyen);padding:12px 16px;min-width:128px}.relt b{display:block;font:600 24px/1.1 var(--ui);color:#fff}.relt span{font-size:13px;color:#e6dbe9}
+.relc{padding:0;margin-bottom:20px;overflow:hidden}.relch{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:20px 22px 14px}.relch h3{margin:0;flex:1}
+.rli{display:flex;gap:16px;align-items:flex-start;padding:16px 22px;border-top:1px solid var(--bordure)}
+.rlq{margin-top:8px;cursor:pointer}.rlq q{quotes:none;font:17px/1.5 var(--serif);color:var(--encre)}.rlq mark{background:none;color:inherit;box-shadow:inset 0 -2px var(--b-ortho-t);padding:0}
+.rli.doute .rlq mark{box-shadow:none;border-bottom:2px dotted var(--b-verif-t)}
+.rlx{margin-top:6px;font-size:14px;color:var(--texte-2)}.rla{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.rel2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--bordure)}.rel2>div{padding:16px 22px}.rel2>div+div{border-left:1px solid var(--bordure)}.rel2 p{margin:10px 0 0;color:var(--texte-2);font-size:14px}.rel2 .lien{margin-top:10px;font-size:14px}
+.relok{display:flex;align-items:center;gap:12px;background:var(--succes-doux);border:1px solid color-mix(in srgb,var(--succes) 30%,var(--surface));border-radius:var(--r-carte);padding:14px 18px;margin-bottom:24px;color:var(--encre)}.relok svg{color:var(--succes);flex:none}.relok b{color:var(--succes)}
+.relm{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}.relm h3{font:600 18px/1.3 var(--serif)}
+.ilist .ii.doute{border-left:0}
+@media (max-width:1000px){.relg{grid-template-columns:minmax(0,1fr)}.relnav{position:static}.rel2{grid-template-columns:1fr}.rel2>div+div{border-left:0;border-top:1px solid var(--bordure)}}
+@media (max-width:760px){.rli{flex-direction:column;gap:10px}.rla{justify-content:flex-start}}

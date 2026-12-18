@@ -23,8 +23,10 @@ async def principal(p, b):
     await pg.click('#anav [data-t=coh]')
     await pg.wait_for_selector('#abody .ilist', timeout=40000)
     lus = await pg.evaluate(LISTES)
-    for attendu in ('Noms qui varient:Wannda', 'Passé ou présent:ouvre', 'Graphies hésitantes:clef', 'Mots rares répétés:opalescente'):
+    for attendu in ('Noms qui varient:Wannda', 'Passé ou présent:ouvre', 'Mots rares répétés:opalescente'):
         verifie(attendu, attendu in lus, lus if attendu not in lus else '')
+    g = await pg.evaluate("$$('#graphies .rli').map(r=>r.querySelector('mark').textContent+':'+[...r.querySelectorAll('.rla button')].map(b=>b.textContent).join('/'))")
+    verifie('Variantes d’orthographe:clef (Harmoniser / Garder les deux)', g == ['clef:Harmoniser/Garder les deux'], g)
     await pg.screenshot(path=sortie('coherence.png'))
     await pg.click('#abody .ilist .ii [data-ok]')
     await pg.wait_for_timeout(300)

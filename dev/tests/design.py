@@ -51,7 +51,7 @@ async def principal(p, b):
                 sous = await pg.evaluate("$$('#pjnav [data-t]').map(b=>b.dataset.t)")
             for t in sous:
                 if t:
-                    await pg.evaluate("t=>{const b=document.querySelector('.anav [data-t=\"'+t+'\"]');b&&b.click()}", t)
+                    await pg.evaluate("t=>{const b=document.querySelector('#anav [data-t=\"'+t+'\"],#pjnav [data-t=\"'+t+'\"]');b&&b.click()}", t)
                     await pg.wait_for_timeout(500 if v == 'analyse' else 200)
                 r = await pg.evaluate(TEXTE, decor)
                 for k in ('contraste', 'petit', 'accent'):
