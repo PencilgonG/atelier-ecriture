@@ -1,50 +1,68 @@
 /* ================== MANUSCRIT ================== */
 let CUR=null,ITAB='scene',LASTR=null,ISS=[],_dirtyFromEd=false,_firstEdit=false,REV=null,READ=null;
-const UI={binder:true,insp:true,closed:new Set(),scroll:{}};
+const UI={closed:new Set(),scroll:{}};
+/* Deux modes. « Écrire » : la page seule, classeur et fiche repliés (on les ouvre d'un clic). « Réviser » : classeur, fiche et remarques numérotées.
+   Le mode et l'état des panneaux sont retenus dans ce navigateur. */
+const MS=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem('atelier-ms')||'null')}catch(e){}return{mode:o&&o.mode==='reviser'?'reviser':'ecrire',ecrire:Object.assign({b:false,i:false},o&&o.ecrire),reviser:Object.assign({b:true,i:true},o&&o.reviser)}})();
+const msGarde=()=>{try{localStorage.setItem('atelier-ms',JSON.stringify(MS))}catch(e){}};
+const msP=()=>MS[MS.mode];
+let RQL=[],RQ={key:null};   /* remarques de la scène dans l'ordre du texte ; RQ.key = remarque en cours */
 const curS=()=>CUR&&findScene(CUR)?.s;
 const namesOpt=()=>P.characters.map(c=>({id:c.id,forms:[c.name.split(/\s+/)[0],...(c.aliases||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean)].filter(Boolean)}));
 const tb=(id,icon,tip,label='')=>`<button class="btn sm ${label?'':'ic'} ghost" ${id.startsWith('data-')?id:`id="${id}"`} data-tip="${esc(tip)}" aria-label="${esc(tip)}">${ic(icon,'i s')}${label?`<span class="lb">${label}</span>`:''}</button>`;
 
 function viewManuscript(el){
   if(!CUR||!findScene(CUR)){const f=allScenes().find(x=>x.s.id===P.meta.lastScene)||allScenes()[0];CUR=f?f.s.id:null}
-  el.innerHTML=`<div class="ms ${UI.binder?'':'nob'} ${UI.insp?'':'noi'}" id="ms">
-   <aside class="binder"><div class="bh"><b>Chapitres et scènes</b><button class="btn sm ic ghost" id="addCh" data-tip="Nouveau chapitre">${ic('plus','i s')}</button></div><div class="tree" id="tree" role="tree" aria-label="Chapitres et scènes"></div><div class="bf" id="bfoot"></div></aside>
+  el.innerHTML=`<div class="ms" id="ms">
+   <aside class="binder" aria-label="Classeur"><div class="bh"><b>Classeur</b><button class="btn sm ic ghost" id="addCh" data-tip="Nouveau chapitre">${ic('plus','i s')}</button></div><div class="tree" id="tree" role="tree" aria-label="Chapitres et scènes"></div><div class="bf" id="bfoot"></div></aside>
    <section class="edcol" id="edcol">
-    <div class="edtools">
-      ${tb('tgB','panelL','Afficher ou masquer les chapitres')}<span class="sep"></span>
-      ${tb('data-cmd="bold"','bold','Gras · Ctrl+B')}${tb('data-cmd="italic"','ital','Italique · Ctrl+I')}${tb('data-blk="ctr"','center','Centrer le paragraphe')}${tb('data-blk="q"','quote','Citation, lettre, message')}
-      <span class="sep"></span>${tb('brk','sep','Insérer un séparateur de scène (* * *)')}${tb('imgB','img','Insérer une image')}${tb('cmB','comment','Commenter le passage sélectionné · Ctrl+Alt+M')}${tb('fnB','note','Insérer une note de bas de page')}${tb('synB','spark','Synonymes du mot sous le curseur · clic droit sur un mot')}
-      <span class="sep"></span>${tb('data-cmd="undo"','undo','Annuler · Ctrl+Z')}${tb('data-cmd="redo"','redo','Rétablir · Ctrl+Y')}
-      <span class="sep"></span><button class="btn sm ghost" id="relB" data-tip="Outils de relecture de la scène">${ic('scan','i s')}<span class="lb">Relire</span>${ic('chev','i s')}</button>
-      <span class="grow"></span>
-      ${tb('snapBtn','history','Enregistrer une version de la scène · Ctrl+S')}${tb('focusBtn','focus','Mode concentration · Ctrl+Maj+F')}${tb('tgI','panelR','Afficher ou masquer l’inspecteur')}
+    <div class="edtools" id="edtools" role="toolbar" aria-label="Outils d’écriture">
+      <button class="btn sm ic ghost" data-cmd="bold" data-tip="Gras · Ctrl+B" aria-label="Gras"><b class="gly">G</b></button><button class="btn sm ic ghost" data-cmd="italic" data-tip="Italique · Ctrl+I" aria-label="Italique"><i class="gly">I</i></button><button class="btn sm ic ghost" id="tirB" data-tip="Tiret de dialogue" aria-label="Tiret de dialogue"><span class="gly">—</span></button><button class="btn sm ic ghost" id="guiB" data-tip="Guillemets français" aria-label="Guillemets français"><span class="gly">«&nbsp;»</span></button>
+      <span class="sep"></span>${tb('cmB','comment','Commenter le passage sélectionné · Ctrl+Alt+M')}${tb('data-cmd="undo"','undo','Annuler · Ctrl+Z')}
+      <button class="btn sm ghost" id="plusB" aria-haspopup="menu" data-tip="Plus d’outils : image, note, synonymes, version, recherche…">Plus${ic('chev','i s')}</button>
     </div>
     <div class="edscroll" id="edscroll"><div class="page" id="page"></div></div>
     <div class="edfoot" id="edfoot"></div>
    </section>
-   <aside class="insp"><div class="tabs" id="itabs"></div><div class="ipane" id="ipane"></div></aside>
+   <aside class="insp" aria-label="Fiche de scène"><div class="tabs" id="itabs"></div><div class="ipane" id="ipane"></div></aside>
   </div>`;
   $('#addCh').onclick=()=>addChapter();
   const mob=()=>matchMedia('(max-width:760px)').matches;
-  $('#tgB').onclick=()=>{if(mob()){$('#ms').classList.toggle('mb');$('#ms').classList.remove('mi');return}UI.binder=!UI.binder;$('#ms').classList.toggle('nob',!UI.binder)};
-  $('#tgI').onclick=()=>{if(mob()){$('#ms').classList.toggle('mi');$('#ms').classList.remove('mb');return}UI.insp=!UI.insp;const m=$('#ms');m.classList.toggle('noi',!UI.insp);m.classList.toggle('showi',UI.insp)};
   $$('.binder,.insp',el).forEach(p=>{const x=document.createElement('button');x.className='btn sm ic ghost mobx';x.setAttribute('aria-label','Fermer');x.innerHTML=ic('x','i s');x.onclick=()=>$('#ms').classList.remove('mb','mi');p.prepend(x)});
   $('#tree').addEventListener('click',e=>{if(e.target.closest('[data-sc]')&&mob())$('#ms')?.classList.remove('mb')},true);
   $$('[data-cmd]',el).forEach(b=>b.onmousedown=e=>{e.preventDefault();document.execCommand(b.dataset.cmd);onEdInput()});
-  $$('[data-blk]',el).forEach(b=>b.onmousedown=e=>{e.preventDefault();toggleBlock(b.dataset.blk)});
-  $('#brk').onmousedown=e=>{e.preventDefault();insertBreak()};
-  $('#imgB').onmousedown=e=>{e.preventDefault();saveSel();insertImageDialog()};
+  const dansEd=()=>{const ed=$('#ed'),sel=getSelection();if(!ed)return null;if(!sel.rangeCount||!ed.contains(sel.anchorNode)){ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r)}return sel};
+  $('#tirB').onmousedown=e=>{e.preventDefault();if(dansEd()){document.execCommand('insertText',false,'—\u00a0');onEdInput()}};
+  $('#guiB').onmousedown=e=>{e.preventDefault();const sel=dansEd();if(!sel)return;const t=sel.toString();document.execCommand('insertText',false,'«\u00a0'+t+'\u00a0»');if(!t){sel.modify('move','backward','character');sel.modify('move','backward','character')}onEdInput()};
   $('#cmB').onmousedown=e=>{e.preventDefault();addComment()};
-  $('#synB').onmousedown=e=>{e.preventDefault();const r=caretWordRange();const b=(r||$('#synB')).getBoundingClientRect();synonymsMenu(b.left,b.bottom+6,r)};
-  $('#fnB').onmousedown=e=>{e.preventDefault();addFootnote()};
-  $('#relB').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();menu(r.left,r.bottom+4,[
-    {label:'Relecture guidée, point par point',icon:'guide',fn:()=>startReview()},{label:'Écouter la scène à voix haute',icon:'speak',fn:()=>readAloud()},
-    {label:'Corriger la typographie',icon:'wand',fn:()=>fixTypoScene()},{label:'Rechercher et remplacer',icon:'search',fn:()=>openFind()},'-',
-    ...[['none','Ne rien surligner'],['all','Tout surligner'],...Object.entries(TYPES).map(([k,v])=>[k,'Surligner : '+v.l.toLowerCase()])].map(([k,l])=>({label:l,icon:P.settings.hl===k?'check':'',fn:()=>{P.settings.hl=k;touch();updateFoot();runHL()}}))])};
-  $('#snapBtn').onclick=()=>makeSnap();
-  $('#focusBtn').onclick=()=>toggleFocus();
+  $('#plusB').onmousedown=e=>{e.preventDefault();plusMenu(e.currentTarget)};$('#plusB').onclick=e=>{if(e.detail===0)plusMenu(e.currentTarget)};   /* onclick : clavier */
+  msApplique();
   renderBinder();renderEditor();renderInsp();
 }
+/* « Plus » : tout ce qui ne tient pas dans les 6 outils. Le curseur du texte est remis en place avant d'agir. */
+function plusMenu(btn){const ed=$('#ed'),sel=getSelection(),rg=ed&&sel.rangeCount&&ed.contains(sel.anchorNode)?sel.getRangeAt(0).cloneRange():null;
+  const ici=f=>()=>{if(ed&&rg){ed.focus({preventScroll:true});const s2=getSelection();s2.removeAllRanges();s2.addRange(rg)}f()};const r=btn.getBoundingClientRect();
+  menu(r.left,r.bottom+4,[{label:'Rétablir · Ctrl+Y',icon:'redo',fn:ici(()=>{document.execCommand('redo');onEdInput()})},{label:'Centrer le paragraphe',icon:'center',fn:ici(()=>toggleBlock('ctr'))},{label:'Citation, lettre, message',icon:'quote',fn:ici(()=>toggleBlock('q'))},
+    {label:'Séparateur de scène (* * *)',icon:'sep',fn:ici(()=>insertBreak())},{label:'Insérer une image',icon:'img',fn:ici(()=>{saveSel();insertImageDialog()})},{label:'Note de bas de page',icon:'note',fn:ici(()=>addFootnote())},
+    {label:'Synonymes du mot sous le curseur',icon:'spark',fn:ici(()=>{const w=caretWordRange();const b=(w||btn).getBoundingClientRect();synonymsMenu(b.left,b.bottom+6,w)})},'-',
+    {label:'Enregistrer une version · Ctrl+S',icon:'history',fn:()=>makeSnap()},{label:'Versions de la scène',icon:'layers',fn:()=>msVersions()},{label:'Rechercher et remplacer · Ctrl+H',icon:'search',fn:()=>openFind()},{label:'Corriger la typographie',icon:'wand',fn:()=>fixTypoScene()},
+    {label:'Écouter la scène à voix haute',icon:'speak',fn:()=>readAloud()},{label:'Relecture guidée, point par point',icon:'guide',fn:()=>startReview()},{label:'Surlignage dans le texte…',icon:'eye',fn:()=>surlignageMenu(btn)},'-',
+    {label:'Sprint d’écriture',icon:'timer',fn:()=>startSprint()},{label:'Note rapide · Ctrl+Maj+N',icon:'note',fn:()=>quickNote()}])}
+function surlignageMenu(btn){const r=btn.getBoundingClientRect();menu(r.left,r.bottom+4,[['none','Ne rien surligner'],['all','Tout surligner'],...Object.entries(TYPES).map(([k,v])=>[k,'Surligner : '+v.l.toLowerCase()])].map(([k,l])=>({label:l,icon:P.settings.hl===k?'check':'',fn:()=>{P.settings.hl=k;touch();updateFoot();runHL()}})))}
+function msVersions(){if(!msP().i){msP().i=true;msGarde()}ITAB='versions';msApplique();renderInsp()}
+/* panneaux et boutons de la barre du haut selon le mode */
+function msApplique(){const m=$('#ms');if(!m)return;const p=msP(),rev=MS.mode==='reviser',mob=()=>matchMedia('(max-width:760px)').matches;
+  m.className='ms mode-'+MS.mode+(p.b?'':' nob')+(p.i?' showi':' noi');
+  const L=$('#topL'),M=$('#topM'),D=$('#topR');if(!L||!M||!D)return;
+  L.innerHTML=`<button class="btn sm ghost tgl" id="tgB" aria-pressed="${p.b}" data-tip="${p.b?'Replier le classeur':'Afficher le classeur : chapitres et scènes'}">${ic('panelL','i s')}<span class="lb">Classeur</span></button>`;
+  M.innerHTML=`<div class="seg" id="msSeg" role="group" aria-label="Mode du manuscrit">${[['ecrire','Écrire'],['reviser','Réviser']].map(([k,l])=>`<button data-m="${k}" class="${MS.mode===k?'on':''}" aria-pressed="${MS.mode===k}">${l}</button>`).join('')}</div>`;
+  D.innerHTML=`<button class="btn sm ic ghost" id="focusBtn" data-tip="Mode concentration · Ctrl+Maj+F" aria-label="Mode concentration">${ic('focus','i s')}</button>${rev?'<button class="btn sm ghost" id="versB" data-tip="Versions enregistrées de la scène">Versions</button>':''}<button class="btn sm ghost tgl" id="tgI" aria-pressed="${p.i}" data-tip="${p.i?'Replier la fiche de scène':'Afficher la fiche de scène'}">${ic('panelR','i s')}<span class="lb">Fiche de scène</span></button>`;
+  $('#tgB').onclick=()=>{if(mob()){m.classList.toggle('mb');m.classList.remove('mi');return}p.b=!p.b;msGarde();msApplique();setTimeout(()=>{renderMargin();renderMarques()},30)};
+  $('#tgI').onclick=()=>{if(mob()){m.classList.toggle('mi');m.classList.remove('mb');return}p.i=!p.i;msGarde();msApplique();if(p.i)renderInsp();setTimeout(()=>{renderMargin();renderMarques()},30)};
+  $('#msSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)msMode(b.dataset.m)};
+  $('#focusBtn').onclick=()=>toggleFocus();if($('#versB'))$('#versB').onclick=()=>msVersions()}
+function msMode(mode){if(mode!==MS.mode){if(REV)stopReview();MS.mode=mode==='reviser'?'reviser':'ecrire';msGarde();ITAB=MS.mode==='reviser'?'review':'scene';RQ.key=null;clearTimeout(focusIssue._t);if(hlSupported())CSS.highlights.delete('hl-focus')}
+  msApplique();RQL=remarquesListe();renderInsp();refreshCrumb();updateFoot();runHL();setTimeout(()=>{renderMargin();renderMarques()},30)}
 /* ---------- arborescence ---------- */
 function renderBinder(){
   const t=$('#tree');if(!t)return;let h='',lastPart='',n=0;
@@ -116,7 +134,7 @@ function openScene(id){setTimeout(()=>ROUTE.maj(),0);if(_dirtyFromEd)flushEd();s
 /* ---------- éditeur ---------- */
 function cleanHtml(h){return h.replace(/ class="(?:cur)?"/g,'').replace(/(class="[^"]*?)\s*\bcur\b/g,'$1').replace(/(<span class="cm) on"/g,'$1"').replace(/<p><br><\/p>$/,'').replace(/ style="[^"]*"/g,'').replace(/<img[^>]*>/g,'<img alt="">')}
 function applyEdStyle(){const s=P.settings,r=document.documentElement.style;r.setProperty('--ef',`'${s.font}',Georgia,serif`);r.setProperty('--es',s.fontSize+'px');r.setProperty('--ew',s.width+'px');r.setProperty('--elh',s.lh)}
-function refreshCrumb(){const c=$('#crumb');if(!c||!CUR)return;const f=findScene(CUR);if(!f)return;c.textContent=`${f.c.part?f.c.part+' · ':''}${chLabel(f.c,f.ci)} · scène ${f.si+1} sur ${f.c.scenes.length}`}
+function refreshCrumb(){const c=$('#crumb');if(!c||!CUR)return;const f=findScene(CUR);if(!f)return;const n=MS.mode==='reviser'&&LASTR?RQL.length:0;c.innerHTML=esc(`${f.c.part?f.c.part+' · ':''}${chLabel(f.c,f.ci)} · scène ${f.si+1} sur ${f.c.scenes.length}`)+(MS.mode==='reviser'&&LASTR?` · <span class="rqc">${n?plural(n,'remarque'):'aucune remarque'}</span>`:'')}
 function hydrateFns(root){const s=curS();$$('sup.fn',root).forEach(x=>{x.contentEditable='false';x.dataset.tip=(s?.fns||{})[x.dataset.f]||'Note vide'})}
 function hydrateFigs(root){hydrateFns(root);$$('figure.fig',root).forEach(f=>{f.contentEditable='false';const a=ASSETS.get(f.dataset.a);const im=$('img',f);if(im)im.src=a?a.data:'';let cap=$('figcaption',f);if(a&&a.caption&&!cap){cap=document.createElement('figcaption');f.appendChild(cap)}if(cap)cap.textContent=a?.caption||''})}
 function renderEditor(keepScroll){
@@ -145,6 +163,7 @@ function placeCaretStart(ed){ed.focus();const r=document.createRange();r.setStar
 const flushEd=()=>{const ed=$('#ed'),s=curS();if(!ed||!s)return;s.html=cleanHtml(ed.innerHTML);if(s.html==='<p><br></p>'||s.html==='<p></p>')s.html='';s._c=null;_dirtyFromEd=false};
 const _deb=debounce(()=>{flushEd();touch();updateFoot();renderBinderCounts();const s=curS();if(s&&s.status==='idee'&&sceneWords(s)>30){s.status='brouillon';renderBinder();if(ITAB==='scene')renderInsp();toast('Statut passé à « Brouillon » : la scène prend forme.',null,null,2500)}},350);
 function onEdInput(){
+  $('#rqs')?.replaceChildren();
   const ed=$('#ed'),s=curS();if(!ed||!s)return;
   if(_firstEdit){_firstEdit=false;if(s.html&&!(s.snapshots[0]&&dayKey(new Date(s.snapshots[0].t))===dayKey()))snapshot(s,'Automatique · début de séance')}
   for(const n of [...ed.childNodes]){if(n.nodeType===3&&n.textContent.trim()){const p=document.createElement('p');ed.insertBefore(p,n);p.appendChild(n);const r=document.createRange();r.setStart(n,n.length);r.collapse(true);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}else if(n.nodeType===1&&n.tagName==='DIV'){const p=document.createElement('p');p.innerHTML=n.innerHTML;ed.replaceChild(p,n)}}
@@ -209,8 +228,10 @@ function caretFx(){
 }
 function updateFoot(){
   const f=$('#edfoot'),s=curS();if(!f||!s)return;const w=sceneWords(s),c=chOf(s.id),tw=totalWords();
-  f.innerHTML=`<span><b>${fmt(w)}</b> mots dans la scène</span><span><b>${fmt(chWords(c))}</b> dans le chapitre</span><span><b>${fmt(tw)}</b> dans le livre</span><span>${G('signes',fmt(sceneText(s).length)+' signes')}</span><span>≈ ${Math.max(1,Math.round(w/230))} min de lecture</span>
-  <span class="hlsel">${P.settings.hl==='none'?'':`<span class="stb" style="background:var(--acc-s);color:var(--acc-ink)">Surlignage : ${P.settings.hl==='all'?'tout':esc(TYPES[P.settings.hl]?.l.toLowerCase()||'')} <button class="btn sm ghost" id="hlx" style="height:20px;padding:0 4px" aria-label="Retirer le surlignage">${ic('x','i s')}</button></span>`}</span>`;
+  const A=allScenes(),k=A.findIndex(x=>x.s.id===s.id),av=A[k-1],ap=A[k+1];
+  f.innerHTML=`<button class="scv" id="scP" ${av?'':'disabled'} data-tip="${av?esc(av.s.title)+' · Alt+↑':''}" aria-label="Scène précédente"><span aria-hidden="true">←</span><span class="lb"> Scène précédente</span></button><span class="stats"><span><b>${fmt(w)}</b> mots dans la scène</span><span><b>${fmt(chWords(c))}</b> dans le chapitre</span><span><b>${fmt(tw)}</b> dans le livre</span><span>${G('signes',fmt(sceneText(s).length)+' signes')}</span><span>≈ ${Math.max(1,Math.round(w/230))} min de lecture</span>
+  ${P.settings.hl==='none'||MS.mode==='reviser'?'':`<span class="hlsel"><span class="stb">Surlignage : ${P.settings.hl==='all'?'tout':esc(TYPES[P.settings.hl]?.l.toLowerCase()||'')} <button class="btn sm ic ghost" id="hlx" style="height:24px;width:24px" aria-label="Retirer le surlignage">${ic('x','i s')}</button></span></span>`}</span><button class="scv" id="scN" ${ap?'':'disabled'} data-tip="${ap?esc(ap.s.title)+' · Alt+↓':''}" aria-label="Scène suivante"><span class="lb">Scène suivante </span><span aria-hidden="true">→</span></button>`;
+  $('#scP').onclick=()=>av&&openScene(av.s.id);$('#scN').onclick=()=>ap&&openScene(ap.s.id);
   $('#hlx')&&($('#hlx').onclick=()=>{P.settings.hl='none';touch();updateFoot();runHL();if(ITAB==='review')renderInsp()});
 }
 /* ---------- surlignage ---------- */
@@ -241,12 +262,13 @@ function paintHL(R,sig){
   const ign=new Set(s.ign);R.issues=R.issues.filter(i=>!ign.has(issKey(i,paras[i.p]||'')));LASTR=R;
   ISS=[];
   if(hlSupported()){Object.values(TYPES).forEach(t=>CSS.highlights.delete(t.hl));
-    const mode=REV?REV.mode:P.settings.hl;const always=P.settings.glAlways!==false;const groups={};
+    const mode=REV?REV.mode:MS.mode==='reviser'?'all':P.settings.hl;const always=P.settings.glAlways!==false;const groups={};
     LASTR.issues.forEach(i=>{const show=mode==='all'?!i.minor:mode===i.t||(always&&['spell','gram','doute'].includes(i.t));if(!show)return;const bl=blocks[i.p];if(!bl)return;const r=rangeIn(bl,i.s,i.e);if(!r)return;(groups[i.t]=groups[i.t]||[]).push(r);ISS.push({r,i,key:issKey(i,paras[i.p])})});
     for(const t in groups)CSS.highlights.set(TYPES[t].hl,new Highlight(...groups[t]))}
   if(REV)reviewRefresh();
-  if(ITAB==='review'||ITAB==='scene')renderInsp();
-  renderMargin();
+  RQL=remarquesListe();
+  if(ITAB==='review'||ITAB==='scene')renderInsp();else majOngletRemarques();
+  renderMargin();renderMarques();refreshCrumb();
 }
 /* ---------- marge : commentaires et remarques ---------- */
 function renderMargin(){const sc=$('#edscroll'),ed=$('#ed'),page=$('#page'),s=curS();if(!sc||!ed||!s)return;let mg=$('#marg');
@@ -264,7 +286,7 @@ function renderMargin(){const sc=$('#edscroll'),ed=$('#ed'),page=$('#page'),s=cu
     if(c){ITAB='comments';renderInsp();const sp=$(`span.cm[data-c="${c.dataset.mc}"]`);sp&&(sp.classList.add('on'),setTimeout(()=>sp.classList.remove('on'),1800));setTimeout(()=>$(`[data-cid="${c.dataset.mc}"] textarea`)?.focus(),40)}
     if(b){const p=+b.dataset.mp;const l=LASTR.issues.filter(i=>i.p===p&&!i.minor);const r=b.getBoundingClientRect();menu(r.left-60,r.bottom+4,l.slice(0,12).map(i=>({label:(TYPES[i.t]?.l||'')+' · '+i.msg.replace(/^.*?: /,'').slice(0,60),icon:'scan',fn:()=>{const bl=edBlocks($('#ed'))[p];const rg=bl&&rangeIn(bl,i.s,i.e);if(rg){const h=ISS.find(x=>x.i===i)||{r:rg,i,key:issKey(i,bl.textContent)};focusIssue(CUR,p,i.s,i.e);if(i.t==='spell'||i.t==='gram'||i.fix?.length)setTimeout(()=>{const b2=rg.getBoundingClientRect();issueMenu(b2.left,b2.bottom+4,h)},350)}}})))}};
 }
-const _margDeb=debounce(renderMargin,250);
+const _margDeb=debounce(()=>{renderMargin();renderMarques()},250);
 function issueAt(x,y){let node,off;if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(!p)return[];node=p.offsetNode;off=p.offset}else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return[];node=r.startContainer;off=r.startOffset}else return[];
   return ISS.filter(h=>{try{return h.r.isPointInRange(node,off)&&h.r.toString().length>0}catch(_){return false}})}
 let _hovT=0;
@@ -338,14 +360,15 @@ function fixTypoScene(){flushEd();const s=curS();if(!s)return;const{html,n}=fixT
 function renderInsp(){
   const tabs=$('#itabs'),p=$('#ipane'),s=curS();if(!tabs)return;
   const nc=s?s.comments.filter(c=>!c.done).length:0;
-  tabs.innerHTML=[['scene','Scène'],['review','Relecture'],['comments','Commentaires',nc],['versions','Versions']].map(([k,l,n])=>`<button class="${ITAB===k?'on':''}" data-t="${k}">${l}${n?`<span class="bd">${n}</span>`:''}</button>`).join('');
+  const nr=LASTR?RQL.length:0;
+  tabs.innerHTML=[['scene','Scène'],['review','Remarques',nr],['comments','Commentaires',nc],...(ITAB==='versions'?[['versions','Versions']]:[])].map(([k,l,n])=>`<button class="${ITAB===k?'on':''}" data-t="${k}" role="tab" aria-selected="${ITAB===k}">${l}${n?` <span class="nb">· ${n}</span>`:''}</button>`).join('');
   tabs.onclick=e=>{const bt=e.target.closest('[data-t]');if(bt){ITAB=bt.dataset.t;renderInsp()}};
   if(!s){p.innerHTML='';return}
   const keep=p.scrollTop;
   if(ITAB==='scene')inspScene(p,s);else if(ITAB==='review')inspReview(p,s);else if(ITAB==='comments')inspComments(p,s);else inspVersions(p,s);
   p.scrollTop=keep;
 }
-UI.acc={ess:true,str:true,ctx:false,gcd:false,notes:false,more:false};
+UI.acc={ess:true,str:true,ctx:false,gcd:false,notes:false,more:false,outils:false};
 function inspScene(p,s){
   if(p.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))return;
   const ch=P.characters,auto=LASTR?Object.entries(LASTR.names).filter(([id,n])=>n>0&&!s.chars.includes(id)).map(([id])=>id):[];
@@ -387,11 +410,44 @@ function inspScene(p,s){
   $('#addAuto')&&($('#addAuto').onclick=()=>{s.chars.push(...auto);touch();inspScene(p,s)});
   $('#povOk')&&($('#povOk').onclick=()=>{s.pov=povSug;if(!s.chars.includes(povSug))s.chars.push(povSug);touch();renderBinder();inspScene(p,s)});
 }
+/* ---------- remarques numérotées (mode Réviser, onglet Remarques) ---------- */
+function remarquesListe(){const ed=$('#ed');if(!ed||!LASTR)return[];const blocks=edBlocks(ed);
+  return LASTR.issues.filter(i=>!i.minor).map(i=>{const bl=blocks[i.p],r=bl&&rangeIn(bl,i.s,i.e);return r?{r,i,key:issKey(i,bl.textContent),mot:bl.textContent.slice(i.s,i.e)}:null}).filter(Boolean).sort((a,b)=>a.i.p-b.i.p||a.i.s-b.i.s||a.i.e-b.i.e)}
+const rqIndex=()=>RQ.key==null?-1:RQL.findIndex(h=>h.key===RQ.key&&(!RQ.pos||h.i.p===RQ.pos[0]&&h.i.s===RQ.pos[1]))>=0?RQL.findIndex(h=>h.key===RQ.key&&(!RQ.pos||h.i.p===RQ.pos[0]&&h.i.s===RQ.pos[1])):RQL.findIndex(h=>h.key===RQ.key);
+function badgeRemarque(i){const b=TYPES[i.t]?.b||'style';if(i.t==='doute')return badge('verif');if(b==='ortho')return catTag(i)||badge('ortho',TYPES[i.t].l);
+  const court={style:'Style',vocab:'Vocabulaire',repet:'Répétition',rythme:'Rythme',typo:'Typographie'}[b]||BADGES[b][1],sous={adv:'adverbe',weak:'mot faible',cli:'cliché',filt:'émotion dite',pass:'voix passive',adj:'adjectifs accumulés',start:'début répété',long:'phrase longue'}[i.t];
+  return badge(b,court+(sous?' · '+sous:''))}
+function majOngletRemarques(){const b=$('#itabs [data-t=review]');if(b)b.innerHTML='Remarques'+(RQL.length?` <span class="nb">· ${RQL.length}</span>`:'')}
+/* aller à la remarque n : elle devient la remarque en cours, le texte défile jusqu'à elle */
+function rqVa(n,voir=true){const h=RQL[n];if(!h)return;RQ.key=h.key;RQ.pos=[h.i.p,h.i.s];if(voir){focusIssue(CUR,h.i.p,h.i.s,h.i.e);clearTimeout(focusIssue._t)}if(ITAB==='review')renderInsp();renderMarques();
+  setTimeout(()=>$('#ipane .rqi.on')?.scrollIntoView({block:'nearest'}),30)}
+function rqPas(d){if(!RQL.length)RQL=remarquesListe();if(!RQL.length)return toast(LASTR?'Aucune remarque dans cette scène.':'L’analyse de la scène est en cours…');const k=rqIndex();rqVa(k<0?(d>0?0:RQL.length-1):(k+d+RQL.length)%RQL.length)}
+/* repères numérotés dans le texte : une pastille au-dessus de la fin de chaque passage signalé */
+function renderMarques(){const sc=$('#edscroll');let l=$('#rqs');if(!sc||MS.mode!=='reviser'||REV||VIEW!=='manuscrit'||!RQL.length||document.body.classList.contains('focus')){l&&l.remove();return}
+  if(!l){l=document.createElement('div');l.id='rqs';l.className='rqs';sc.appendChild(l);l.onclick=e=>{const m=e.target.closest('[data-rq]');if(m){if(ITAB!=='review'&&msP().i){ITAB='review'}rqVa(+m.dataset.rq)}}}
+  const b=sc.getBoundingClientRect(),cur=rqIndex();
+  l.innerHTML=RQL.map((h,n)=>{const rs=h.r.getClientRects(),r=rs[rs.length-1];if(!r)return'';return`<button class="rqm ${n===cur?'on':''}" data-rq="${n}" style="left:${Math.round(r.right-b.left+sc.scrollLeft-9)}px;top:${Math.round(r.top-b.top+sc.scrollTop-11)}px" aria-label="Remarque ${n+1} sur ${RQL.length} : ${esc(h.mot.slice(0,40))}">${n+1}</button>`}).join('')}
 function inspReview(p,s){
+  if(!LASTR){p.innerHTML='<div class="muted">Analyse en cours…</div>';runHL();return}
+  const cur=rqIndex(),n=RQL.length;
+  p.innerHTML=(n?`<div class="rqp"><div class="rqh"><b id="rqT">${cur<0?plural(n,'remarque'):'Remarque '+(cur+1)+' sur '+n}</b><span class="grow"></span><button class="btn sm ic" id="rqP" aria-label="Remarque précédente" data-tip="Remarque précédente · Maj+F8">‹</button><button class="btn sm ic" id="rqN" aria-label="Remarque suivante" data-tip="Remarque suivante · F8">›</button></div>
+   <div class="rql" role="list">${RQL.map((h,k)=>`<div class="rqi ${k===cur?'on':''}" data-rq="${k}" role="listitem" tabindex="0"><span class="rqn">${k+1}</span><div class="grow"><div class="rqb">${badgeRemarque(h.i)} <q>${esc(h.mot.length>48?h.mot.slice(0,46)+'…':h.mot)}</q></div><div class="rqx">${esc(explique(h.i))}</div>${k===cur?`<div class="rqa"><span id="rqF" class="row wrap"></span><button class="btn sm" data-rqv>Voir dans le texte</button><button class="btn sm ghost" data-rqi>Ignorer</button></div>`:''}</div></div>`).join('')}</div></div>`
+   :vide('check','Aucune remarque dans cette scène','Ton texte respire. Rien à faire ici.','',1))+
+   `<details class="acc" id="rqOut" ${UI.acc.outils?'open':''}><summary>Mesures et outils de la scène</summary><div class="bd" id="rqOutB"></div></details>`;
+  const det=$('#rqOut',p);det.ontoggle=()=>{UI.acc.outils=det.open;if(det.open)inspOutils($('#rqOutB',p),s)};if(det.open)inspOutils($('#rqOutB',p),s);
+  if($('#rqP',p)){$('#rqP',p).onclick=()=>rqPas(-1);$('#rqN',p).onclick=()=>rqPas(1)}
+  $$('.rqi',p).forEach(el=>{const k=+el.dataset.rq;el.onclick=e=>{if(e.target.closest('button'))return;rqVa(k)};el.onkeydown=e=>{if(e.key==='Enter'&&e.target===el)rqVa(k)}});
+  const it=RQL[cur];if(!it)return;
+  $('[data-rqv]',p).onclick=()=>rqVa(cur);
+  $('[data-rqi]',p).onclick=()=>{s.ign.push(it.key);touch();const suiv=RQL[cur+1]||RQL[cur-1];RQ.key=suiv?suiv.key:null;RQ.pos=suiv?[suiv.i.p,suiv.i.s]:null;RQL=RQL.filter(h=>h!==it);renderInsp();renderMarques();runHL()};
+  (async()=>{const sug=it.i.t==='spell'?await GL.suggestAt(it):(it.i.fix||[]);const f=$('#rqF',p);if(!f||RQL[rqIndex()]!==it)return;f.innerHTML=sug.slice(0,3).map((v,k)=>`<button class="btn sm on" data-fx="${k}">${esc(v.trim()||'Corriger')}</button>`).join('');
+    $$('[data-fx]',f).forEach(b=>b.onclick=()=>{const v=sug[+b.dataset.fx];$$('[data-fx]',f).forEach(x=>x.disabled=true);const suiv=RQL[cur+1];RQ.key=suiv?suiv.key:null;RQ.pos=null;applyFix(it,v)})})();
+}
+function inspOutils(p,s){
   if(!LASTR){p.innerHTML='<div class="muted">Analyse en cours…</div>';runHL();return}
   const R=LASTR,g=R.score.total,gc=g>=75?'var(--teal)':g>=50?'var(--gold)':'var(--acc)';
   p.innerHTML=`<div class="score"><div class="g" style="background:${gc}">${g}</div><div><b>${G('indice','Indice de style')}</b><div class="small muted">Un repère pour savoir où regarder, pas une note.</div></div></div>
-  <div class="col" style="gap:8px"><button class="btn dark" id="rvGo" style="justify-content:center">${ic('guide','i s')}Relecture guidée, point par point</button><div class="row"><button class="btn grow" id="rdGo" style="justify-content:center">${ic('speak','i s')}Écouter</button><button class="btn grow" id="tyGo" style="justify-content:center">${ic('wand','i s')}Typographie</button></div></div>
+  <div class="col" style="gap:8px"><button class="btn" id="rvGo" style="justify-content:center">${ic('guide','i s')}Relecture guidée, point par point</button><div class="row"><button class="btn grow" id="rdGo" style="justify-content:center">${ic('speak','i s')}Écouter</button><button class="btn grow" id="tyGo" style="justify-content:center">${ic('wand','i s')}Typographie</button></div></div>
   <div class="qa"><div><b>${fmt(R.words)}</b><span>mots</span></div><div><b>${R.avgSent.toFixed(1).replace('.',',')}</b><span>mots par phrase</span></div><div><b>${R.flesch}</b><span>${G('kandel','lisibilité')} · ${NLP.READ(R.flesch).toLowerCase()}</span></div><div><b>${Math.round(R.dlgRatio*100)} %</b><span>de dialogue</span></div></div>
   ${!hlSupported()?'<div class="note">Le surlignage nécessite Chrome ou Edge récent.</div>':''}
   <div><div class="small muted" style="margin-bottom:6px">Clique une catégorie pour la surligner, puis survole le texte pour lire le conseil.</div>

@@ -36,7 +36,7 @@ async def principal(p, b):
     verifie('livre d’exemple : titre sans « Exemple · »', await pg.evaluate("P.title==='Au-dessus du filet'&&$('#ptitle b').textContent==='Au-dessus du filet'&&/^604 mots · premier jet$/.test($('#nmeta').textContent)"), await pg.inner_text('#ptitle'))
 
     # adresses, retour, avance
-    await pg.click('.nav [data-v=personnages]')
+    await pg.click('.nav [data-v=personnages]:visible')
     await pg.click('.ccard')
     await pg.wait_for_timeout(200)
     fiche = await pg.evaluate(H)
@@ -45,13 +45,14 @@ async def principal(p, b):
     verifie('fiche personnage : adresse et fil d’Ariane', fiche.startswith('#/personnages/h') and fil.split('\n›\n') == ['Au-dessus du filet', 'Personnages', nom], (fiche, fil))
     une = await pg.evaluate("(()=>{const c=$('#crumbs'),h=c.getBoundingClientRect().height;return h<=30&&[...c.children].every(e=>Math.abs(e.getBoundingClientRect().top-c.children[0].getBoundingClientRect().top)<6)})()")
     verifie('fil d’Ariane : le livre, la vue, l’élément, sur une seule ligne', une)
-    await pg.click('.nav [data-v=analyse]')
+    await pg.click('.nav [data-v=analyse]:visible')
     await pg.wait_for_selector('#anav')
     await pg.click('#anav [data-t=coh]')
     await pg.wait_for_timeout(200)
     verifie('onglet de relecture : adresse', await pg.evaluate(H) == '#/analyse/coh')
-    await pg.click('.nav [data-v=manuscrit]')
+    await pg.click('.nav [data-v=manuscrit]:visible')
     await pg.wait_for_selector('#ed')
+    await pg.click('#tgB')                    # mode Écrire : le classeur est replié, on l'ouvre
     await pg.click('#tree [data-sc] >> nth=1')
     await pg.wait_for_timeout(250)
     scene = await pg.evaluate(H)

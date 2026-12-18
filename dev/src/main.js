@@ -10,23 +10,28 @@ const VIEWS={
 };
 const visibleViews=()=>Object.keys(VIEWS).filter(k=>!MODULES.some(([m])=>m===k)||modOn(k));
 function go(v){if(!VIEWS[v]||!visibleViews().includes(v))v='projet';if(VIEW==='manuscrit'&&_dirtyFromEd)flushEd();if(v!=='manuscrit'){stopRead();REV=null}hideTip();VIEW=v;
-  $$('.nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $$('.nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.nav [data-grp]').forEach(b=>b.classList.toggle('on',VIEWS[v].g===b.dataset.grp));
+  $('#app').classList.toggle('rail',v==='manuscrit');if(v!=='manuscrit')['#topL','#topM','#topR'].forEach(q=>{const e=$(q);if(e)e.innerHTML=''});
   const host=$('#view');host.innerHTML='<div class="view"></div>';VIEWS[v].f(host.firstChild);if(v!=='manuscrit'&&hlSupported())[...Object.values(TYPES).map(t=>t.hl),'hl-read','hl-focus'].forEach(h=>CSS.highlights.delete(h));ROUTE.maj()}
 function navHtml(){let h='',lg=null;const vis=visibleViews(),mini=P.settings.navMini;Object.entries(VIEWS).forEach(([k,v])=>{if(!vis.includes(k))return;if(v.g==='_'){h+='<div class="sp"></div>'}else if(v.g!==lg&&v.g){h+=`<div class="navg">${v.g}</div>`}lg=v.g;h+=`<button class="ni" data-v="${k}" data-tip="${v.l}" aria-label="${v.l}">${ic(v.i)}<span>${v.l}</span></button>`;if(k==='export')h+=`<button class="ni" data-act="couv" data-tip="Couverture" aria-label="Couverture">${ic('img')}<span>Couverture</span></button>`});h+=`<button class="ni" id="miniB" data-tip="${mini?'Agrandir le menu':'Réduire le menu'}" aria-label="${mini?'Agrandir le menu':'Réduire le menu'}">${ic('side')}<span>Réduire le menu</span></button><div class="navleg">${LEGAL.liens()}</div>`;return h}
+/* rail d'icônes (vue Manuscrit) : une icône par famille, libellé au survol et au focus, menu des pages de la famille */
+function railHtml(){const vis=visibleViews(),de=g=>vis.filter(k=>VIEWS[k].g===g),noms=g=>de(g).map(k=>VIEWS[k].l.toLowerCase()).join(', ');
+  const un=(v,i,t)=>vis.includes(v)?`<button class="rb" data-v="${v}" data-tip="${t}" aria-label="${t}">${ic(i)}</button>`:'',grp=(g,i,plus='')=>de(g).length?`<button class="rb" data-grp="${g}" data-tip="${g} : ${noms(g)}${plus}" aria-label="${g} : ${noms(g)}${plus}" aria-haspopup="menu">${ic(i)}</button>`:'';
+  return un('projet','home','Tableau de bord')+grp('Écrire','book')+grp('Construire','users')+un('analyse','scan','Relire : relecture du livre')+grp('Suivre et publier','chart',', couverture')+'<span class="sp"></span>'+un('reglages','cog','Réglages')}
 /* sous le titre du livre, dans le menu : nombre de mots et étape en cours */
 function majNavLivre(){const el=$('#nmeta');if(!el||!P)return;const ci=curStage();el.textContent=fmt(totalWords())+' mots · '+(ci<0?'terminé':PIPE[ci].l.toLowerCase())}
 function buildShell(){
   $('#app').className=P.settings.navMini?'mini':'';
   $('#app').innerHTML=`<nav class="nav" aria-label="Navigation"><div class="nhead"><button class="lg" id="navLogo" data-tip="Mes livres" aria-label="Mes livres">A</button><button class="nback" id="navHome">${ic('back','i s')}Mes livres</button></div>
-   <button class="nbook" id="ptitle" data-tip="Changer de livre" aria-haspopup="menu"><b>${esc(P.title)}</b><span id="nmeta"></span></button><div id="navl" style="display:flex;flex-direction:column;flex:1">${navHtml()}</div></nav>
-  <div class="main"><header class="topbar"><button class="btn sm ic ghost" id="navB" aria-label="Menu">${ic('menu')}</button><nav class="crumbs" id="crumbs" aria-label="Fil d’Ariane"></nav><span class="grow"></span><span id="sprint"></span>
+   <button class="nbook" id="ptitle" data-tip="Changer de livre" aria-haspopup="menu"><b>${esc(P.title)}</b><span id="nmeta"></span></button><div id="navl">${navHtml()}</div><div id="navr">${railHtml()}</div></nav>
+  <div class="main"><header class="topbar"><button class="btn sm ic ghost" id="navB" aria-label="Menu">${ic('menu')}</button><span id="topL"></span><nav class="crumbs" id="crumbs" aria-label="Fil d’Ariane"></nav><span class="grow"></span><span id="sprint"></span>
    <button class="searchbtn" id="pal">${ic('search','i s')}<span>Chercher, aller à…</span><kbd>Ctrl K</kbd></button>
    <button class="btn sm ic ghost" id="spr" data-tip="Sprint d’écriture">${ic('timer','i s')}</button><button class="btn sm ic ghost" id="qn" data-tip="Note rapide · Ctrl+Maj+N">${ic('note','i s')}</button>
-   <div class="etat"><div class="savestate" id="savestate" role="status" aria-live="polite"><i class="dot"></i><span>Enregistré</span></div><button class="ring" id="ring" aria-haspopup="dialog"></button></div><button class="bkp" id="bkp" hidden></button><button class="syncst" id="syncst" hidden aria-label="Synchronisation Dropbox">${ic('cloud','i s')}</button></header>
+   <span id="topM"></span><div class="etat"><div class="savestate" id="savestate" role="status" aria-live="polite"><i class="dot"></i><span>Enregistré</span></div><button class="ring" id="ring" aria-haspopup="dialog"></button></div><button class="bkp" id="bkp" hidden></button><span id="topR"></span><button class="syncst" id="syncst" hidden aria-label="Synchronisation Dropbox">${ic('cloud','i s')}</button></header>
    <div id="banner"></div><main id="view"></main></div>`;
   $('#navHome').onclick=$('#navLogo').onclick=()=>accueil();majNavLivre();
   $('#navB').onclick=()=>document.body.classList.toggle('navopen');
-  $('.nav').onclick=e=>{document.body.classList.remove('navopen');if(e.target.closest('#miniB')){P.settings.navMini=!P.settings.navMini;touch();buildShell();go(VIEW);return}if(e.target.closest('#navHome,#navLogo,#ptitle'))return;if(e.target.closest('[data-act=couv]')){pickCover();return}const b=e.target.closest('[data-v]');if(b){if(document.body.classList.contains('focus'))toggleFocus(false);go(b.dataset.v)}};
+  $('.nav').onclick=e=>{document.body.classList.remove('navopen');if(e.target.closest('#miniB')){P.settings.navMini=!P.settings.navMini;touch();buildShell();go(VIEW);return}if(e.target.closest('#navHome,#navLogo,#ptitle'))return;const gr=e.target.closest('[data-grp]');if(gr){const r=gr.getBoundingClientRect(),g=gr.dataset.grp,L=visibleViews().filter(k=>VIEWS[k].g===g).map(k=>({label:(k===VIEW?'✓ ':'')+VIEWS[k].l,icon:VIEWS[k].i,fn:()=>{if(document.body.classList.contains('focus'))toggleFocus(false);go(k)}}));if(g==='Suivre et publier')L.push({label:'Couverture',icon:'img',fn:()=>pickCover()});menu(r.right+8,r.top,L);return}if(e.target.closest('[data-act=couv]')){pickCover();return}const b=e.target.closest('[data-v]');if(b){if(document.body.classList.contains('focus'))toggleFocus(false);go(b.dataset.v)}};
   $('#pal').onclick=()=>palette();$('#spr').onclick=()=>startSprint();$('#qn').onclick=()=>quickNote();
   $('#ptitle').onclick=e=>projectMenu(e.currentTarget);
   if(!$('#navov')){const o=document.createElement('div');o.id='navov';o.onclick=()=>document.body.classList.remove('navopen');document.body.appendChild(o)}
@@ -281,6 +286,7 @@ document.addEventListener('keydown',e=>{
   else if(mod&&e.shiftKey&&k==='f'){e.preventDefault();toggleFocus()}
   else if(mod&&e.shiftKey&&k==='n'){e.preventDefault();quickNote()}
   else if(e.key==='Escape'&&!$('.ov')){if(REV)stopReview();else if(READ)stopRead();else if(document.body.classList.contains('focus'))toggleFocus(false)}
+  else if(e.key==='F8'&&VIEW==='manuscrit'&&!$('.ov')){e.preventDefault();if(MS.mode!=='reviser')msMode('reviser');if(!msP().i){msP().i=true;msGarde();msApplique()}if(ITAB!=='review'){ITAB='review';renderInsp()}rqPas(e.shiftKey?-1:1)}   /* F8 / Maj+F8 : remarque suivante / précédente */
   else if(e.altKey&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&VIEW==='manuscrit'){e.preventDefault();const a=allScenes(),i=a.findIndex(x=>x.s.id===CUR),n=a[i+(e.key==='ArrowDown'?1:-1)];if(n)openScene(n.s.id)}
 });
 /* retour, avance et liens : voir ROUTE (route.js) */

@@ -58,7 +58,7 @@ async def ouvre_demo(pg, vue=None):
     await pg.click('#wdemo')
     await pg.wait_for_timeout(1000)
     if vue:
-        await pg.click(f'.nav [data-v={vue}]')
+        await pg.click(f'.nav [data-v={vue}]:visible')
         await pg.wait_for_timeout(800)
 
 

@@ -120,7 +120,7 @@ async def principal(p, b):
     etat = await A.evaluate("SYNC.status()")
     verifie('état final sans erreur', etat['state'] == 'ok' and not etat['lastErr'], etat)
     verifie('indicateur de synchronisation visible', await A.evaluate("!$('#syncst').hidden"))
-    await A.click('.nav [data-v=reglages]')
+    await A.click('.nav [data-v=reglages]:visible')
     await A.wait_for_timeout(800)
     await A.screenshot(path=sortie('n-sync.png'))
     verifie('compte affiché dans les Réglages', 'Sœur Test' in await A.inner_text('#syncCard'))

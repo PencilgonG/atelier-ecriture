@@ -63,6 +63,16 @@ async def principal(p, b):
                 await pg.screenshot(path=sortie(f'v2-e1-{v}.png'))
             if v == 'manuscrit':
                 await pg.screenshot(path=sortie(f'v2-e1-manuscrit-{nom}.png'))
+                await pg.evaluate("msMode('reviser')")          # mode Réviser : classeur, fiche, remarques numérotées
+                await pg.wait_for_function("RQL.length>0&&document.querySelectorAll('.rqm').length===RQL.length", timeout=20000)
+                await pg.evaluate("rqVa(1)")
+                await pg.wait_for_timeout(400)
+                r = await pg.evaluate(TEXTE, decor)
+                for k in ('contraste', 'petit', 'accent'):
+                    pb[k] += [f'{nom}/manuscrit-réviser {x}' for x in r[k]]
+                pb['nom'] += [f'{nom}/manuscrit-réviser {x}' for x in await pg.evaluate(SANS_NOM)] if cle == 'light' else []
+                await pg.screenshot(path=sortie(f'v2-e3-reviser-{nom}.png'))
+                await pg.evaluate("msMode('ecrire')")
         # fenêtres : objectifs, palette, pages légales, Studio
         await pg.evaluate("go('projet');objectifs()")
         await pg.wait_for_selector('.modal')

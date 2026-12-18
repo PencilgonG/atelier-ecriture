@@ -14,7 +14,7 @@ async def principal(p, b):
     await pg.screenshot(path=sortie('m2-dash.png'))
     await pg.click('#navB')
     await pg.wait_for_timeout(300)
-    await pg.click('.nav [data-v=manuscrit]')
+    await pg.click('.nav [data-v=manuscrit]:visible')
     await pg.wait_for_timeout(1500)
     verifie('manuscrit ouvert', await pg.is_visible('#ed'))
     await pg.screenshot(path=sortie('m2-ms.png'))
@@ -32,7 +32,7 @@ async def principal(p, b):
 
     await pg.click('#navB')
     await pg.wait_for_timeout(300)
-    await pg.click('.nav [data-v=structure]')
+    await pg.click('.nav [data-v=structure]:visible')
     await pg.wait_for_timeout(1200)
     verifie('vue Structure ouverte', await pg.evaluate("VIEW") == 'structure')
     await pg.screenshot(path=sortie('m2-structure.png'))

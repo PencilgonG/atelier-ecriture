@@ -37,7 +37,7 @@ async def principal(p, b):
     verifie('correction appliquée', 'chevals' not in fin and 'cheval' in fin, fin)
 
     # relecture du livre entier
-    await pg.click('.nav [data-v=analyse]')
+    await pg.click('.nav [data-v=analyse]:visible')
     await pg.wait_for_timeout(500)
     await pg.click('#anav [data-t=err]')
     await pg.wait_for_function("AN.gl===true", timeout=60000)
@@ -56,7 +56,7 @@ async def principal(p, b):
     verifie('enregistrement rapide', t < 500, f'{t:.0f} ms')
     await pg.evaluate("window.avant=AN.R;0")  # pour attendre la nouvelle analyse, pas l'ancienne
     t0 = await pg.evaluate("performance.now()")
-    await pg.click('.nav [data-v=analyse]')
+    await pg.click('.nav [data-v=analyse]:visible')
     await pg.wait_for_function("AN.R!==window.avant&&AN.gl===true", timeout=120000)
     verifie('gros livre vérifié', True, f"{(await pg.evaluate('performance.now()') - t0) / 1000:.1f} s")
     await pg.screenshot(path=sortie('s-big.png'))

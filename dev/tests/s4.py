@@ -20,7 +20,8 @@ async def principal(p, b):
     # note de bas de page
     await pg.evaluate("""(()=>{const t=$('#ed p').firstChild;const r=document.createRange();r.setStart(t,20);
       r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r)})()""")
-    await pg.click('#fnB')
+    await pg.click('#plusB')
+    await pg.click('.menu button:has-text("Note de bas de page")')
     await pg.wait_for_timeout(300)
     await pg.fill('#pv', 'Le gymnase a été construit en 1972.')
     await pg.click('#ok')
@@ -67,7 +68,7 @@ async def principal(p, b):
     await pg.screenshot(path=sortie('n-margin.png'))
 
     # voix des personnages
-    await pg.click('.nav [data-v=analyse]')
+    await pg.click('.nav [data-v=analyse]:visible')
     await pg.wait_for_timeout(1500)
     await pg.click('#anav [data-t=voix]')
     await pg.wait_for_timeout(600)
@@ -75,7 +76,7 @@ async def principal(p, b):
     await pg.screenshot(path=sortie('n-voix.png'))
 
     # exports : la note doit s'y retrouver
-    await pg.click('.nav [data-v=export]')
+    await pg.click('.nav [data-v=export]:visible')
     await pg.wait_for_timeout(500)
     for k in ['docx', 'epub', 'md']:
         async with pg.expect_download() as d:

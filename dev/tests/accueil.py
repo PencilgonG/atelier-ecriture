@@ -45,7 +45,7 @@ async def principal(p, b):
     sc = await pg.evaluate("allScenes()[1].s.id")
     await pg.evaluate(f"openScene('{sc}')")
     await pg.wait_for_selector('#ed')
-    await pg.click('#navHome')
+    await pg.click('#navLogo')               # dans le manuscrit, le menu est un rail : le logo mène à « Mes livres »
     await pg.wait_for_selector('.welcome .mrep')
     t = await pg.inner_text('.mrep')
     verifie('carte « Reprendre » : livre le plus récent, scène en cours, extrait, mots et étape', 'REPRENDRE LÀ OÙ TU EN ÉTAIS' in t.upper() and 'Au-dessus du filet' in t and 'Chapitre 1, « Deux équipes, un terrain »' in t and f'{mots} mots · étape 2 sur 8, premier jet' in t, t)
@@ -77,7 +77,7 @@ async def principal(p, b):
     verifie('… puis au livre', await pg.evaluate("VIEW==='manuscrit'"))
 
     # l'autre livre s'ouvre, le premier garde tout son texte ; objectif modifié sur un livre fermé
-    await pg.click('#navHome')
+    await pg.click('#navLogo')
     await pg.wait_for_selector('.welcome .mgrid')
     await pg.click('.mgrid [data-open]:has-text("Les Heures bleues")')
     await pg.wait_for_function("P&&P.title==='Les Heures bleues'&&!document.querySelector('.welcome')")

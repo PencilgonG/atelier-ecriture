@@ -24,7 +24,9 @@ async def principal(p, b):
     verifie('typographie à la frappe', tape.startswith('—') and '…' in tape and '«' in tape and '"' not in tape, tape)
 
     # relecture guidée
+    await pg.click('#tgI')                    # la fiche de scène est repliée en mode Écrire
     await pg.click('#itabs [data-t=review]')
+    await pg.click('#rqOut summary')          # les mesures et outils de la scène sont repliés sous les remarques
     await pg.wait_for_timeout(300)
     await pg.click('#rvGo')
     await pg.wait_for_timeout(500)
@@ -60,7 +62,8 @@ async def principal(p, b):
 
     # image
     await pg.click('#ed p:nth-child(2)')
-    await pg.click('#imgB')
+    await pg.click('#plusB')
+    await pg.click('.menu button:has-text("Insérer une image")')
     await pg.wait_for_timeout(300)
     async with pg.expect_file_chooser() as fc:
         await pg.click('#dz')
@@ -73,8 +76,9 @@ async def principal(p, b):
             await pg.evaluate("curS().html.includes('figure')&&!curS().html.includes('data:image')"))
     await pg.screenshot(path=sortie('r-img.png'))
 
-    # exports
-    await pg.click('.nav [data-v=export]')
+    # exports (depuis le manuscrit, le menu est un rail : la famille « Suivre et publier » ouvre la liste de ses pages)
+    await pg.click('#navr [data-grp="Suivre et publier"]')
+    await pg.click('.menu button:has-text("Export et import")')
     await pg.wait_for_timeout(400)
     for k in ['docx', 'ms', 'epub', 'md', 'html', 'bible', 'syn', 'json']:
         async with pg.expect_download() as d:
@@ -85,14 +89,14 @@ async def principal(p, b):
         verifie(f'export {k}', os.path.getsize(f) > 500, f'{os.path.getsize(f)} octets')
 
     # fiche personnage
-    await pg.click('.nav [data-v=personnages]')
+    await pg.click('.nav [data-v=personnages]:visible')
     await pg.wait_for_timeout(400)
     await pg.click('.ccard')
     await pg.wait_for_timeout(400)
     await pg.screenshot(path=sortie('r-char.png'))
 
     # réglages : changement de genre, espace masqué
-    await pg.click('.nav [data-v=reglages]')
+    await pg.click('.nav [data-v=reglages]:visible')
     await pg.wait_for_timeout(500)
     await pg.select_option('#gen', 'fantasy')
     await pg.wait_for_timeout(300)
@@ -101,8 +105,8 @@ async def principal(p, b):
     verifie('genre changé', await pg.evaluate("P.genreKey") == 'fantasy')
     await pg.click('[data-mod=relations]')
     await pg.wait_for_timeout(300)
-    verifie('espace « relations » masqué', not await pg.evaluate("!!$('.nav [data-v=relations]')"))
-    await pg.click('.nav [data-v=structure]')
+    verifie('espace « relations » masqué', not await pg.evaluate("!!$('#navl [data-v=relations]')"))
+    await pg.click('.nav [data-v=structure]:visible')
     await pg.wait_for_timeout(600)
     await pg.screenshot(path=sortie('r-structure-fantasy.png'))
 
@@ -114,7 +118,7 @@ async def principal(p, b):
     await pg.keyboard.press('Escape')
 
     # glossaire en infobulle
-    await pg.click('.nav [data-v=analyse]')
+    await pg.click('.nav [data-v=analyse]:visible')
     await pg.wait_for_timeout(1000)
     await pg.hover('[data-g=mattr]')
     await pg.wait_for_timeout(200)
@@ -122,7 +126,7 @@ async def principal(p, b):
 
     # fenêtre étroite et polices
     await pg.set_viewport_size({'width': 1024, 'height': 760})
-    await pg.click('.nav [data-v=manuscrit]')
+    await pg.click('.nav [data-v=manuscrit]:visible')
     await pg.wait_for_timeout(500)
     await pg.screenshot(path=sortie('r-1024.png'))
     polices = await pg.evaluate("[...new Set([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family))]")

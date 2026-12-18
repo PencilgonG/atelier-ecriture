@@ -1,5 +1,5 @@
 /* Service worker de l'Atelier d'écriture : fonctionnement hors ligne et mises à jour. */
-const VERSION='202612181553';
+const VERSION='202612181632';
 const SHELL='atelier-shell-'+VERSION, GL='atelier-grammalecte-v1';
 const CORE=['./','index.html','manifest.webmanifest','gl-worker.js','regles.js','contexte.js','analyse.js','neurone.js','studio.js','studio.css','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon.png','fonts/cormorant-garamond-latin-600-normal.woff2','fonts/dancing-script-latin-600-normal.woff2','fonts/dm-sans-latin-400-normal.woff2','fonts/dm-sans-latin-500-normal.woff2','fonts/dm-sans-latin-600-normal.woff2','fonts/dm-sans-latin-700-normal.woff2','fonts/dm-sans-latin-800-normal.woff2','fonts/eb-garamond-latin-400-italic.woff2','fonts/eb-garamond-latin-400-normal.woff2','fonts/eb-garamond-latin-600-normal.woff2','fonts/literata-latin-400-italic.woff2','fonts/literata-latin-400-normal.woff2','fonts/literata-latin-600-normal.woff2','fonts/literata-latin-700-normal.woff2','fonts/lora-latin-400-italic.woff2','fonts/lora-latin-400-normal.woff2','fonts/lora-latin-600-normal.woff2'];
 /* anciens fichiers lourds remplacés : on libère la place */

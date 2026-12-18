@@ -639,3 +639,54 @@ ul.aide{padding-left:20px;margin:0 0 12px;display:flex;flex-direction:column;gap
 .chbars .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chbars .v{text-align:right;color:var(--texte-2);font-variant-numeric:tabular-nums}.chbars .bar{display:block}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.hero{grid-template-columns:96px minmax(0,1fr);gap:16px}.chbars .r{grid-template-columns:minmax(0,1fr) 84px;gap:4px 12px}.chbars .bar{grid-column:1/-1;order:3}}
+
+/* ================== ÉTAPE 3 : MANUSCRIT « ÉCRIRE » ET « RÉVISER » ================== */
+/* rail d'icônes à la place du menu, dans la vue Manuscrit */
+#navl{display:flex;flex-direction:column;flex:1}#navr{display:none}
+#app.rail{grid-template-columns:64px minmax(0,1fr)}
+#app.rail #navl,#app.rail .nback,#app.rail .nbook{display:none}#app.rail .nhead{justify-content:center}#app.rail .nhead .lg{display:grid;width:44px;height:44px}
+#app.rail #navr{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;padding-top:14px}#navr .sp{flex:1}
+.rb{width:44px;height:44px;border-radius:12px;border:0;background:none;color:var(--texte-2);display:grid;place-items:center;cursor:pointer;flex:none}.rb:hover{background:var(--surface-douce);color:var(--encre)}
+.rb.on{background:var(--surface);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent-decor),0 0 0 1px var(--bordure)}
+#app.rail .topbar .searchbtn,#app.rail #spr,#app.rail #qn,#app.rail .bkp{display:none}
+#topL,#topM,#topR{display:flex;align-items:center;gap:6px}#topL:empty,#topM:empty,#topR:empty{display:none}
+.tgl[aria-pressed=true]{background:var(--surface-douce);color:var(--encre)}
+@media (max-width:1180px){.tgl .lb{display:none}}
+@media (max-width:760px){#app.rail #navl{display:flex}#app.rail .nback{display:inline-flex}#app.rail .nbook{display:flex}#app.rail #navr{display:none}#app.rail .nhead{justify-content:flex-start}#app.rail .nhead .lg{display:none}#focusBtn,#versB{display:none}#msSeg button{padding:0 10px}}
+/* colonnes : classeur, page, fiche ; chacune se replie */
+#ms{grid-template-columns:var(--cb,268px) minmax(0,1fr) var(--ci,340px)}
+#ms.nob{--cb:0px}#ms.noi{--ci:0px}#ms .binder{grid-column:1}#ms .edcol{grid-column:2}#ms .insp{grid-column:3}
+#ms.nob .binder,#ms.noi .insp{display:none}#ms.showi .insp{display:flex}
+@media (max-width:1180px){#ms{--cb:240px;--ci:310px}}
+@media (max-width:760px){#ms,#ms.nob,#ms.noi,#ms.showi{grid-template-columns:minmax(0,1fr)}#ms .edcol,#ms .binder,#ms .insp{grid-column:auto}}
+.binder{background:var(--fond)}.binder .bh b{font:600 15px var(--serif);color:var(--encre)}.insp{background:var(--fond)}
+.trow.sel{background:var(--surface);box-shadow:inset 3px 0 0 var(--accent-decor),0 0 0 1px var(--bordure)}
+/* barre de 6 outils + Plus : une pilule centrée au-dessus de la page (mode Écrire) */
+.edtools{align-self:center;margin:14px 12px 0;padding:5px 6px;gap:2px;border:1px solid var(--bordure);border-radius:12px;background:var(--surface);max-width:calc(100% - 24px)}
+.edtools .btn.ghost{color:var(--encre)}.edtools .gly{font:600 16px/1 var(--serif);font-style:inherit}.edtools i.gly{font-style:italic}.edtools #plusB{gap:2px;padding:0 8px 0 12px}
+.mode-reviser .edtools{display:none}
+.page{padding-top:36px}.mode-reviser .page{padding-top:28px}
+.page .crumb{font:400 14px var(--ui);color:var(--texte-2)}.page .crumb .rqc{color:var(--accent);font-weight:600}
+/* pied : scène précédente, chiffres, scène suivante */
+.edfoot{background:var(--fond);gap:12px;padding:9px 18px;font-size:14px;justify-content:space-between}.edfoot .stats{display:flex;gap:6px 14px;align-items:center;flex:0 1 auto;overflow:hidden;white-space:nowrap}.edfoot .stats>span+span::before{content:'·';margin-right:14px;color:var(--texte-3)}.edfoot .stats>.hlsel::before{content:none}
+.scv{border:0;background:none;color:var(--texte-2);cursor:pointer;padding:4px 6px;border-radius:8px;white-space:nowrap}.scv:hover{color:var(--encre);background:var(--surface-douce)}.scv:disabled{visibility:hidden}
+@media (max-width:1000px){.scv .lb{display:none}.scv{font-size:18px}}
+/* remarques numérotées */
+.rqs{position:absolute;left:0;top:0;width:0;height:0}
+.rqm{position:absolute;width:18px;height:18px;border-radius:50%;border:0;padding:0;background:var(--encre);color:var(--sur-encre);font:700 13px/18px var(--ui);text-align:center;cursor:pointer;opacity:.82}.rqm:hover,.rqm.on{opacity:1}.rqm.on{background:var(--accent);color:var(--texte-sur-accent);box-shadow:0 0 0 2px var(--fond)}
+::highlight(hl-focus){background-color:color-mix(in srgb,var(--accent-decor) 22%,transparent);text-decoration:underline solid var(--encre) 2px}
+.tabs{padding:8px 16px 0;gap:14px}.tabs button{padding:9px 0;font-size:15px;font-weight:500;color:var(--texte-2)}.tabs button.on{font-weight:600;color:var(--encre)}.tabs .nb{font-weight:400;color:var(--texte-2)}
+.rqp{border:1px solid var(--bordure);border-radius:var(--r-carte);background:var(--surface);overflow:hidden}
+.rqh{display:flex;align-items:center;gap:6px;padding:10px 12px 10px 14px}.rqh b{font-size:14px}.rqh .btn{font-size:18px;line-height:1}
+.rql{max-height:min(52vh,560px);overflow:auto}
+.rqi{display:flex;gap:10px;padding:12px 14px;border-top:1px solid var(--bordure);cursor:pointer;font-size:14px;line-height:1.45}.rqi:hover{background:var(--fond)}
+.rqi.on{background:var(--fond);box-shadow:inset 3px 0 0 var(--encre)}
+.rqn{width:20px;height:20px;border-radius:50%;background:var(--encre);color:var(--sur-encre);font:700 13px/20px var(--ui);text-align:center;flex:none;margin-top:2px}.rqi.on .rqn{background:var(--accent);color:var(--texte-sur-accent)}
+.rqb q{quotes:'« ' ' »';font-family:var(--serif);color:var(--encre)}.rqx{color:var(--texte-2);margin-top:3px}.rqa{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.rqa #rqF:empty{display:none}
+#rqOut{border-top:0;margin-top:4px}#rqOut>summary{color:var(--texte-2)}
+.edfoot .stats{flex:0 1 auto;min-width:0}.edfoot .stats>span{flex:none}
+@container (max-width:860px){.edfoot .stats>span:nth-child(n+4):not(.hlsel){display:none}}
+@container (max-width:800px){.edfoot .stats>span:nth-child(n+3):not(.hlsel){display:none}}
+@container (max-width:600px){.edfoot .stats>span:nth-child(n+2):not(.hlsel){display:none}}
+.rqb q{display:block;margin-top:5px}
+@media (max-width:760px){#app.rail{grid-template-columns:minmax(0,1fr)}.edtools{align-self:stretch;margin:8px 8px 0;justify-content:space-between}}
