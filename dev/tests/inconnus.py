@@ -46,6 +46,25 @@ async def principal(p, b):
     hl = await pg.evaluate("({faute:CSS.highlights.has('hl-spell')?CSS.highlights.get('hl-spell').size:0,doute:CSS.highlights.has('hl-doute')?CSS.highlights.get('hl-doute').size:0})")
     verifie('dans le texte : les fautes en souligné plein, les doutes en pointillé', hl['faute'] == len(CERTAINES) and hl['doute'] >= 4, hl)
 
+    # graphies anciennes, parlers en dialogue, particules de noms, mots coupés par un tiret de PDF
+    await pg.evaluate("""(t)=>{const s=allScenes()[0].s;s.html+=t.map(x=>'<p>'+x+'</p>').join('');touch();go('projet');go('manuscrit')}""", [
+        'Le poëte relisait le dénoûment de sa pièce devant ses enfans.',
+        '— Oui, mossieu, zé souis là, dit le marchand. Pfff, quelle chaleur.',
+        'Elle admirait Leonardo da Vinci et Ludwig van Beethoven.',
+        'Des étoiles bril- lantes couvraient les mai- sons du village.'])
+    await pg.wait_for_selector('#ed')
+    await pg.wait_for_function("typeof LASTR==='object'&&LASTR&&LASTR.issues.some(i=>i.coupe)&&LASTR.issues.some(i=>i.ancienne)", timeout=60000)
+    await pg.wait_for_timeout(800)
+    n = await pg.evaluate("""()=>{const t=edBlocks($('#ed')).map(b=>b.textContent),L=LASTR.issues.filter(i=>i.t==='spell'||i.inconnu).map(i=>({mot:t[i.p].slice(i.s,i.e),t:i.t,pq:i.pourquoi||i.regle||'',fix:(i.fix||[])[0]||'',msg:i.msg,cat:catOf(i),badge:catTag(i).replace(/<[^>]+>/g,'')}));return Object.fromEntries(L.map(x=>[x.mot,x]))}""")
+    anc = {k: (n.get(k) or {}).get('t', '') + ':' + (n.get(k) or {}).get('cat', '') + ':' + (n.get(k) or {}).get('fix', '') for k in ('poëte', 'dénoûment', 'enfans')}
+    verifie('graphies anciennes : « Orthographe ancienne ou variante », jamais faute certaine', anc == {'poëte': 'doute:variante:poète', 'dénoûment': 'doute:variante:dénouement', 'enfans': 'doute:variante:enfants'} and n['poëte']['badge'].startswith('Æ') and 'ce n’est pas une faute' in n['poëte']['msg'], anc)
+    verifie('dans un dialogue : parler imité et onomatopée « À vérifier »', all(n.get(k) and n[k]['t'] == 'doute' for k in ('mossieu', 'zé', 'Pfff')), {k: n.get(k) and n[k]['t'] + ':' + n[k]['pq'] for k in ('mossieu', 'zé', 'souis', 'Pfff')})
+    verifie('particule d’un nom propre (da, van) : jamais signalée', 'da' not in n and 'van' not in n, sorted(n))
+    c = {k: n.get(k) and (n[k]['t'], n[k]['fix'], n[k]['msg'][:10]) for k in ('bril- lantes', 'mai- sons')}
+    verifie('mot coupé par un tiret de fin de ligne : faute certaine « Mot coupé », la correction recolle', c == {'bril- lantes': ('spell', 'brillantes', 'Mot coupé '), 'mai- sons': ('spell', 'maisons', 'Mot coupé ')}, c)
+    await pg.evaluate("(()=>{const ed=$('#ed');[...ed.children].slice(-4).forEach(p=>p.remove());onEdInput();flushEd()})()")
+    await pg.wait_for_function("!LASTR.issues.some(i=>i.coupe||i.ancienne)", timeout=30000)
+
     # Réviser : badge, proposition, « Ajouter au lexique du livre »
     await pg.click('#msSeg [data-m=reviser]')
     await pg.wait_for_function("RQL.length>0&&document.querySelectorAll('.rqm').length===RQL.length", timeout=20000)

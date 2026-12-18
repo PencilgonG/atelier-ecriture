@@ -94,14 +94,14 @@ const catVisible=i=>['gram','spell','err'].includes(i.t);
 /* mot absent du dictionnaire, qu'il soit classé faute certaine (spell) ou « À vérifier » (doute + inconnu) */
 const motInconnu=i=>i.t==='spell'||!!i.inconnu;
 /* ce que le tri des mots inconnus doit savoir du livre : le texte du paragraphe, combien de fois le mot est écrit dans le livre, les noms des fiches */
-function ctxInconnus(texte){const noms=[...P.characters.flatMap(c=>[c.name,...String(c.aliases||'').split(/[,;]/)]),...P.world.map(x=>x.name)].flatMap(n=>String(n||'').toLowerCase().split(/[\s’'\-]+/)).filter(n=>n.length>2);
+function ctxInconnus(texte,paras){const noms=[...P.characters.flatMap(c=>[c.name,...String(c.aliases||'').split(/[,;]/)]),...P.world.map(x=>x.name)].flatMap(n=>String(n||'').toLowerCase().split(/[\s’'\-]+/)).filter(n=>n.length>2);
   const freq=w=>{let n=0;for(const{s}of allScenes()){if(s._fqh!==s.html){s._fqh=s.html;const m=new Map();for(const x of sceneText(s).toLowerCase().matchAll(/[\p{L}\p{N}]+/gu))m.set(x[0],(m.get(x[0])||0)+1);s._fq=m}n+=s._fq.get(w)||0}return n};
-  return{texte,freq,noms}}
+  return{texte,freq,noms,paras}}
 /* « Ajouter au lexique du livre » : le mot n'est plus jamais signalé dans ce livre */
 function ajouteLexique(w){if(!w)return;P.dict=P.dict||[];if(!P.dict.some(x=>x.toLowerCase()===w.toLowerCase()))P.dict.push(w);touch();toast('« '+w+' » ajouté au lexique du livre : il ne sera plus signalé.')}
-const catTag=i=>i.t==='doute'?badge('verif'):catVisible(i)?badge(catOf(i)==='variante'?'variante':catOf(i)==='typographie'?'typo':'ortho',CATS[catOf(i)][0]):'';
+const catTag=i=>i.ancienne?badge('variante'):i.t==='doute'?badge('verif'):catVisible(i)?badge(catOf(i)==='variante'?'variante':catOf(i)==='typographie'?'typo':'ortho',CATS[catOf(i)][0]):'';
 /* courte explication : celle de la règle, complétée par celle de la catégorie quand elle ne dit presque rien */
-const explique=i=>i.t==='spell'?'Mot absent du dictionnaire : faute de frappe probable.':i.inconnu?'Mot absent du dictionnaire : nom propre, mot rare ou faute de frappe ? S’il est voulu, ajoute-le au lexique du livre.':catOf(i)==='homophones'&&(catVisible(i)||i.t==='doute')?i.msg+((i.msg||'').length<90&&astuce(i)?(/[.!?…]$/.test(i.msg)?' ':'. ')+astuce(i):''):catVisible(i)&&(i.msg||'').length<45&&i.rule!=='doublon'?i.msg.replace(/([^.!?])$/,'$1.')+' '+CATS[catOf(i)][1]:i.msg;
+const explique=i=>i.t==='spell'?(i.coupe?i.msg:'Mot absent du dictionnaire : faute de frappe probable.'):i.t==='doute'&&i.inconnu?i.msg:catOf(i)==='homophones'&&(catVisible(i)||i.t==='doute')?i.msg+((i.msg||'').length<90&&astuce(i)?(/[.!?…]$/.test(i.msg)?' ':'. ')+astuce(i):''):catVisible(i)&&(i.msg||'').length<45&&i.rule!=='doublon'?i.msg.replace(/([^.!?])$/,'$1.')+' '+CATS[catOf(i)][1]:i.msg;
 /* titre et conseil : toujours séparés par une ponctuation */
 const avecConseil=i=>{const m=explique(i)||'',c=i.sug&&!i.inconnu?i.sug:'';return!c?m:m+(/^→/.test(c)||/[.!?…]$/.test(m)?' ':' — ')+c};
 
@@ -173,14 +173,38 @@ const GL=(()=>{
   const ARGOT_DEB=/^(?:kiff|tchip|spoil|chill|crush|ghost|scroll|swip|stalk|textot|googl|flipp|lik|bugg|geek|flirt|boost|coach|check|zapp|zoom|tchat|chatt|blogu|twitt|snap|stream)/;
   const etranger=w=>ARGOT.has(w)||ARGOT_DEB.test(w)||/[wk]|sh|ing$|oo|ee|ck|th$|y$/.test(w);
   const _sugg=new Map();
-  async function trieInconnus(issues,{texte=()=>'',freq=()=>0,noms=[]}={}){
-    for(const i of issues){if(i.t!=='spell'||!i.w)continue;const w=i.w,lw=w.toLowerCase(),pw=plat(lw),t=texte(i)||'',av=t.slice(0,i.s).replace(/[\s\u00a0\u202f]+$/,'');
+  /* graphie d'autrefois, correcte en son temps : tréma (poëte), circonflexe en plus (dénoûment), pluriel en -ans / -ens (enfans), h initial (hermite), y pour i (roy), -oit pour -ait (avoit) */
+  const ancienne=(lw,p)=>!/[\s’'-]/.test(p)&&lw!==p&&(/ë/.test(lw)&&!/ë/.test(p)&&nu(lw)===nu(p)||/[âêîôû]/.test(lw)&&accents(lw)>accents(p)&&ecart(nu(lw),nu(p))==='manque'
+    ||/[ae]ns$/.test(lw)&&p===lw.slice(0,-1)+'ts'||lw==='h'+p||p==='h'+lw||/y/.test(lw)&&nu(lw).replace(/y/g,'i')===nu(p)||lw.replace(/oi(t|ent|s)$/,'ai$1')===p&&/oi(?:t|ent|s)$/.test(lw));
+  const PARTICULES=new Set('da del della dello dei degli di do dos das van von vom zu zur der den ter ten af av bin ben ibn el al y e la las los lo'.split(' '));
+  const INTERJ=new Set('pff pfff pfft psst pst tss tsss chut hmm hum mmh mmm grr brr bzz bzzz zzz ah oh eh hé ho hein ouf aïe ouille hop zou vlan paf boum bam bim crac clac toc tic tac miam beurk berk bof bah ben euh heu ouh hou youpi hourra waouh ouah'.split(' '));
+  async function trieInconnus(issues,{texte=()=>'',freq=()=>0,noms=[],paras=null}={}){
+    const ote=new Set(),coupes=new Map();
+    /* mot coupé en deux par un tiret de fin de ligne (texte collé depuis un PDF : « bril- lantes », « mai- sons ») : une seule faute certaine, qui recolle les morceaux */
+    if(!paras){const vus=new Set();paras=[];for(const i of issues){const k=i.u+'|'+i.p;if(!vus.has(k)){vus.add(k);paras.push({u:i.u,p:i.p,t:texte(i)||''})}}}
+    for(const{u,p,t}of paras){if(!t||t.indexOf('- ')<0&&t.indexOf('-\u00a0')<0)continue;
+      for(const m of t.matchAll(/(?<![\p{L}-])(\p{L}{2,})-[ \u00a0]+(\p{Ll}{2,})(?![\p{L}-])/gu)){if(/^(?:et|ou|ni|puis|à|de|en)$/.test(m[2]))continue;const mot=m[1]+m[2],mo=await morph([mot]);if(!((mo&&mo[0])||[]).length)continue;const s=m.index,e=s+m[0].length;
+        for(const j of issues)if(j.u===u&&j.p===p&&j.s<e&&s<j.e)ote.add(j);
+        issues.push({u,p,s,e,t:'spell',w:t.slice(s,e),coupe:true,regle:'mot coupé',cat:'orthographe',fix:[mot],sug:'→ '+mot,msg:'Mot coupé en deux par un tiret de fin de ligne (texte collé depuis un PDF ?).'})}}
+    for(const i of issues){if(i.t!=='spell'||!i.w||ote.has(i))continue;const t=texte(i)||'';
+      /* particule minuscule devant ou derrière un nom propre (Leonardo da Vinci, Juan de la Cruz) : jamais signalée */
+      if(PARTICULES.has(i.w)&&(/^[\s\u00a0]+(?:(?:de|la|le|los|las|del|di|da|der|den)[\s\u00a0]+)*\p{Lu}/u.test(t.slice(i.e))||/\p{Lu}[\p{L}’'-]*[\s\u00a0]+(?:(?:de|la|del|di|da)[\s\u00a0]+)*$/u.test(t.slice(0,i.s)))){ote.add(i);continue}}
+    for(const i of issues){if(i.t!=='spell'||!i.w||i.coupe||ote.has(i))continue;const w=i.w,lw=w.toLowerCase(),pw=plat(lw),t=texte(i)||'',av=t.slice(0,i.s).replace(/[\s\u00a0\u202f]+$/,'');
+      const dlg=i._dlg=/^\s*[—–-]/.test(t)||(av.match(/[«“]/g)||[]).length>(av.match(/[»”]/g)||[]).length;
       const debut=!av||/[.!?…:«»“”"—–(]$/.test(av),doute=pourquoi=>{i.t='doute';i.inconnu=true;i.cat='orthographe';i.pourquoi=pourquoi;i.msg='Mot absent du dictionnaire : nom propre, mot rare ou faute de frappe ? S’il est voulu, ajoute-le au lexique du livre.'};
       if(/^\p{Lu}/u.test(w)&&!debut){doute('majuscule');continue}
       if(freq(lw)>=3){doute('répété');continue}
+      /* interjections, onomatopées, lettres répétées (pfff, bzzz, nooon) */
+      if(INTERJ.has(lw)||!/[aeiouyàâäéèêëîïôöùûüœ]/.test(lw)){doute('onomatopée');continue}
+      /* dans un dialogue : petit mot qui imite un accent ou un parler (« zé », « ze »), mot anglais */
+      if(dlg&&(lw.length<=3||etranger(lw))){doute('parler');continue}
       if(noms.some(n=>n.length>2&&(ecart(pw,plat(n))!=='autre'||lw.length>3&&n.length>3&&(lw.startsWith(n)||n.startsWith(lw))))){doute('fiche');continue}
       let s=_sugg.get(lw);if(!s){s=await suggest(w,t,i.s);_sugg.set(lw,s);if(_sugg.size>4000)_sugg.delete(_sugg.keys().next().value)}
       const P3=s.slice(0,3).map(x=>x.toLowerCase()),p0=P3[0]||'',certain=(p,regle)=>{i.regle=regle;i.fix=[p===p0?s[0]:s[P3.indexOf(p)],...s.filter(x=>x.toLowerCase()!==p)].slice(0,3);i.sug='→ '+i.fix[0];i.msg='Mot absent du dictionnaire : faute de frappe probable.'};
+      if(p0===lw){doute('nom propre');continue}   /* le dictionnaire ne connaît ce mot qu'avec une majuscule */
+      if(/(\p{L})\1\1/u.test(lw)){const serre=x=>nu(x).replace(/(\p{L})\1+/gu,'$1'),q=P3.find(p=>!/[\s’'-]/.test(p)&&serre(p)===serre(lw));if(q&&!dlg)certain(q,'lettre répétée');else doute('onomatopée');continue}
+      /* graphie ancienne : ce n'est jamais une faute certaine, c'est une variante à harmoniser */
+      const vieux=P3.slice(0,2).find(p=>ancienne(lw,p));if(vieux){i.t='doute';i.inconnu=true;i.ancienne=true;i.cat='variante';i.pourquoi='graphie ancienne';i.fix=[s[P3.indexOf(vieux)]];i.msg='Orthographe ancienne ou variante de « '+vieux+' » : ce n’est pas une faute. À harmoniser si tu préfères une seule graphie dans le livre.';continue}
       /* accent ou lettre doublée seulement : c'est le même mot, mal écrit */
       const cap=/^\p{Lu}/u.test(w),compose=/[-’']/.test(w);
       const meme=P3.find(p=>compose?sansPonct(p)===sansPonct(lw)||p===lw+'s':plat(p)===pw&&!/[\s’'-]/.test(p)&&accents(lw)<=accents(p)||/[\s’'-]/.test(p)&&lettres(p)===lettres(lw)&&p===p0&&separes(p));if(meme){certain(meme,/[\s’'-]/.test(meme)&&!compose?'mots collés':'accent ou lettre doublée');continue}
@@ -200,6 +224,10 @@ const GL=(()=>{
           /* forme de verbe inventée : le radical existe (disa : disons), ou la proposition a la même terminaison (croivons → croyons) */
           if(verbe(m[0])&&(m.slice(1).some(verbe)||p0.endsWith(fin)&&p0.slice(0,3)===lw.slice(0,3)&&Math.abs(p0.length-lw.length)<=1)){ok=p0;regle='verbe inventé'}}}
       if(ok)certain(ok,regle);else doute('éloigné')}
+    /* une réplique qui contient déjà un mot de parler ou un mot sans correction proche : ses autres mots inconnus imitent sans doute le même parler (« ze garçone ») */
+    const parler=new Set(issues.filter(i=>i.inconnu&&i._dlg&&/^(?:parler|éloigné|sans proposition|onomatopée)$/.test(i.pourquoi)).map(i=>i.u+'|'+i.p));
+    for(const i of issues)if(i.t==='spell'&&i._dlg&&!i.coupe&&parler.has(i.u+'|'+i.p)){i.t='doute';i.inconnu=true;i.cat='orthographe';i.pourquoi='parler';delete i.regle;i.msg='Mot absent du dictionnaire, dans une réplique qui imite un parler : voulu ou faute de frappe ? S’il est voulu, ajoute-le au lexique du livre.'}
+    for(let k=issues.length-1;k>=0;k--)if(ote.has(issues[k]))issues.splice(k,1);
     return issues}
   /* fusionne avec une analyse existante (les règles maison doublonnées sont retirées) */
   /* une seule remarque par faute : la plus utile. Le correcteur passe devant les règles simples ; la typographie garde « A » → « À » et « coeur » → « cœur », dont la correction est exacte. */

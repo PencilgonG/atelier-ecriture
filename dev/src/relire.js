@@ -50,7 +50,7 @@ const RELIRE=(()=>{
   /* fautes de la phrase affichée, avec les corrections à un clic */
   async function remarques(f,t){
     const my=++seq,u=f.x.s.id,R=NLP.analyze([{id:u,paras:[t]}],{names:namesOpt(),ignore:P.settings.ignore,window:P.settings.repWindow});
-    if(GL.on())try{const r=await GL.check([t]),iss=GL.toIssues(u,[t],r,GL.lexicon());await GL.trieInconnus(iss,ctxInconnus(()=>t));GL.merge(R,iss)}catch(e){}
+    if(GL.on())try{const r=await GL.check([t]),iss=GL.toIssues(u,[t],r,GL.lexicon());await GL.trieInconnus(iss,ctxInconnus(()=>t,[{u,p:0,t}]));GL.merge(R,iss)}catch(e){}
     const ign=new Set(f.x.s.ign),l=R.issues.filter(i=>(['gram','spell','err','typo','doute'].includes(i.t)&&!i.minor)&&i.s>=f.s&&i.s<f.e&&!ign.has(issKey(i,t))).sort((a,b)=>a.s-b.s);
     for(const i of l)if(motInconnu(i)&&!(i.fix||[]).length)i.fix=await GL.suggest(i.w,t,i.s);
     if(!box||my!==seq||edition)return;

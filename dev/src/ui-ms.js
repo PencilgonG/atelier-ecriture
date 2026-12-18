@@ -246,7 +246,7 @@ async function runHL(){
   let R=await analyzeAsync([{id:s.id,paras}],{names:namesOpt(),ignore:P.settings.ignore,window:P.settings.repWindow});
   /* pendant la relecture guidée, on attend le résultat complet : la liste partielle ferait sauter la remarque en cours */
   if(my!==_hlSeq||curS()!==s)return;const guidee=REV&&GL.on()&&GL.state==='ready';if(!guidee)paintHL(R,sig);
-  if(GL.on()){try{const res=await GL.check(paras);if(my!==_hlSeq||curS()!==s)return;const iss=GL.toIssues(s.id,paras,res,GL.lexicon());await GL.trieInconnus(iss,ctxInconnus(i=>paras[i.p]));if(my!==_hlSeq||curS()!==s)return;R=GL.merge(R,iss);if(REV)REV.debut=false;paintHL(R,sig)}catch(e){if(REV)REV.debut=false;if(guidee&&my===_hlSeq&&curS()===s)paintHL(R,sig)}}
+  if(GL.on()){try{const res=await GL.check(paras);if(my!==_hlSeq||curS()!==s)return;const iss=GL.toIssues(s.id,paras,res,GL.lexicon());await GL.trieInconnus(iss,ctxInconnus(i=>paras[i.p],paras.map((t,p)=>({u:s.id,p,t}))));if(my!==_hlSeq||curS()!==s)return;R=GL.merge(R,iss);if(REV)REV.debut=false;paintHL(R,sig)}catch(e){if(REV)REV.debut=false;if(guidee&&my===_hlSeq&&curS()===s)paintHL(R,sig)}}
 }
 /* le modèle neuronal a relu des paragraphes : on rafraîchit la scène ouverte si elle est concernée, sans gêner la frappe, et l'analyse à la fin du passage */
 let _nrT=null,_nrA=false;
@@ -413,7 +413,7 @@ function inspScene(p,s){
 function remarquesListe(){const ed=$('#ed');if(!ed||!LASTR)return[];const blocks=edBlocks(ed);
   return LASTR.issues.filter(i=>!i.minor).map(i=>{const bl=blocks[i.p],r=bl&&rangeIn(bl,i.s,i.e);return r?{r,i,key:issKey(i,bl.textContent),mot:bl.textContent.slice(i.s,i.e)}:null}).filter(Boolean).sort((a,b)=>a.i.p-b.i.p||a.i.s-b.i.s||a.i.e-b.i.e)}
 const rqIndex=()=>RQ.key==null?-1:RQL.findIndex(h=>h.key===RQ.key&&(!RQ.pos||h.i.p===RQ.pos[0]&&h.i.s===RQ.pos[1]))>=0?RQL.findIndex(h=>h.key===RQ.key&&(!RQ.pos||h.i.p===RQ.pos[0]&&h.i.s===RQ.pos[1])):RQL.findIndex(h=>h.key===RQ.key);
-function badgeRemarque(i){const b=TYPES[i.t]?.b||'style';if(i.t==='doute')return badge('verif');if(b==='ortho')return catTag(i)||badge('ortho',TYPES[i.t].l);
+function badgeRemarque(i){const b=TYPES[i.t]?.b||'style';if(i.ancienne)return badge('variante');if(i.t==='doute')return badge('verif');if(b==='ortho')return catTag(i)||badge('ortho',TYPES[i.t].l);
   const court={style:'Style',vocab:'Vocabulaire',repet:'Répétition',rythme:'Rythme',typo:'Typographie'}[b]||BADGES[b][1],sous={adv:'adverbe',weak:'mot faible',cli:'cliché',filt:'émotion dite',pass:'voix passive',adj:'adjectifs accumulés',start:'début répété',long:'phrase longue'}[i.t];
   return badge(b,court+(sous?' · '+sous:''))}
 function majOngletRemarques(){const b=$('#itabs [data-t=review]');if(b)b.innerHTML='Remarques'+(RQL.length?` <span class="nb">· ${RQL.length}</span>`:'')}

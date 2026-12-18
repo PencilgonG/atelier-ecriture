@@ -20,11 +20,12 @@ module.exports=async function(){
   const{NLP,GL}=ctx;
   return{NLP,GL,catOf:ctx.catOf,catFine:ctx.catFine,P:ctx.P,
     /* renvoie, pour chaque texte, les remarques de correction telles que l'app les affiche (le style est écarté) */
-    async remarques(textes,doutes){let res=await GL.check(textes);if(GL.state==='error')throw new Error('Grammalecte ne démarre pas');
+    /* livres : pour chaque texte, le livre (la source) dont il vient ; sans cela chaque texte est jugé seul. Un mot écrit 3 fois dans son livre va dans « À vérifier », comme dans l'app. */
+    async remarques(textes,doutes,livres){let res=await GL.check(textes);if(GL.state==='error')throw new Error('Grammalecte ne démarre pas');
       if(this.modele||process.env.NEURONE)res=Worker.dernier.ctx.__gl.neurone(textes,res.map(r=>({g:r.g,sp:r.sp})),await require('./neurone-node.js')(textes)); // comme sur un ordinateur : les règles, puis le petit modèle
-      const out=[],noms=new Map();for(const t of textes)for(const m of process.env.LIVRE?t.toLowerCase().matchAll(/[\p{L}\p{N}]+/gu):t.matchAll(/\p{Lu}[\p{L}’'-]+/gu)){const k=m[0].toLowerCase();noms.set(k,(noms.get(k)||0)+1)}
+      const out=[],livre=k=>livres?livres[k]:'seul'+k,F=new Map();textes.forEach((t,k)=>{const l=livre(k),m=F.get(l)||F.set(l,new Map()).get(l);for(const x of t.toLowerCase().matchAll(/[\p{L}\p{N}]+/gu))m.set(x[0],(m.get(x[0])||0)+1)});
       for(let k=0;k<textes.length;k++){const R=NLP.analyze([{id:'x',paras:[textes[k]]}],{names:[]});
-        const iss=GL.toIssues('x',[textes[k]],[res[k]],GL.lexicon());if(!process.env.SANS_TRI)await GL.trieInconnus(iss,{texte:()=>textes[k],freq:w=>noms.get(w)||0});   // comme dans l'app : les mots inconnus sont triés en faute certaine ou « À vérifier »
+        const iss=GL.toIssues('x',[textes[k]],[res[k]],GL.lexicon());if(!process.env.SANS_TRI)await GL.trieInconnus(iss,{paras:[{u:'x',p:0,t:textes[k]}],texte:()=>textes[k],freq:w=>F.get(livre(k)).get(w)||0});   // comme dans l'app : les mots inconnus sont triés en faute certaine ou « À vérifier »
         GL.merge(R,iss);
         out.push(R.issues.filter(i=>/^(gram|spell|err|typo)$/.test(i.t)||doutes&&i.t==='doute'||(i.t==='cli'&&/tournure fautive/.test(i.msg))))}
       return out}}};
